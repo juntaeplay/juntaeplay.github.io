@@ -1,8 +1,8 @@
-// Testes locais e de rede simulada. Execute na raiz com node check-juntae.cjs
+// Testes locais e de rede simulada. Execute na raiz com node testes/check-juntae.cjs
 {
 const fs=require('fs'),assert=require('node:assert/strict');
 const slots=new Map(),sessionStorage={setItem:(k,v)=>slots.set(k,v),getItem:k=>slots.get(k),removeItem:k=>slots.delete(k)};
-const js=fs.readFileSync('online.js','utf8');
+const js=fs.readFileSync('js/online/online.js','utf8');
 const body={querySelectorAll:()=>[]},me=()=> 'a',host=()=> true,toast=()=>{};
 let snapshot={state:{phase:'play',round:'A',submitted:[]}},sending=false,polling=false,roomOpen=true,roomId='test',demo=null,lastRender='',calls=0,refresh=0,fail=false,render=()=>{},receive;
 const rpc=async()=>{calls++;await new Promise(r=>setTimeout(r,5));if(fail)throw Error('offline')};
@@ -34,7 +34,7 @@ console.log('Recarregamento e isolamento OK');
 
 }
 {
-const js=require('fs').readFileSync('online.js','utf8'),assert=require('node:assert/strict');
+const js=require('fs').readFileSync('js/online/online.js','utf8'),assert=require('node:assert/strict');
 let onlineDraft={},form,roomOpen=true,demo=null,roomId='abc',snapshot={},time=1,request,history=[];
 const store=new Map(),sessionStorage={getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)},now=()=>time,me=()=>'a',$=()=>form;
 const send=(...args)=>{history.push(args);return new Promise(r=>request=r)};
@@ -58,7 +58,7 @@ eval(js.slice(js.indexOf('const timedKey47'),js.indexOf('function fiveStage'))+`
 
 }
 {
-const js=require('fs').readFileSync('online.js','utf8'),assert=require('node:assert/strict');
+const js=require('fs').readFileSync('js/online/online.js','utf8'),assert=require('node:assert/strict');
 let onlineDraft={},forms={},roomOpen=true,demo=null,roomId='abc',snapshot={},user='a',request,history=[];
 const store=new Map(),sessionStorage={getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)},me=()=>user,$=id=>forms[id];
 const send=(...args)=>{history.push(args);return new Promise(r=>request=r)};
@@ -82,7 +82,7 @@ eval(js.slice(js.indexOf('const storage48'),js.indexOf('function chatUI'))+`
 
 }
 {
-const fs=require('fs'),assert=require('assert'),read=x=>fs.readFileSync(x+'.js','utf8'),js=read('online'),fun=read('fun'),a=read('app'),ex=read('extra');
+const fs=require('fs'),assert=require('assert'),read=x=>fs.readFileSync(({'online':'js/online/online.js','fun':'js/minigames/fun.js','app':'js/app.js','extra':'js/online/extra.js'})[x]||'js/minigames/'+x+'.js','utf8'),js=read('online'),fun=read('fun'),a=read('app'),ex=read('extra');
 let window={},localStorage={getItem(){},setItem(){}},document={addEventListener(){}},navigator={},gameState,activeGame,score={},html='',cb={},modal={open:true},user=null;
 const $=x=>({closest:()=>({insertAdjacentHTML(){}})}),$$=()=>[],on=(id,f)=>cb[id]=f,setBody=h=>html=h,playCue=()=>{},cleanTimers=()=>{},checkpoint=()=>{},localTimer=0,save=()=>{},load=(k,d)=>d,render=()=>{},persist=()=>{},recordRound=()=>{},timerHTML='',countdown=()=>{},later=()=>{},turn=p=>p.name,points=(p,n)=>score[p.id]=(score[p.id]||0)+n,current=()=>gameState.players[gameState.i],nextPlayer=()=>gameState.i=(gameState.i+1)%4,drawBoard=()=>{},val=id=>id.startsWith('ans')?letter+'A':'',finish=(x,y)=>html=x+y;
 let letter,localJudge=()=>'',localDecision=()=>'',bindDeck=()=>{};
@@ -359,7 +359,7 @@ console.log('Catálogos 14/14/9, retorno à sala e restrição de revanche OK')
 
 {
 // Virtual clock and RPC transport, using the live drawing queue.
-const js=require('fs').readFileSync('online.js','utf8'),assert=require('node:assert/strict');
+const js=require('fs').readFileSync('js/online/online.js','utf8'),assert=require('node:assert/strict');
 const state={round:'A',game:'draw',phase:'play',drawStep:'paint',turn:'artist'},snapshot={state};
 let roomOpen=true,roomId='room',demo=null,pendingInk=null,uploading=false,inkTimer52=null,nextInk52=0;
 let clock=0,jobs=[],sent=[],lag=40,fail=false,signals=0;

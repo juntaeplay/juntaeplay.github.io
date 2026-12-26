@@ -1,15 +1,15 @@
-.kit26.k0,.glyph.cup{content:"";background: url(kit26.png) 0.5644% 2.7174% / 376.1039% 310.2857% no-repeat!important;aspect-ratio:385/350;}
-.kit26.k1,#modalBody .bomb::before,#modalBody .bomb-idle::before{content:"";background: url(kit26.png) 35.6884% 0.561% / 420.9302% 291.1528% no-repeat!important;aspect-ratio:344/373;}
-.kit26.k2{content:"";background: url(kit26.png) 67.6909% 0.9749% / 387.1658% 295.1087% no-repeat!important;aspect-ratio:374/368;}
-.kit26.k3,#modalBody :is(#dare,#chooseDare)::before{content:"";background: url(kit26.png) 97.4826% 1.6506% / 489.1892% 302.507% no-repeat!important;aspect-ratio:296/359;}
-.kit26.k4,#modalBody #redrawTruth::before{content:"";background: url(kit26.png) 0.6446% 49.8084% / 400.0% 358.4158% no-repeat!important;aspect-ratio:362/303;}
-.kit26.k5,#modalBody :is(#truth,#chooseTruth)::before{content:"";background: url(kit26.png) 34.4828% 50.9855% / 386.1333% 334.1538% no-repeat!important;aspect-ratio:375/325;}
-.kit26.k6{content:"";background: url(kit26.png) 67.4819% 51.1598% / 420.9302% 350.3226% no-repeat!important;aspect-ratio:344/310;}
-.kit26.k7{content:"";background: url(kit26.png) 99.3659% 50.5319% / 420.9302% 325.1497% no-repeat!important;aspect-ratio:344/334;}
-.kit26.k8{content:"";background: url(kit26.png) 1.2774% 99.1667% / 411.3636% 296.7213% no-repeat!important;aspect-ratio:352/366;}
-.kit26.k9,.glyph.crown{content:"";background: url(kit26.png) 34.1486% 98.9101% / 420.9302% 308.5227% no-repeat!important;aspect-ratio:344/352;}
-.kit26.k10{content:"";background: url(kit26.png) 64.8% 99.5804% / 448.2972% 292.7224% no-repeat!important;aspect-ratio:323/371;}
-.kit26.k11{content:"";background: url(kit26.png) 97.7211% 98.9305% / 412.5356% 321.3018% no-repeat!important;aspect-ratio:351/338;}
+.kit26.k0,.glyph.cup{content:"";background: url(../assets/icones/kit26.png) 0.5644% 2.7174% / 376.1039% 310.2857% no-repeat!important;aspect-ratio:385/350;}
+.kit26.k1,#modalBody .bomb::before,#modalBody .bomb-idle::before{content:"";background: url(../assets/icones/kit26.png) 35.6884% 0.561% / 420.9302% 291.1528% no-repeat!important;aspect-ratio:344/373;}
+.kit26.k2{content:"";background: url(../assets/icones/kit26.png) 67.6909% 0.9749% / 387.1658% 295.1087% no-repeat!important;aspect-ratio:374/368;}
+.kit26.k3,#modalBody :is(#dare,#chooseDare)::before{content:"";background: url(../assets/icones/kit26.png) 97.4826% 1.6506% / 489.1892% 302.507% no-repeat!important;aspect-ratio:296/359;}
+.kit26.k4,#modalBody #redrawTruth::before{content:"";background: url(../assets/icones/kit26.png) 0.6446% 49.8084% / 400.0% 358.4158% no-repeat!important;aspect-ratio:362/303;}
+.kit26.k5,#modalBody :is(#truth,#chooseTruth)::before{content:"";background: url(../assets/icones/kit26.png) 34.4828% 50.9855% / 386.1333% 334.1538% no-repeat!important;aspect-ratio:375/325;}
+.kit26.k6{content:"";background: url(../assets/icones/kit26.png) 67.4819% 51.1598% / 420.9302% 350.3226% no-repeat!important;aspect-ratio:344/310;}
+.kit26.k7{content:"";background: url(../assets/icones/kit26.png) 99.3659% 50.5319% / 420.9302% 325.1497% no-repeat!important;aspect-ratio:344/334;}
+.kit26.k8{content:"";background: url(../assets/icones/kit26.png) 1.2774% 99.1667% / 411.3636% 296.7213% no-repeat!important;aspect-ratio:352/366;}
+.kit26.k9,.glyph.crown{content:"";background: url(../assets/icones/kit26.png) 34.1486% 98.9101% / 420.9302% 308.5227% no-repeat!important;aspect-ratio:344/352;}
+.kit26.k10{content:"";background: url(../assets/icones/kit26.png) 64.8% 99.5804% / 448.2972% 292.7224% no-repeat!important;aspect-ratio:323/371;}
+.kit26.k11{content:"";background: url(../assets/icones/kit26.png) 97.7211% 98.9305% / 412.5356% 321.3018% no-repeat!important;aspect-ratio:351/338;}
 .kit26,#modalBody :is(.bomb,.bomb-idle,#truth,#dare,#chooseTruth,#chooseDare,#redrawTruth)::before{display:inline-block;vertical-align:middle;pointer-events:none;filter:drop-shadow(0 3px 0 #07093266);flex-shrink:0}
 #gear .kit26{width:31px}
 #modalIcon .kit26{width:42px}
@@ -79,9 +79,9 @@ html:not(.calm) #gear .kit26{transition:transform .2s}
 #modalBody .room-code-input{color:#10235a;text-shadow:none;-webkit-text-stroke:0}
 #modal .online-score b,#modal .score-row b{overflow-wrap:anywhere}
 #modal :is(.field,.setup) select:focus-visible,#modal button:focus-visible,.jt-picker button:focus-visible{outline:3px solid #ffde44;outline-offset:2px}
-#modalBody #nearRoom::before,#modalBody #farRoom::before{display:inline-block;content:"";width:28px;aspect-ratio:1;background:url(assets-ui-users.webp) center/contain no-repeat;vertical-align:middle;margin-right:7px}
-#modalBody #farRoom::before{background-image:url(assets-ui-globe.webp)}
-#modalBody .mark24:has([data-art=draw]) span{visibility:visible;display:block;font-size:0;width:25px;background:url(kit26.png) 97.72% 98.09% / 412.53% 321.3% no-repeat;aspect-ratio:1}
+#modalBody #nearRoom::before,#modalBody #farRoom::before{display:inline-block;content:"";width:28px;aspect-ratio:1;background:url(../assets/icones/assets-ui-users.webp) center/contain no-repeat;vertical-align:middle;margin-right:7px}
+#modalBody #farRoom::before{background-image:url(../assets/icones/assets-ui-globe.webp)}
+#modalBody .mark24:has([data-art=draw]) span{visibility:visible;display:block;font-size:0;width:25px;background:url(../assets/icones/kit26.png) 97.72% 98.09% / 412.53% 321.3% no-repeat;aspect-ratio:1}
 #modalBody[data-theme=bomb]:has(> .bomb) .round-card .mark24,
 #modalBody[data-theme=bomb] .overline .in26.k1{display:none}
 #modalBody[data-theme=bomb]>.bomb{margin:3px auto 9px}

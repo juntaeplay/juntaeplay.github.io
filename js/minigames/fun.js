@@ -49,7 +49,7 @@ const pinBounds=[
 ];
 function pin24(i){
  const [x,y,r,d]=pinBounds[i],w=r-x,h=d-y,m=Math.max(w,h);
- return '<i aria-hidden="true" class="pin24" style="width:'+100*w/m+'%;height:'+100*h/m+'%;background-image:url(pins-'+(i<20?'a':'b')+'.png);background-size:'+140200/w+'% '+112200/h+'%;background-position:'+100*x/(1402-w)+'% '+100*y/(1122-h)+'%"></i>'
+ return '<i aria-hidden="true" class="pin24" style="width:'+100*w/m+'%;height:'+100*h/m+'%;background-image:url(assets/icones/pins-'+(i<20?'a':'b')+'.png);background-size:'+140200/w+'% '+112200/h+'%;background-position:'+100*x/(1402-w)+'% '+100*y/(1122-h)+'%"></i>'
 }
 const strip23=document.createElement('div');
 strip23.id='cheer23';strip23.hidden=true;

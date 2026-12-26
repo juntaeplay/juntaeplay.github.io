@@ -3,7 +3,7 @@ function secretHint(word) {
   return chooseUnique(D.clues[word] || ['Pense no que isso lembra no seu dia a dia.']);
 }
 function hintPanel(hint) {
-  return '<aside class="secret-tip"><img src="assets-glyphs-impostor.png?v=4" alt=""><div><strong>SUA PISTA</strong>'+esc(hint)+'</div></aside>';
+  return '<aside class="secret-tip"><img src="assets/icones/assets-glyphs-impostor.png?v=4" alt=""><div><strong>SUA PISTA</strong>'+esc(hint)+'</div></aside>';
 }
 function playingCard(i, state, online, locked, fresh) {
   const label = state==='exploded'?'bomba':state==='revealed'?'segura':'virada para baixo';

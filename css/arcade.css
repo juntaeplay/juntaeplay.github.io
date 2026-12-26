@@ -1,4 +1,4 @@
-@font-face{font-family:Lilita;src:url(assets-lilita.ttf);font-display:swap}
+@font-face{font-family:Lilita;src:url(../assets/fontes/assets-lilita.ttf);font-display:swap}
 :root{--edge:#071334;--sky:#168bff;--face:Lilita,'Arial Black',sans-serif;background:#0753b3}
 body{background:radial-gradient(ellipse at 46% 27%,#26afff88,transparent 72%),linear-gradient(#096fd3,#093993);background-attachment:fixed;isolation:isolate}
 body:before{content:"";position:fixed;inset:-120px;z-index:-1;background:repeating-conic-gradient(#101c6c25 0 25%,transparent 0 50%) 0/95px 95px;transform:rotate(-14deg);pointer-events:none}
@@ -132,24 +132,24 @@ dialog::backdrop{background:#030b2fc7;backdrop-filter:blur(4px)}
 @media(max-width:740px){.mode-buttons #randomBtn,.mode-buttons #onlineBtn{font-size:clamp(15px,4.2vw,21px);padding-inline:3px;min-height:48px}}
 
 .art,.glyph{background-size:contain;background-position:center;background-repeat:no-repeat}.glyph{filter:drop-shadow(0 2px 0 #00153866)}.glyph:before,.glyph:after{display:none}.player-badge .glyph{font-size:14px}.card-art .art{height:98%;top:1%}.modal-icon .art{flex:none}.mode-buttons button.big .glyph{width:1.62em;height:1.62em}.nav .glyph{width:32px;height:32px}.mobile-nav .glyph{width:30px;height:30px}
-.art[data-art="truth"]{background-image:url(assets-glyphs-truth.png?v=4)}
-.art[data-art="who"]{background-image:url(assets-glyphs-who.png?v=4)}
-.art[data-art="impostor"]{background-image:url(assets-glyphs-impostor.png?v=4)}
-.art[data-art="five"]{background-image:url(assets-glyphs-five.png?v=4)}
-.art[data-art="mime"]{background-image:url(assets-glyphs-mime.png?v=4)}
-.art[data-art="stop"]{background-image:url(assets-glyphs-stop.png?v=4)}
-.art[data-art="bomb"]{background-image:url(assets-glyphs-bomb.png?v=4)}
-.art[data-art="cards"]{background-image:url(assets-glyphs-cards.png?v=4)}
-.art[data-art="memory"]{background-image:url(assets-glyphs-memory.png?v=4)}
-.art[data-art="blind"]{background-image:url(assets-glyphs-blind.png?v=4)}
-.art[data-art="lightning"]{background-image:url(assets-glyphs-lightning.png?v=4)}
-.glyph.home{background-image:url(assets-glyphs-home.png?v=4)}
-.glyph.cup{background-image:url(assets-glyphs-cup.png?v=4)}
-.glyph.pad{background-image:url(assets-glyphs-pad.png?v=4)}
-.glyph.globe{background-image:url(assets-glyphs-globe.png?v=4)}
-.glyph.users{background-image:url(assets-glyphs-users.png?v=4)}
-.glyph.person{background-image:url(assets-glyphs-person.png?v=4)}
-.glyph.dice{background-image:url(assets-glyphs-dice.png?v=4)}
+.art[data-art="truth"]{background-image:url(../assets/icones/assets-glyphs-truth.png?v=4)}
+.art[data-art="who"]{background-image:url(../assets/icones/assets-glyphs-who.png?v=4)}
+.art[data-art="impostor"]{background-image:url(../assets/icones/assets-glyphs-impostor.png?v=4)}
+.art[data-art="five"]{background-image:url(../assets/icones/assets-glyphs-five.png?v=4)}
+.art[data-art="mime"]{background-image:url(../assets/icones/assets-glyphs-mime.png?v=4)}
+.art[data-art="stop"]{background-image:url(../assets/icones/assets-glyphs-stop.png?v=4)}
+.art[data-art="bomb"]{background-image:url(../assets/icones/assets-glyphs-bomb.png?v=4)}
+.art[data-art="cards"]{background-image:url(../assets/icones/assets-glyphs-cards.png?v=4)}
+.art[data-art="memory"]{background-image:url(../assets/icones/assets-glyphs-memory.png?v=4)}
+.art[data-art="blind"]{background-image:url(../assets/icones/assets-glyphs-blind.png?v=4)}
+.art[data-art="lightning"]{background-image:url(../assets/icones/assets-glyphs-lightning.png?v=4)}
+.glyph.home{background-image:url(../assets/icones/assets-glyphs-home.png?v=4)}
+.glyph.cup{background-image:url(../assets/icones/assets-glyphs-cup.png?v=4)}
+.glyph.pad{background-image:url(../assets/icones/assets-glyphs-pad.png?v=4)}
+.glyph.globe{background-image:url(../assets/icones/assets-glyphs-globe.png?v=4)}
+.glyph.users{background-image:url(../assets/icones/assets-glyphs-users.png?v=4)}
+.glyph.person{background-image:url(../assets/icones/assets-glyphs-person.png?v=4)}
+.glyph.dice{background-image:url(../assets/icones/assets-glyphs-dice.png?v=4)}
 .player-badge{top:auto;bottom:5px;left:5px}.card-art .art{transform:translateX(5%)}
 .secret-tip{display:flex;align-items:center;gap:10px;margin:12px auto;padding:10px;background:#321863;border:3px solid #180b3d;box-shadow:inset 0 3px #7042b3,0 3px #130d38;border-radius:14px;color:white;text-align:left;font:700 16px/1.28 system-ui;text-shadow:none;text-transform:none;letter-spacing:normal}
 .secret-tip img{width:20%;max-width:72px}
@@ -157,9 +157,9 @@ dialog::backdrop{background:#030b2fc7;backdrop-filter:blur(4px)}
 .deck{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(5px,1.6vw,10px);max-width:410px;margin:14px auto}
 button.playing-card{display:block;position:relative;width:100%;height:auto;min-height:0;padding:0;border:0;background:none;box-shadow:none;aspect-ratio:120/156;touch-action:manipulation;filter:drop-shadow(0 3px #110b36);perspective:450px}
 button.playing-card:disabled{opacity:1;cursor:default}
-button.playing-card span{display:block;position:absolute;inset:0;background:center/contain no-repeat url(assets-back-card.svg)}
-button.playing-card.revealed span{background-image:url(assets-safe-card.svg)}
-button.playing-card.exploded span{background-image:url(assets-glyphs-bomb.png?v=4),url(assets-bomb-card.svg);background-size:78%,contain}
+button.playing-card span{display:block;position:absolute;inset:0;background:center/contain no-repeat url(../assets/icones/assets-back-card.svg)}
+button.playing-card.revealed span{background-image:url(../assets/icones/assets-safe-card.svg)}
+button.playing-card.exploded span{background-image:url(../assets/icones/assets-glyphs-bomb.png?v=4),url(../assets/icones/assets-bomb-card.svg);background-size:78%,contain}
 button.playing-card:not(:disabled):active{transform:scale(.92)}
 .final-card{width:94px;margin:10px auto}
 @media(prefers-reduced-motion:no-preference){
@@ -167,9 +167,9 @@ button.playing-card:not(:disabled):active{transform:scale(.92)}
 @keyframes dealFlip{0%{transform:rotateY(90deg)}65%{transform:rotateY(-12deg) scale(1.1)}100%{transform:none}}}
 
 .hand-art{display:flex;justify-content:center;align-items:center;height:116px;isolation:isolate}
-.hand-art i{width:74px;height:100px;background:center/contain no-repeat url(assets-back.webp);filter:drop-shadow(0 5px 2px #05052d99);z-index:1}
-.hand-art i:first-child{transform:rotate(-17deg) translateY(6px);background-image:url(assets-safe.webp);margin-right:-24px;z-index:0}
-.hand-art i:last-child{transform:rotate(17deg) translateY(6px);background-image:url(assets-bomb.webp);margin-left:-24px;z-index:0}
+.hand-art i{width:74px;height:100px;background:center/contain no-repeat url(../assets/icones/assets-back.webp);filter:drop-shadow(0 5px 2px #05052d99);z-index:1}
+.hand-art i:first-child{transform:rotate(-17deg) translateY(6px);background-image:url(../assets/icones/assets-safe.webp);margin-right:-24px;z-index:0}
+.hand-art i:last-child{transform:rotate(17deg) translateY(6px);background-image:url(../assets/icones/assets-bomb.webp);margin-left:-24px;z-index:0}
 .roulette{display:flex;flex-direction:column;margin:10px auto 14px;max-width:420px;border:2px solid #08143f;border-radius:16px;background:radial-gradient(ellipse at 50% 60%,#5233a0 0%,#21165b 74%);box-shadow:inset 0 2px 0 #735ac1,0 3px 0 #08143f}
 .deck-status,.deck-tabs{display:flex;justify-content:space-between;align-items:center;gap:4px}
 .deck-status{padding:10px 9px;color:#fff;font:clamp(14px,4.3vw,19px) var(--face);text-shadow:0 2px #100b32;flex-wrap:wrap}
@@ -181,8 +181,8 @@ button.playing-card:not(:disabled):active{transform:scale(.92)}
 .roulette .deck{order:2;grid-template-columns:repeat(var(--cols),minmax(0,1fr));align-self:center;width:calc(100% - 12px);max-width:calc(var(--cols) * 102px);margin:2px auto 12px;gap:clamp(4px,1.25vw,8px)}
 .roulette .deck[hidden]{display:none}
 button.playing-card{aspect-ratio:300/415;filter:drop-shadow(0 3px 1px #070523b0)}
-button.playing-card span{background-image:url(assets-back.webp);background-size:100% 100%}
-button.playing-card.revealed span{background-image:url(assets-safe.webp)}
-button.playing-card.exploded span{background-image:url(assets-bomb.webp);background-size:100% 100%}
+button.playing-card span{background-image:url(../assets/icones/assets-back.webp);background-size:100% 100%}
+button.playing-card.revealed span{background-image:url(../assets/icones/assets-safe.webp)}
+button.playing-card.exploded span{background-image:url(../assets/icones/assets-bomb.webp);background-size:100% 100%}
 button.playing-card.revealed:not(.flip){filter:brightness(.77) saturate(.77)}
 .final-card{width:124px}
