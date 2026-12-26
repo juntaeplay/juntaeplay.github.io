@@ -43,7 +43,7 @@ function primeAudio(){
   limiter.threshold.value=-9;limiter.knee.value=6;limiter.ratio.value=8;limiter.attack.value=.003;limiter.release.value=.17;
   fxBus.connect(limiter).connect(audioCtx.destination);syncAudio();
   for(const name of ['win','time',...foley]){
-   bank[name]=fetch((foley.includes(name)?'sfx-':name.startsWith('fx')?'':'assets-sfx-')+name+'.mp3').then(r=>r.arrayBuffer()).then(b=>audioCtx.decodeAudioData(b)).catch(()=>null)
+   bank[name]=fetch('assets/sons/'+(foley.includes(name)?'sfx-':name.startsWith('fx')?'':'assets-sfx-')+name+'.mp3').then(r=>r.arrayBuffer()).then(b=>audioCtx.decodeAudioData(b)).catch(()=>null)
   }
  }
  if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{})

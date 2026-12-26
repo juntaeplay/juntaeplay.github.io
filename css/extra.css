@@ -3,7 +3,7 @@
 .jtMenu #jtTV{background:linear-gradient(#ec6bec,#8b20cb)}
 .tvIcon{display:inline-block;width:1.38em;height:1em;border:2px solid white;border-radius:4px;box-shadow:0 2px #411579;position:relative}
 .tvIcon:after{content:'';position:absolute;bottom:-6px;width:65%;height:2px;left:18%;background:white}
-.portrait{display:inline-block;flex:none;width:35px;aspect-ratio:1;vertical-align:middle;border-radius:50%;background-image:url(assets-portraits.webp);box-shadow:0 0 0 2px #09133d,0 2px 4px #03093780}
+.portrait{display:inline-block;flex:none;width:35px;aspect-ratio:1;vertical-align:middle;border-radius:50%;background-image:url(../assets/avatares/assets-portraits.webp);box-shadow:0 0 0 2px #09133d,0 2px 4px #03093780}
 .jtMenu .portrait{width:29px}
 .jt-picker{width:min(94vw,480px);background:linear-gradient(#0679ef,#2937ba);color:white;padding:16px;border:4px solid #060e30;border-radius:22px;text-align:center}
 .jt-picker::backdrop{background:#010829cc}
@@ -21,7 +21,7 @@
 .share{background:linear-gradient(#24c676,#087842);padding:9px 15px;text-decoration:none}
 .invite strong{display:block;font:23px monospace;color:#ffdf35;letter-spacing:1px}
 .invite summary{cursor:pointer;color:white;font:18px var(--face)}
-.art[data-art=draw],.art[data-art=emoji]{background-image:url(assets-duo.webp);background-size:200% auto;background-repeat:no-repeat;aspect-ratio:1}
+.art[data-art=draw],.art[data-art=emoji]{background-image:url(../assets/icones/assets-duo.webp);background-size:200% auto;background-repeat:no-repeat;aspect-ratio:1}
 .art[data-art=draw]{background-position:left center}
 .art[data-art=emoji]{background-position:right center}
 .sketch{display:block;width:100%;background:white;border-radius:15px;box-shadow:0 0 0 3px #071234;margin:12px auto;aspect-ratio:10/7}

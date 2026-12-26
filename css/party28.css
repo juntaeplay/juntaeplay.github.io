@@ -46,7 +46,7 @@ body .filters button.chip.active{--top:#fff152;--base:#ffb900;--lip:#ea7600}
 #modalBody .adjust .setup{border:0;background:none;box-shadow:none;padding:0 0 10px}
 #modalBody .adjust summary{display:flex;align-items:center;gap:9px;list-style:none}
 #modalBody .adjust summary::-webkit-details-marker{display:none}
-#modalBody .adjust summary:before{content:"";width:27px;height:27px;background:url(kit26.png) 99.3659% 50.5319% / 420.9302% 325.1497% no-repeat}
+#modalBody .adjust summary:before{content:"";width:27px;height:27px;background:url(../assets/icones/kit26.png) 99.3659% 50.5319% / 420.9302% 325.1497% no-repeat}
 #modalBody .adjust summary:after{content:"";margin-left:auto;background:#ffdf30;width:16px;height:11px;clip-path:polygon(0 0,100% 0,53% 100%)}
 #modalBody .adjust[open] summary:after{transform:rotate(180deg)}
 #modalBody .switches button{gap:7px;justify-content:flex-start}
@@ -78,15 +78,15 @@ body footer{color:#dcefff;text-shadow:0 2px #10317b}
 }
 .topbar #brand{transform:none}
 .hero .hero-art{inset:0 0 0 53%;mask-image:none}
-.hero .hero-art .hero-mascots{inset:1% 0 -1%;background:url(fox28.webp) center/contain no-repeat;transform:none;filter:drop-shadow(0 6px #24074780)}
+.hero .hero-art .hero-mascots{inset:1% 0 -1%;background:url(../assets/mascotes/fox28.webp) center/contain no-repeat;transform:none;filter:drop-shadow(0 6px #24074780)}
 .hero:before{background:var(--dots28),repeating-conic-gradient(at 76% 49%,#fff2 0deg 7deg,transparent 7.3deg 19deg)}
 @media(max-width:680px){
  .hero .hero-art{inset:0 1% 30% 42%}
  .hero:before{background:var(--dots28),repeating-conic-gradient(at 71% 35%,#fff2 0 7deg,transparent 7.4deg 19deg)}
  .hero .hero-text h1{top:12%;left:5%;font-size:clamp(34px,10.5vw,58px)}
 }
-.art[data-art=draw]{--picture:url(game28-0.webp)}
-.art[data-art=emoji]{--picture:url(game28-1.webp)}
+.art[data-art=draw]{--picture:url(../assets/icones/game28-0.webp)}
+.art[data-art=emoji]{--picture:url(../assets/icones/game28-1.webp)}
 #modalBody[data-theme=emoji] .round-card .prompt{-webkit-text-stroke:0;text-shadow:0 3px #091036}
 #modalBody[data-theme=draw] canvas.sketch{border:4px solid var(--ink28);border-radius:9px;outline:3px solid #ffcf21}
 #modalBody .palette button{min-height:38px;border-radius:8px;box-shadow:inset 0 4px #fff5,inset 0 -4px #09093033,0 3px var(--ink28)}
@@ -101,32 +101,32 @@ body .player-row [data-remove]{width:36px;height:36px;flex:none}
 #modalBody .controls .admin-yes:before{content:"";width:1.4em;height:1.4em;display:inline-block;vertical-align:middle;margin-right:4px}
 .glyph.globe{border-radius:0}
 #modalBody .mark24:has([data-art=draw]) span{width:28px}
-.glyph.home{background:url(icons28.webp) 0% 0% / 400% 300% no-repeat!important;aspect-ratio:1}
-.glyph.pad{background:url(icons28.webp) 33.333333333333336% 0% / 400% 300% no-repeat!important;aspect-ratio:1}
-.glyph.globe,#modalBody #farRoom::before{background:url(icons28.webp) 66.66666666666667% 0% / 400% 300% no-repeat!important;aspect-ratio:1}
-.glyph.users,#modalBody #nearRoom::before{background:url(icons28.webp) 100% 0% / 400% 300% no-repeat!important;aspect-ratio:1}
-.glyph.dice{background:url(icons28.webp) 0% 50% / 400% 300% no-repeat!important;aspect-ratio:1}
-#audioSet .prefIcon{background:url(icons28.webp) 33.333333333333336% 50% / 400% 300% no-repeat!important;aspect-ratio:1}
-#motionSet .prefIcon{background:url(icons28.webp) 66.66666666666667% 50% / 400% 300% no-repeat!important;aspect-ratio:1}
-.glyph.lock{background:url(icons28.webp) 100% 50% / 400% 300% no-repeat!important;aspect-ratio:1}
-.glyph.check{background:url(icons28.webp) 0% 100% / 400% 300% no-repeat!important;aspect-ratio:1}
-.glyph.cross,body :is(#modal,#tray24) button.close-btn,body .player-row button[data-remove]{background:url(icons28.webp) 33.333333333333336% 100% / 400% 300% no-repeat!important;aspect-ratio:1}
-.glyph.person{background:url(icons28.webp) 66.66666666666667% 100% / 400% 300% no-repeat!important;aspect-ratio:1}
-#modalBody .controls .admin-yes:before{background:url(icons28.webp) 100% 100% / 400% 300% no-repeat!important;aspect-ratio:1}
-.kit26.k0,.glyph.cup{background:url(kit28.webp) 0% 0% / 400% 300% no-repeat!important;aspect-ratio:1}
-.kit26.k1,#modalBody .bomb::before,#modalBody .bomb-idle::before{background:url(kit28.webp) 33.333333333333336% 0% / 400% 300% no-repeat!important;aspect-ratio:1}
-.kit26.k2{background:url(kit28.webp) 66.66666666666667% 0% / 400% 300% no-repeat!important;aspect-ratio:1}
-.kit26.k3,.glyph.bolt,#modalBody :is(#dare,#chooseDare)::before{background:url(kit28.webp) 100% 0% / 400% 300% no-repeat!important;aspect-ratio:1}
-.kit26.k4,#modalBody #redrawTruth::before{background:url(kit28.webp) 0% 50% / 400% 300% no-repeat!important;aspect-ratio:1}
-.kit26.k5,#modalBody :is(#truth,#chooseTruth)::before{background:url(kit28.webp) 33.333333333333336% 50% / 400% 300% no-repeat!important;aspect-ratio:1}
-.kit26.k6{background:url(kit28.webp) 66.66666666666667% 50% / 400% 300% no-repeat!important;aspect-ratio:1}
-.kit26.k7,#modalBody .adjust summary:before{background:url(kit28.webp) 100% 50% / 400% 300% no-repeat!important;aspect-ratio:1}
-.kit26.k8{background:url(kit28.webp) 0% 100% / 400% 300% no-repeat!important;aspect-ratio:1}
-.kit26.k9,.glyph.crown,#bigFace:before,.admin-picker .field:before{background:url(kit28.webp) 33.333333333333336% 100% / 400% 300% no-repeat!important;aspect-ratio:1}
-.kit26.k10{background:url(kit28.webp) 66.66666666666667% 100% / 400% 300% no-repeat!important;aspect-ratio:1}
-.kit26.k11,#modalBody .mark24:has([data-art=draw]) span{background:url(kit28.webp) 100% 100% / 400% 300% no-repeat!important;aspect-ratio:1}
+.glyph.home{background:url(../assets/icones/icons28.webp) 0% 0% / 400% 300% no-repeat!important;aspect-ratio:1}
+.glyph.pad{background:url(../assets/icones/icons28.webp) 33.333333333333336% 0% / 400% 300% no-repeat!important;aspect-ratio:1}
+.glyph.globe,#modalBody #farRoom::before{background:url(../assets/icones/icons28.webp) 66.66666666666667% 0% / 400% 300% no-repeat!important;aspect-ratio:1}
+.glyph.users,#modalBody #nearRoom::before{background:url(../assets/icones/icons28.webp) 100% 0% / 400% 300% no-repeat!important;aspect-ratio:1}
+.glyph.dice{background:url(../assets/icones/icons28.webp) 0% 50% / 400% 300% no-repeat!important;aspect-ratio:1}
+#audioSet .prefIcon{background:url(../assets/icones/icons28.webp) 33.333333333333336% 50% / 400% 300% no-repeat!important;aspect-ratio:1}
+#motionSet .prefIcon{background:url(../assets/icones/icons28.webp) 66.66666666666667% 50% / 400% 300% no-repeat!important;aspect-ratio:1}
+.glyph.lock{background:url(../assets/icones/icons28.webp) 100% 50% / 400% 300% no-repeat!important;aspect-ratio:1}
+.glyph.check{background:url(../assets/icones/icons28.webp) 0% 100% / 400% 300% no-repeat!important;aspect-ratio:1}
+.glyph.cross,body :is(#modal,#tray24) button.close-btn,body .player-row button[data-remove]{background:url(../assets/icones/icons28.webp) 33.333333333333336% 100% / 400% 300% no-repeat!important;aspect-ratio:1}
+.glyph.person{background:url(../assets/icones/icons28.webp) 66.66666666666667% 100% / 400% 300% no-repeat!important;aspect-ratio:1}
+#modalBody .controls .admin-yes:before{background:url(../assets/icones/icons28.webp) 100% 100% / 400% 300% no-repeat!important;aspect-ratio:1}
+.kit26.k0,.glyph.cup{background:url(../assets/icones/kit28.webp) 0% 0% / 400% 300% no-repeat!important;aspect-ratio:1}
+.kit26.k1,#modalBody .bomb::before,#modalBody .bomb-idle::before{background:url(../assets/icones/kit28.webp) 33.333333333333336% 0% / 400% 300% no-repeat!important;aspect-ratio:1}
+.kit26.k2{background:url(../assets/icones/kit28.webp) 66.66666666666667% 0% / 400% 300% no-repeat!important;aspect-ratio:1}
+.kit26.k3,.glyph.bolt,#modalBody :is(#dare,#chooseDare)::before{background:url(../assets/icones/kit28.webp) 100% 0% / 400% 300% no-repeat!important;aspect-ratio:1}
+.kit26.k4,#modalBody #redrawTruth::before{background:url(../assets/icones/kit28.webp) 0% 50% / 400% 300% no-repeat!important;aspect-ratio:1}
+.kit26.k5,#modalBody :is(#truth,#chooseTruth)::before{background:url(../assets/icones/kit28.webp) 33.333333333333336% 50% / 400% 300% no-repeat!important;aspect-ratio:1}
+.kit26.k6{background:url(../assets/icones/kit28.webp) 66.66666666666667% 50% / 400% 300% no-repeat!important;aspect-ratio:1}
+.kit26.k7,#modalBody .adjust summary:before{background:url(../assets/icones/kit28.webp) 100% 50% / 400% 300% no-repeat!important;aspect-ratio:1}
+.kit26.k8{background:url(../assets/icones/kit28.webp) 0% 100% / 400% 300% no-repeat!important;aspect-ratio:1}
+.kit26.k9,.glyph.crown,#bigFace:before,.admin-picker .field:before{background:url(../assets/icones/kit28.webp) 33.333333333333336% 100% / 400% 300% no-repeat!important;aspect-ratio:1}
+.kit26.k10{background:url(../assets/icones/kit28.webp) 66.66666666666667% 100% / 400% 300% no-repeat!important;aspect-ratio:1}
+.kit26.k11,#modalBody .mark24:has([data-art=draw]) span{background:url(../assets/icones/kit28.webp) 100% 100% / 400% 300% no-repeat!important;aspect-ratio:1}
 #modalBody .controls .admin-yes:has(.glyph):before{display:none}
-.portrait{background-image:url(avatars31.webp);background-size:400% 1400%;background-repeat:no-repeat;background-color:#2571da;border-radius:20%}
+.portrait{background-image:url(../assets/avatares/avatars31.webp);background-size:400% 1400%;background-repeat:no-repeat;background-color:#2571da;border-radius:20%}
 dialog.jt-picker[open]{display:flex;flex-direction:column;max-height:92dvh;overflow:hidden}
 dialog.jt-picker h2,dialog.jt-picker .ghost{flex:none}
 dialog.jt-picker .faces{min-height:0;overflow:auto;overscroll-behavior:contain;padding:5px 6px 10px;gap:10px 7px;grid-template-columns:repeat(4,minmax(0,1fr));scrollbar-width:thin}
