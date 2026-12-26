@@ -1,0 +1,118 @@
+const cacheName='juntaeplay-v60';
+const shell=[
+ "assets/icones/logo28.webp",
+ "manifest.webmanifest?v=28",
+ "assets/icones/app28-192.png",
+ "css/principal.css",
+ "js/configuracoes/config.js",
+ "js/minigames/data.js?v=24",
+ "js/vendor/vendor-qr.js",
+ "js/minigames/rounds34.js?v=40",
+ "js/minigames/draw37.js?v=44",
+ "js/online/extra.js?v=43",
+ "js/minigames/party.js?v=40",
+ "js/app.js?v=45",
+ "js/minigames/fun.js?v=45",
+ "js/online/online.js?v=60",
+ "css/arcade.css?v=20",
+ "css/flash.css?v=20",
+ "css/extra.css?v=20",
+ "css/menus.css?v=20",
+ "js/perfil/studio.js?v=60",
+ "css/animacoes.css?v=20",
+ "js/configuracoes/motion.js?v=37",
+ "css/fun.css?v=40",
+ "css/comic26.css?v=27",
+ "css/party28.css?v=32",
+ "css/rounds34.css?v=40",
+ "css/draw37.css",
+ "js/vendor/vendor-supabase.js",
+ "assets/icones/app28-512.png",
+ "assets/fontes/assets-lilita.ttf"
+];
+const art=[
+ "assets/avatares/assets-portraits.webp",
+ "assets/avatares/avatars31.webp",
+ "assets/fundos/assets-tiles.svg",
+ "assets/icones/amizade34.webp",
+ "assets/icones/assets-back-card.svg",
+ "assets/icones/assets-back.webp",
+ "assets/icones/assets-bomb-card.svg",
+ "assets/icones/assets-bomb.webp",
+ "assets/icones/assets-duo.webp",
+ "assets/icones/assets-glyphs-blind.png?v=4",
+ "assets/icones/assets-glyphs-bomb.png?v=4",
+ "assets/icones/assets-glyphs-cards.png?v=4",
+ "assets/icones/assets-glyphs-cup.png?v=4",
+ "assets/icones/assets-glyphs-dice.png?v=4",
+ "assets/icones/assets-glyphs-five.png?v=4",
+ "assets/icones/assets-glyphs-globe.png?v=4",
+ "assets/icones/assets-glyphs-home.png?v=4",
+ "assets/icones/assets-glyphs-impostor.png?v=4",
+ "assets/icones/assets-glyphs-lightning.png?v=4",
+ "assets/icones/assets-glyphs-memory.png?v=4",
+ "assets/icones/assets-glyphs-mime.png?v=4",
+ "assets/icones/assets-glyphs-pad.png?v=4",
+ "assets/icones/assets-glyphs-person.png?v=4",
+ "assets/icones/assets-glyphs-stop.png?v=4",
+ "assets/icones/assets-glyphs-truth.png?v=4",
+ "assets/icones/assets-glyphs-users.png?v=4",
+ "assets/icones/assets-glyphs-who.png?v=4",
+ "assets/icones/assets-safe-card.svg",
+ "assets/icones/assets-safe.webp",
+ "assets/icones/assets-ui-bolt.webp",
+ "assets/icones/assets-ui-check.webp",
+ "assets/icones/assets-ui-cross.webp",
+ "assets/icones/assets-ui-crown.webp",
+ "assets/icones/assets-ui-cup.webp",
+ "assets/icones/assets-ui-dice.webp",
+ "assets/icones/assets-ui-globe.webp",
+ "assets/icones/assets-ui-home.webp",
+ "assets/icones/assets-ui-lock.webp",
+ "assets/icones/assets-ui-pad.webp",
+ "assets/icones/assets-ui-person.webp",
+ "assets/icones/assets-ui-users.webp",
+ "assets/icones/bomba40.webp",
+ "assets/icones/game28-0.webp",
+ "assets/icones/game28-1.webp",
+ "assets/icones/icons28.webp",
+ "assets/icones/kit26.png",
+ "assets/icones/kit28.webp",
+ "assets/icones/pins-a.png",
+ "assets/icones/pins-b.png",
+ "assets/icones/punch.webp",
+ "assets/icones/relogio39.webp",
+ "assets/icones/scribble.webp",
+ "assets/mascotes/assets-mascots.png",
+ "assets/mascotes/fox28.webp"
+];
+// Somente recursos públicos deste domínio. As consultas de sala e conta nunca passam pelo cache.
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const cache=await caches.open(cacheName);
+ await cache.addAll(['./index.html',...shell]);
+ const queue=art.slice();
+ async function load(){while(queue.length){const url=queue.pop();try{await cache.add(url)}catch{}}}
+ await Promise.all([load(),load()]);
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ for(const key of await caches.keys())if(key.startsWith('juntaeplay-')&&key!==cacheName)await caches.delete(key);
+ await self.clients.claim();
+})()));
+self.addEventListener('fetch',event=>{
+ const req=event.request,url=new URL(req.url);
+ if(req.method!=='GET'||url.origin!==location.origin||req.headers.has('range'))return;
+ if(req.mode==='navigate'&&['/','/index.html'].includes(url.pathname)){
+   event.respondWith(fetch(req).catch(()=>caches.match('./index.html')));return
+ }
+ if(!/^\/(assets|css|js)\//.test(url.pathname)&&url.pathname!=='/manifest.webmanifest')return;
+ event.respondWith((async()=>{
+   const cache=await caches.open(cacheName);
+   const saved=await cache.match(req);
+   if(saved&&url.pathname.startsWith('/assets/'))return saved;
+   try{
+     const response=await fetch(req);
+     if(response.ok&&!response.redirected&&url.pathname.startsWith('/assets/')&&!url.search)await cache.put(req,response.clone()).catch(()=>{});
+     return response
+   }catch(e){if(saved)return saved;throw e}
+ })())
+});
