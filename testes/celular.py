@@ -22,6 +22,7 @@ with sync_playwright() as w:
  js=Path('js/online/online.js').read_text()
  mock="""
  window.testLobby58=()=>{
+  window.reportTest58=()=>[snapshot?.state?.guard58,document.hidden,!!document.querySelector('.jtAlert58'),reconnecting];
   user={id:'a'};roomId='mock';roomOpen=true;
   snapshot={id:roomId,host:'a',members:['a','b','c'].map(id=>({id,name:id,avatar:1})),state:{phase:'lobby',mode:'remote'},revision:1,code:'ABCDEF'};
   showModal('Sala online','🌐','');render();
@@ -32,7 +33,8 @@ with sync_playwright() as w:
     process(s,snapshot.hostSecrets,{payload:args.p_payload,user_id:'a',created_at:new Date().toISOString()});
     snapshot.state=s;snapshot.revision++;
    }
-   return Promise.resolve({data:snapshot,error:null})
+   const reply=Promise.resolve({data:{...snapshot,serverTime:Date.now()},error:null});
+   reply.abortSignal=()=>reply;return reply
   }};
  };
  window.simulateAway58=ms=>{
@@ -53,10 +55,14 @@ with sync_playwright() as w:
  p.fill('#os0','Manaus')
  assert p.locator('#os0').evaluate("e=>!e.dispatchEvent(new Event('paste',{bubbles:true,cancelable:true}))")
  p.evaluate('simulateAway58(3100)')
- p.locator('.jtAlert58 button').click()
+ try:p.locator(".jtAlert58 button").click(timeout=5000)
+ except Exception:
+  print("Estado da sala de teste",p.evaluate("reportTest58()"),errors);raise
  assert p.input_value('#os0')=='Manaus'
  p.evaluate('simulateAway58(3300)')
- p.locator('.jtAlert58 button').click()
+ try:p.locator(".jtAlert58 button").click(timeout=5000)
+ except Exception:
+  print("Estado da sala de teste",p.evaluate("reportTest58()"),errors);raise
  assert p.locator('#os0').count()==0
  assert '2/3' in p.inner_text('.jtGuard58 summary')
  assert not errors,errors
