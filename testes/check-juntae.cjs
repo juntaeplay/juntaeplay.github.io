@@ -196,10 +196,56 @@ let large=Array.from({length:60},()=>({ink:packInk([[38,...Array(3498).fill(342)
 
 ;(async()=>{user={id:"you"};demo=null;snapshot.host="you";
 snapshot.members=seats;
-
-
-
-
+{
+ const start58=(game,options={})=>{
+  snapshot.state={phase:'lobby',scores:{}};
+  const r=buildRound(D.games.find(g=>g.id===game),{mode:'remote',fair58:true,duration:60,topics41:['Cidade'],...options});
+  snapshot.state=r.s;
+  const act=(id,type,p={})=>process(r.s,r.secs,{user_id:id,created_at:new Date().toISOString(),payload:{type,round:r.s.round,...p}});
+  const out=(id,token,extra={})=>act(id,'away58',{token,ms:3000,scope:scope58(r.s,id),...extra});
+  return {...r,act,out}
+ };
+ for(const game of ['stop','emoji']){
+  const {s,secs,out,act}=start58(game);
+  const id=s.players[0].id;
+  out(id,'short',{ms:2999});out(id,'old',{round:'old'});out(id,'fake',{scope:'bad'});
+  assert(!s.guard58[id]);
+  out(id,'one');out(id,'one');assert.equal(s.guard58[id].n,1);
+  out(id,'two');assert.equal(s.guard58[id].n,2);assert(s.submitted.includes(id));
+  act(id,game==='stop'?'stop':'guess',game==='stop'?{answers:[s.letter+'a']}:{text:s.choices[0]});
+  assert(!meta(s,secs).answers?.[id]);assert.equal(s.submitted.length,1);
+  s.phase='result';
+  const next=buildRound(D.games.find(x=>x.id===game),s.options);
+  assert.equal(next.s.guard58[id].n,2);
+  process(next.s,next.secs,{user_id:id,created_at:new Date().toISOString(),payload:{round:next.s.round,type:'away58',scope:scope58(next.s,id),token:'three',ms:3300}});
+  assert.equal(next.s.guard58[id].n,3);
+  assert.equal(scope58(next.s,id),'');
+ }
+ for(const opts of [{},{admin:'lu'},{mode:'near'}]){
+  const {s,out}=start58('lightning',opts),id=s.turn;
+  out('ma','other');assert(!s.guard58.ma);
+  out(id,'one');out(id,'two');assert.notEqual(s.turn,id);
+  assert(s.lives[id]===1||s.sent===1)
+ }
+ {
+  const {s,act,out}=start58('friends');
+  for(const x of s.players){out(x.id,'writing');act(x.id,'fact',{text:'Teste',index:0})}
+  assert.equal(s.step,'guess');const first=s.turn;
+  out(first,'one');out(first,'two');assert.notEqual(s.turn,first);
+  for(const x of s.players.slice(1))act(x.id,'friendVote',{index:0,id:first});
+  assert.equal(s.step,'votes');assert.equal(s.ballots[0],null);
+  act('you','showAuthor',{index:0});act('you','nextFact',{index:0});out(first,'three');
+  assert.equal(s.guard58[first].n,3);
+  for(let i=1;i<s.players.length;i++){
+   assert.notEqual(s.turn,first);
+   for(const x of s.players.slice(1))act(x.id,'friendVote',{index:i,id:first});
+   act('you','showAuthor',{index:i});act('you','nextFact',{index:i})
+  }
+  assert.equal(s.phase,'result')
+ }
+ const off=start58('stop',{fair58:false});off.out('you','one');assert(!off.s.guard58);
+ console.log('Antitrapaça: tolerância, fila, revanche, bloqueio e 4 jogos OK')
+}
 
 for(const mode of ['near','remote'])for(const admin of ['','you','lu'])for(const change of (admin?[false,true]:[false])){
  snapshot.state={phase:'lobby',scores:{}};
@@ -403,4 +449,27 @@ eval(js.slice(js.indexOf('function currentInk52'),js.indexOf('let fxOnlineKey'))
  const count=sent.length;await advance(clock+1000);assert.equal(sent.length,count);assert(signals>0);
  console.log('Rede lenta, falha, limpeza, troca de rodada e pausa OK')
 })()`)
+}
+
+// Test visibility and retry without a live room or any production credentials.
+{
+ const src=require('fs').readFileSync('js/online/online.js','utf8'),assert=require('node:assert/strict');
+ let sending=false,t=1000,roomId='x',roomOpen=true,demo=null;
+ const now=()=>t,me=()=>'p',snapshot={state:{game:'stop',phase:'play',players:[{id:'p'}],submitted:[],round:'r',deadline:60000,options:{fair58:true}}};
+ const document={hidden:false},sent=[],sessionStorage=new Map(),signalRoom43=()=>{},syncSoon43=()=>{},toast=()=>{};
+ const supa={rpc:(fn,x)=>{sent.push(x.p_payload);return Promise.resolve({error:null})}};
+ eval(src.slice(src.indexOf('function guarded58'),src.indexOf('function skipVotes58'))+src.slice(src.indexOf('let fairRoom58'),src.indexOf("for(const type of ['paste'"))+`
+ (async()=>{
+  let prevented=0;
+  const e={target:{closest:()=>true},preventDefault:()=>prevented++,type:'paste'};
+  preventPaste58(e);assert.equal(prevented,1);
+  snapshot.state.options.fair58=false;preventPaste58(e);assert.equal(prevented,1);snapshot.state.options.fair58=true;
+  away58();t+=2999;await resume58();assert.equal(sent.length,0);
+  away58();t+=2500;away58();t+=500;await resume58();await resume58();assert.equal(sent.length,1);
+  assert.equal(sent[0].ms,3000);
+  snapshot.state.guard58={p:{n:1,log:[sent[0]]}};await resume58();assert(!read58(key58()));
+  away58();t+=6000;snapshot.state.round='new';await resume58();assert.equal(sent.length,1);
+  snapshot.state.review={};away58();assert(!read58(key58()));
+  console.log('Visibilidade, bloqueio de colagem e retorno à sala OK')
+ })()`)
 }
