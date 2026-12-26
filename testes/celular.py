@@ -101,6 +101,11 @@ with sync_playwright() as w:
   t.evaluate('code=>room60(code,false)',code)
   assert t.input_value('#roomDeckSize')=='64'
  t=tabs[0]
+ t.context.set_offline(True)
+ t.wait_for_function("document.querySelector('#net60').textContent==='Sem internet'")
+ t.context.set_offline(False)
+ t.wait_for_function("document.querySelector('#net60').textContent.includes('ms')")
+ assert t.input_value('#roomDeckSize')=='64'
  t.click('[data-host60="b"]')
  t.click('dialog.prompt26 .danger')
  t.locator('#roomGame').wait_for(state='detached')
@@ -115,5 +120,22 @@ with sync_playwright() as w:
  assert '12 pts' in t.inner_text('#panel60')
  assert not errors,errors
  print('Quatro salas simultâneas simuladas, transferência, presença, amigos e estatísticas OK')
+ # Mesmo pacote entregue pelo Pages, em um contexto sem interceptar o service worker.
+ local=b.new_context(viewport={'width':360,'height':740},is_mobile=True,has_touch=True,reduced_motion='reduce')
+ q=local.new_page()
+ q.set_default_timeout(7000)
+ q.on('pageerror',lambda e:errors.append(str(e)))
+ q.goto('http://127.0.0.1:'+str(server.server_port))
+ q.evaluate("async()=>{await navigator.serviceWorker.register('./sw.js')}")
+ q.wait_for_function('!!navigator.serviceWorker.controller',timeout=25000)
+ local.set_offline(True)
+ q.reload(wait_until='domcontentloaded')
+ q.wait_for_selector('#gameGrid [data-game]')
+ assert q.locator('#gameGrid [data-game]').count()==14
+ q.click('#randomBtn')
+ q.click('[data-game="cards"]')
+ q.locator('#modal[open]').wait_for()
+ assert not errors,errors
+ print('Aplicativo offline com 14 jogos e abertura de partida em 360 px OK')
  b.close()
 
