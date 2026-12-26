@@ -473,3 +473,39 @@ eval(js.slice(js.indexOf('function currentInk52'),js.indexOf('let fxOnlineKey'))
   console.log('Visibilidade, bloqueio de colagem e retorno à sala OK')
  })()`)
 }
+
+// Atualizações da lista de participantes não devem apagar escolhas do anfitrião.
+{
+ const fs=require('node:fs'),assert=require('node:assert/strict');
+ const source=fs.readFileSync('js/online/online.js','utf8');
+ const el={},values={},$=id=>id==='#roomOptions'||id==='#roomGame'?el:values[id.slice(1)];
+ const val=id=>values[id]?.value,blank=()=>'',host=()=>true,roomId='mock';
+ let fairRoom58=roomId,pref58='';
+ const on=blank,bindLeave=blank,onlineHeader=blank,modeInfo=blank,btn=blank,memberRows=blank,
+ invite=blank,controls=blank,adminPicker=blank,readStop41=blank,readGoal38=blank,prefs37=blank,
+ $$=()=>[],esc=String,select=blank,catalog53=blank,roomChoice57=blank,deckPicker=blank;
+ const D={games:['mime','who','bomb','truth','cards'].map(id=>({id}))};
+ const snapshot={state:{phase:'lobby',mode:'near'},members:[]};
+ function setBody(){
+   for(const id of ['roomDuration','roomLevel','roomDeckSize'])delete values[id];
+ }
+ Object.defineProperty(el,'innerHTML',{set(){
+   const [id,options]={
+    mime:['roomDuration',[60,30,90]],who:['roomDuration',[60,30,90]],
+    bomb:['roomDuration',[40,20,60]],truth:['roomLevel',['leve','medio','intenso']],
+    cards:['roomDeckSize',[12,16,64]]
+   }[val('roomGame')];
+   values[id]={value:String(options[0]),options:options.map(x=>({value:String(x)}))};
+ }});
+ const refresh=eval(source.slice(source.indexOf('function lobbyUI('),source.indexOf('function formText('))+'\nlobbyUI');
+ for(const [game,id,value] of [['mime','roomDuration','90'],['who','roomDuration','30'],
+ ['bomb','roomDuration','60'],['truth','roomLevel','intenso'],['cards','roomDeckSize','64']]){
+   values.roomGame={value:game};setBody();refresh();values[id].value=value;
+   for(const count of [4,6,3]){
+     snapshot.members=Array.from({length:count},()=>({}));refresh();
+     assert.equal(val(id),value,game);
+   }
+ }
+ values.roomGame.value='mime';el.onchange();assert.equal(val('roomDuration'),'60');
+ console.log('Entrada e saída de participantes nos cinco jogos OK');
+}
