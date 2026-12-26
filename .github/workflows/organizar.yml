@@ -1,0 +1,24 @@
+name: Organizar arquivos
+on:
+  push:
+    branches: [develop]
+    paths: ['.github/workflows/organizar.yml', 'organizar.py']
+permissions:
+  contents: write
+jobs:
+  organizar:
+    if: github.repository == 'juntaeplay/juntaeplay.github.io'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validar e organizar a copia de desenvolvimento
+        run: |
+          echo '5289615677df507a3c8145a6d15523ab79f717cd5f9aa848130fddf87493d61d  organizar.py' | sha256sum -c -
+          python3 organizar.py
+          python3 testes/verificar.py
+          node testes/check-juntae.cjs
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m "Organiza recursos, scripts, manual e testes do Juntaê"
+          git push origin HEAD:develop
