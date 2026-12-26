@@ -1,0 +1,22 @@
+name: Testes do Juntaê
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: python3 testes/verificar.py
+      - run: node testes/check-juntae.cjs
+      - name: Verificar a tela no celular
+        run: |
+          python3 -m venv /tmp/navegador
+          /tmp/navegador/bin/pip install -q playwright==1.51.0
+          /tmp/navegador/bin/python testes/celular.py
