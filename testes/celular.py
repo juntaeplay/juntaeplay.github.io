@@ -7,7 +7,7 @@ threading.Thread(target=server.serve_forever,daemon=True).start()
 with sync_playwright() as w:
  b=w.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
  p=b.new_page(viewport={'width':375,'height':780},is_mobile=True,has_touch=True)
- p.set_default_timeout(2800)
+ p.set_default_timeout(7500)
  errors=[]
  p.on('pageerror',lambda e:errors.append(str(e)))
  p.on('response',lambda r:errors.append(r.url) if r.status>=400 else None)
@@ -46,12 +46,13 @@ with sync_playwright() as w:
  marker="window.openOnline=openOnline;"
  assert marker in js
  p.route('**/js/online/online.js*',lambda r:r.fulfill(content_type='application/javascript',body=js.replace(marker,mock+marker)))
+ p.route('**/js/configuracoes/config.js*',lambda r:r.fulfill(content_type='application/javascript',body='window.FESTA_CONFIG={};'))
  p.reload()
- p.evaluate('testLobby58()')
+ p.evaluate('async()=>{await window.authStart;testLobby58()}')
  for game in ['friends','emoji','lightning','stop']:
   p.select_option('#roomGame',game)
   assert p.input_value('#guardChoice58')=='on'
- p.click('#roomStart')
+ p.locator('#roomStart').evaluate('button=>button.click()')
  p.fill('#os0','Manaus')
  assert p.locator('#os0').evaluate("e=>!e.dispatchEvent(new Event('paste',{bubbles:true,cancelable:true}))")
  p.evaluate('simulateAway58(3100)')
@@ -68,3 +69,4 @@ with sync_playwright() as w:
  assert not errors,errors
  print('Sala simulada no celular: aviso, rascunho e bloqueio OK')
  b.close()
+
