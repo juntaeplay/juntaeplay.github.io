@@ -14,10 +14,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Juntaê — Jogos com amigos">
 <meta name="twitter:image" content="https://juntaeplay.github.io/juntae-social29.jpg">
+<link rel="preload" as="image" href="assets/icones/logo28.webp">
 <title>Juntaê</title>
 <link rel="manifest" href="manifest.webmanifest?v=28"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Juntaê"><link rel="apple-touch-icon" href="assets/icones/app28-192.png"><link rel="icon" href="assets/icones/app28-192.png"><link rel="stylesheet" href="css/principal.css">
-<script defer src="js/configuracoes/config.js"></script><script defer src="js/minigames/data.js?v=24"></script><script defer src="js/vendor/vendor-qr.js"></script><script defer src="js/minigames/rounds34.js?v=40"></script><script defer src="js/minigames/draw37.js?v=44"></script><script defer src="js/online/extra.js?v=43"></script><script defer src="js/minigames/party.js?v=40"></script><script defer src="js/app.js?v=45"></script><script defer src="js/minigames/fun.js?v=45"></script><script defer src="js/online/online.js?v=59"></script>
-<link rel="stylesheet" href="css/arcade.css?v=20"><link rel="stylesheet" href="css/flash.css?v=20"><link rel="stylesheet" href="css/extra.css?v=20"><link rel="stylesheet" href="css/menus.css?v=20"><script defer src="js/perfil/studio.js?v=55"></script><link rel="stylesheet" href="css/animacoes.css?v=20"><script defer src="js/configuracoes/motion.js?v=37"></script><link rel="stylesheet" href="css/fun.css?v=40"><link rel="stylesheet" href="css/comic26.css?v=27"><link rel="stylesheet" href="css/party28.css?v=32"><link rel="stylesheet" href="css/rounds34.css?v=40"><style>
+<script defer src="js/configuracoes/config.js"></script><script defer src="js/minigames/data.js?v=24"></script><script defer src="js/vendor/vendor-qr.js"></script><script defer src="js/minigames/rounds34.js?v=40"></script><script defer src="js/minigames/draw37.js?v=44"></script><script defer src="js/online/extra.js?v=43"></script><script defer src="js/minigames/party.js?v=40"></script><script defer src="js/app.js?v=45"></script><script defer src="js/minigames/fun.js?v=45"></script><script defer src="js/online/online.js?v=60"></script>
+<link rel="stylesheet" href="css/arcade.css?v=20"><link rel="stylesheet" href="css/flash.css?v=20"><link rel="stylesheet" href="css/extra.css?v=20"><link rel="stylesheet" href="css/menus.css?v=20"><script defer src="js/perfil/studio.js?v=60"></script><link rel="stylesheet" href="css/animacoes.css?v=20"><script defer src="js/configuracoes/motion.js?v=37"></script><link rel="stylesheet" href="css/fun.css?v=40"><link rel="stylesheet" href="css/comic26.css?v=27"><link rel="stylesheet" href="css/party28.css?v=32"><link rel="stylesheet" href="css/rounds34.css?v=40"><style>
 /* Só o conteúdo entre as barras pode rolar. */
 html,body{overflow:hidden;overscroll-behavior:none}
 body{
@@ -95,10 +96,41 @@ body>.shell{
 #modalBody .note42{text-align:center;font:14px/1.2 var(--face);color:#d3efff}
 #modalBody .stop42+.controls{margin:10px 0 2px}
 @media(max-width:340px){#modalBody .topics42.many42{grid-template-columns:minmax(0,1fr)}}
-</style><link rel="stylesheet" href="css/draw37.css"></head>
+</style><link rel="stylesheet" href="css/draw37.css"><style>
+:focus-visible{outline:3px solid #ffe357!important;outline-offset:3px}
+.skip60{position:fixed;left:12px;top:8px;z-index:99999;background:#021947;color:white;padding:13px;border-radius:12px;transform:translateY(-170%)}
+.skip60:focus{transform:none}
+.profile60,.totals60{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:15px 0 8px}
+#modal .profile60 button,#modal .mini60,#install60{min-height:44px;line-height:1.2;white-space:normal;padding:9px 8px;font-size:16px}
+#install60,.return60{width:100%;margin-top:8px}
+.totals60{grid-template-columns:repeat(3,minmax(0,1fr))}
+.social60{display:grid;gap:16px;line-height:1.4;color:white}
+.social60 h3,.social60 label{display:block;margin:14px 0 6px;text-align:left;color:#ffdf6b}
+.social60 article,.totals60 div{padding:12px 10px;background:#062862;border:1px solid #468bdf;border-radius:16px;margin:6px 0;overflow-wrap:anywhere}
+.social60 article{text-align:left}
+.social60 article p{margin:5px 0}
+.totals60 div{text-align:center;font-size:13px;padding:12px 3px}
+.totals60 strong{display:block;font:26px var(--face,sans-serif);color:#ffdf6b}
+.row60,.netrow60{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row60 b,.row60 input{min-width:0;flex:1 1 100px}
+#modal button.mini60{flex:none;background:#ffd361;border:2px solid #fff0a3;color:#0a2756;border-radius:13px;box-shadow:0 3px #ac550d;font-weight:800}
+#modal button.mini60[data-do60=remover],#modal button.mini60[data-away]{background:#123774;color:white;border-color:#6995cb;box-shadow:none}
+#modal .member60{gap:6px;flex-wrap:wrap}
+.member60 .player-name{min-width:0;flex:1 1 124px;overflow-wrap:anywhere}
+.member60 b{white-space:normal}
+.member60 small,.netrow60{display:block;color:#97ffdc;font:bold 14px/1.4 system-ui;text-align:left}
+.netrow60{margin:0 0 10px;padding:2px 8px;overflow-wrap:anywhere}
+.netrow60 span:not([hidden]){display:block}
+.netrow60 span[data-slow=true],#away60,.member60 .lost60{color:#ffe191}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+@media(max-width:650px){.game-card{content-visibility:auto;contain-intrinsic-size:auto 152px}#modal .mini60{font-size:14px}}
+html.economy60 .game-card,html.economy60 .card-art,html.economy60 .art,html.economy60 .medal{animation:none!important;filter:none!important;transition:none!important}
+</style>
+</head>
 <body>
+<a class="skip60" href="#main">Pular para os jogos</a>
 <header class="topbar">
-<button class="brand" id="brand" aria-label="Juntaê · Início"><img src="assets/icones/logo28.webp" alt="Juntaê" fetchpriority="high"></button>
+<button class="brand" id="brand" aria-label="Juntaê · Início"><img src="assets/icones/logo28.webp" alt="Juntaê" decoding="async" fetchpriority="high"></button>
 <nav class="nav" aria-label="Navegação">
 <button data-page="home" class="active"><i class="glyph home"></i>Início</button>
 <button data-page="games"><i class="glyph pad"></i>Jogos</button>
@@ -107,7 +139,7 @@ body>.shell{
 </nav>
 <div class="top-actions"><span id="statusText" hidden></span><button class="top-btn" id="playerBtn" aria-label="Gerenciar jogadores"><i class="glyph users"></i><strong id="playerCount">0</strong></button><button class="profile" id="accountBtn" aria-label="Meu perfil"><span id="topFace" class="medal"></span><span class="identity"><small>MEU PERFIL</small><span id="accountName">Convidado</span></span></button><button id="gear" aria-label="Configurações"></button></div></header>
 <div class="shell">
-<main id="main">
+<main id="main" tabindex="-1">
 <section id="homeTop">
 <div class="hero">
 <div class="hero-text"><h1>Bora <em>jogar?</em></h1>

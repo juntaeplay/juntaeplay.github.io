@@ -17,7 +17,8 @@ const rims={gold:'Ouro',ice:'Gelo',ruby:'Rubi',nova:'Cósmica'};
 function profilePanel(){
  const name=user?.user_metadata?.username||user?.email?.split('@')[0]||'Convidado';
  const key='jt-frame-'+(user?.id||'guest'),rim=load(key,'gold');
- showModal('Meu perfil','', '<section class="playerBanner"><button class="medal" id="bigFace" aria-label="Trocar avatar" data-rim="'+esc(rim)+'">'+portrait(myIcon())+'</button><div><small>'+(user?'CONTA JUNTAÊ':'JOGADOR LOCAL')+'</small><strong>'+esc(name)+'</strong><button id="chooseMe">Trocar avatar</button></div></section><div class="rimTitle">Moldura <span id="rimName">'+rims[rim]+'</span></div><div class="rimList">'+Object.entries(rims).map(([id,label])=>'<button data-choice="'+id+'" aria-pressed="'+(id===rim)+'"><span class="medal" data-rim="'+id+'">'+portrait(myIcon())+'</span>'+label+'</button>').join('')+'</div>'+controls(btn('loginMe',user?'Minha conta':'Entrar ou criar conta','secondary'),btn('doneMe','Pronto')));
+ showModal('Meu perfil','', '<section class="playerBanner"><button class="medal" id="bigFace" aria-label="Trocar avatar" data-rim="'+esc(rim)+'">'+portrait(myIcon())+'</button><div><small>'+(user?'CONTA JUNTAÊ':'JOGADOR LOCAL')+'</small><strong>'+esc(name)+'</strong><button id="chooseMe">Trocar avatar</button></div></section><div class="rimTitle">Moldura <span id="rimName">'+rims[rim]+'</span></div><div class="rimList">'+Object.entries(rims).map(([id,label])=>'<button data-choice="'+id+'" aria-pressed="'+(id===rim)+'"><span class="medal" data-rim="'+id+'">'+portrait(myIcon())+'</span>'+label+'</button>').join('')+'</div>'+'<div class="profile60">'+btn('friends60','Amigos','secondary')+btn('stats60','Estatísticas','secondary')+'</div>'+btn('install60','Instalar Juntaê','ghost')+controls(btn('loginMe',user?'Minha conta':'Entrar ou criar conta','secondary'),btn('doneMe','Pronto')));
+ on('friends60',()=>profile60('friends'));on('stats60',()=>profile60('stats'));on('install60',installGame60);
  const choose=()=>pickIcon(myIcon(),i=>{save('jt-avatar-'+(user?.id||'guest'),i);renderAccount();profilePanel()});
  on('chooseMe',choose);on('bigFace',choose);
  $$('.rimList button').forEach(b=>b.onclick=()=>{
@@ -65,3 +66,67 @@ function preferences(){
 }
 displayPrefs();on('gear',preferences);on('accountBtn',profilePanel);on('mobileAccount',profilePanel);
 
+
+// Área pessoal. As consultas retornam apenas os dados do usuário autenticado.
+async function profile60(view,action,who=''){
+ const friends=view==='friends',uid=user?.id;
+ const back=btn('profileBack60','Voltar ao perfil','ghost');
+ showModal(friends?'Amigos':'Minhas estatísticas',friends?'👥':'🏆',
+   '<section class="social60"><div id="panel60" aria-live="polite">Carregando…</div>'+back+'</section>');
+ const area=$('#panel60');
+ on('profileBack60',profilePanel);
+ if(!uid){
+   area.innerHTML='<p>Entre na sua conta para '+(friends?'adicionar amigos.':'acompanhar suas rodadas online. O placar local fica em Placar.')+'</p>'+btn('account60','Entrar ou criar conta');
+   on('account60',()=>account());return
+ }
+ const refresh=()=>profile60(view);
+ try{
+   const {data:rows,error}=await supa.rpc('jt60_perfil',{acao:action||(friends?'lista':'stats'),apelido:who});
+   if(!area.isConnected||user?.id!==uid)return;
+   if(error)throw error;
+   if(!friends){
+     const total=k=>rows.reduce((v,r)=>v+Number(r[k]),0);
+     const summary=[['Rodadas',total('rodadas')],['Vitórias',total('vitorias')],['Pontos',total('pontos')]];
+     area.innerHTML='<div class="totals60">'+summary.map(([k,v])=>'<div><strong>'+v+'</strong>'+k+'</div>').join('')+'</div>'+
+       (rows.length?'<h3>Por jogo</h3>'+rows.map(r=>'<article><b>'+esc(D.games.find(g=>g.id===r.jogo)?.name||r.jogo)+'</b><p>'+Number(r.rodadas)+' rodada(s) · '+Number(r.vitorias)+' vitória(s) · '+Number(r.pontos)+' pts</p><small>Melhor rodada · '+Number(r.recorde)+' pts</small></article>').join(''):'<p>Conclua uma rodada online para ver seus resultados.</p>')+
+       '<p>Rodadas online desde esta atualização. A maior pontuação positiva da rodada conta como vitória, inclusive em equipe. Empates declarados não contam como vitória.</p>';
+     return
+   }
+   const button=(i,label,op)=>'<button class="mini60" data-row60="'+i+'" data-do60="'+op+'">'+label+'</button>';
+   area.innerHTML='<form id="add60"><label for="friend60">Nome de usuário do amigo</label><div class="row60"><input class="textinput" id="friend60" required minlength="3" maxlength="24" pattern="[a-zA-Z0-9_]{3,24}" autocapitalize="none" spellcheck="false" placeholder="Ex. ana_10"><button class="mini60">Enviar pedido</button></div></form>'+
+   '<p>O pedido aparece no perfil da outra pessoa. A amizade começa quando ela aceitar.</p>'+
+   [['recebidos','Pedidos recebidos'],['amigos','Meus amigos'],['enviados','Pedidos enviados']].map(([type,label])=>{
+     const list=rows.map((r,i)=>r.tipo===type?'<article class="row60"><b>'+esc(r.nome)+'</b>'+(type==='recebidos'?button(i,'Aceitar','aceitar'):'')+button(i,type==='recebidos'?'Recusar':type==='amigos'?'Remover':'Cancelar','remover')+'</article>':'').join('');
+     return list?'<h3>'+label+'</h3>'+list:''
+   }).join('')+(!rows.length?'<p>Sua lista ainda está vazia.</p>':'')+btn('refresh60','Atualizar lista','secondary');
+   on('refresh60',refresh);
+   $('#add60').onsubmit=e=>{e.preventDefault();profile60(view,'pedir',val('friend60').trim().toLowerCase())};
+   area.querySelectorAll('[data-row60]').forEach(b=>b.onclick=async()=>{
+     const r=rows[Number(b.dataset.row60)],op=b.dataset.do60;
+     if(op==='remover'&&!await ask26(b.textContent+'?',b.textContent,'Confirmar para '+r.nome+'?'))return;
+     if(area.isConnected&&uid===user?.id)profile60(view,op,r.nome)
+   })
+ }catch(err){
+   if(!area.isConnected)return;
+   area.innerHTML='<p role="alert">'+esc(err.code==='P0001'?err.message:'Não foi possível atualizar. Confira sua conexão.')+'</p>'+btn('retry60','Atualizar');
+   on('retry60',refresh)
+ }
+}
+
+let install60;
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();install60=event});
+async function installGame60(){
+ if(install60){const prompt=install60;install60=null;await prompt.prompt();return}
+ const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+ showModal('Instalar Juntaê','', '<div class="social60"><p>'+(installed?'Você já está usando o aplicativo.':'No iPhone, abra no Safari e toque em Compartilhar → Adicionar à Tela de Início. No Android, abra o menu do Chrome e escolha Instalar aplicativo ou Adicionar à tela inicial.')+'</p><p>Após o primeiro carregamento completo, você pode jogar no modo Um celular sem internet. Salas online exigem conexão.</p>'+btn('backInstall60','Voltar ao perfil')+'</div>');
+ on('backInstall60',profilePanel)
+}
+if('serviceWorker' in navigator && location.protocol==='https:'){
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>console.warn('Modo offline indisponível.')))
+}
+document.documentElement.classList.toggle('economy60',Boolean(navigator.connection?.saveData||navigator.deviceMemory<=2||navigator.hardwareConcurrency<=2));
+for(const img of document.images)img.decoding='async';
+for(const button of document.querySelectorAll('[data-filter]')){
+ const update=()=>button.setAttribute('aria-pressed',String(button.classList.contains('active')));
+ update();new MutationObserver(update).observe(button,{attributes:true,attributeFilter:['class']})
+}

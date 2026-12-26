@@ -21,6 +21,10 @@ with sync_playwright() as w:
  from pathlib import Path
  js=Path('js/online/online.js').read_text()
  mock="""
+ window.room60=(code,away=false)=>{
+   snapshot.code=code;roomId=snapshot.id=code;snapshot.members[1].away=away;
+   snapshot.revision++;render()
+ };
  window.testLobby58=()=>{
   window.reportTest58=()=>[snapshot?.state?.guard58,document.hidden,!!document.querySelector('.jtAlert58'),reconnecting];
   user={id:'a'};roomId='mock';roomOpen=true;
@@ -28,6 +32,13 @@ with sync_playwright() as w:
   showModal('Sala online','🌐','');render();
   updateState=async(s,secs)=>{snapshot.state=s;snapshot.hostSecrets=secs;snapshot.revision++;render()};
   supa={rpc:(fn,args)=>{
+   if(fn==='jt60_transferir'&&args.sala===roomId&&args.versao===snapshot.revision){
+    snapshot.host=args.alvo;snapshot.revision++;
+   }
+   if(fn==='jt60_perfil'){
+    const data=args.acao==='stats'?[{jogo:'stop',rodadas:3,pontos:12,vitorias:2,recorde:7}]:[{nome:'luna',tipo:'recebidos'}];
+    return Promise.resolve({data,error:null})
+   }
    if(fn==='festa_room_action'){
     const s=clone(snapshot.state);
     process(s,snapshot.hostSecrets,{payload:args.p_payload,user_id:'a',created_at:new Date().toISOString()});
@@ -68,5 +79,63 @@ with sync_playwright() as w:
  assert '2/3' in p.inner_text('.jtGuard58 summary')
  assert not errors,errors
  print('Sala simulada no celular: aviso, rascunho e bloqueio OK')
+ # Quatro contextos independentes com salas em memória.
+ tabs=[]
+ for i in range(4):
+  t=b.new_page(viewport={'width':375,'height':780},is_mobile=True,has_touch=True)
+  t.set_default_timeout(5000)
+  t.on('pageerror',lambda e:errors.append(str(e)))
+  t.route('https://**',lambda r:r.abort())
+  t.route('**/js/online/online.js*',lambda r:r.fulfill(content_type='application/javascript',body=js.replace(marker,mock+marker)))
+  t.route('**/js/configuracoes/config.js*',lambda r:r.fulfill(content_type='application/javascript',body='window.FESTA_CONFIG={};'))
+  t.goto('http://127.0.0.1:'+str(server.server_port))
+  t.evaluate('async code=>{await window.authStart;testLobby58();room60(code)}','SALA0'+str(i))
+  t.select_option('#roomGame','cards')
+  t.select_option('#roomDeckSize','64')
+  tabs.append(t)
+ for i,t in enumerate(tabs):
+  code='SALA0'+str(i)
+  t.evaluate('code=>room60(code,true)',code)
+  assert t.inner_text('.room-code')==code and t.input_value('#roomDeckSize')=='64'
+  assert t.locator('[data-host60="b"]').count()==0 and '20 s' in t.inner_text('#away60')
+  t.evaluate('code=>room60(code,false)',code)
+  assert t.input_value('#roomDeckSize')=='64'
+ t=tabs[0]
+ t.context.set_offline(True)
+ t.wait_for_function("document.querySelector('#net60').textContent==='Sem internet'")
+ t.context.set_offline(False)
+ t.wait_for_function("document.querySelector('#net60').textContent.includes('ms')")
+ assert t.input_value('#roomDeckSize')=='64'
+ t.click('[data-host60="b"]')
+ t.click('dialog.prompt26 .danger')
+ t.locator('#roomGame').wait_for(state='detached')
+ assert all(x.locator('#roomGame').count()==1 for x in tabs[1:])
+ t.evaluate('profilePanel()')
+ t.click('#friends60')
+ t.locator('[data-do60="aceitar"]').wait_for()
+ assert 'luna' in t.inner_text('#panel60')
+ t.click('#profileBack60')
+ t.click('#stats60')
+ t.locator('.totals60').wait_for()
+ assert '12 pts' in t.inner_text('#panel60')
+ assert not errors,errors
+ print('Quatro salas simultâneas simuladas, transferência, presença, amigos e estatísticas OK')
+ # Mesmo pacote entregue pelo Pages, em um contexto sem interceptar o service worker.
+ local=b.new_context(viewport={'width':360,'height':740},is_mobile=True,has_touch=True,reduced_motion='reduce')
+ q=local.new_page()
+ q.set_default_timeout(7000)
+ q.on('pageerror',lambda e:errors.append(str(e)))
+ q.goto('http://127.0.0.1:'+str(server.server_port))
+ q.evaluate("async()=>{await navigator.serviceWorker.register('./sw.js')}")
+ q.wait_for_function('!!navigator.serviceWorker.controller',timeout=25000)
+ local.set_offline(True)
+ q.reload(wait_until='domcontentloaded')
+ q.wait_for_selector('#gameGrid [data-game]')
+ assert q.locator('#gameGrid [data-game]').count()==14
+ q.click('#randomBtn')
+ q.click('[data-game="cards"]')
+ q.locator('#modal[open]').wait_for()
+ assert not errors,errors
+ print('Aplicativo offline com 14 jogos e abertura de partida em 360 px OK')
  b.close()
 
