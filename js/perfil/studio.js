@@ -13,7 +13,7 @@ const localOptions={
  blind:['target','Tempo-alvo',blindRange38,10],
  cards:['deckSize','Tamanho do baralho',deckSizes,32]
 };
-const rims={gold:'Ouro',ice:'Gelo',ruby:'Rubi',nova:'Cósmica'};
+const rims={gold:'Ouro',ice:'Gelo',ruby:'Rubi',nova:'Cósmica',jade:'Jade',sun:'Solar'};
 function profilePanel(){
  const name=user?.user_metadata?.username||user?.email?.split('@')[0]||'Convidado';
  const key='jt-frame-'+(user?.id||'guest'),rim=load(key,'gold');
@@ -36,8 +36,12 @@ function displayPrefs(){
 }
 function preferences(){
  const slider=(key,label,min,def)=>'<label class="meter" for="set-'+key+'"><span>'+label+'<output id="out-'+key+'"></output></span><input type="range" id="set-'+key+'" min="'+min+'" max="100" step="5" value="'+Number(load('jt-'+key,def))+'"></label>';
- showModal('Configurações','', '<section class="devicePrefs"><div class="switches"><button id="audioSet"></button></div>'+slider('volume','Volume dos efeitos',0,80)+'<div class="sound24"><b>Estilo dos efeitos</b><div>'+soundStyles24.map((x,i)=>'<button data-play24="'+i+'" aria-pressed="'+(i===style24())+'">'+x+'</button>').join('')+'</div></div>'+slider('light','Brilho do jogo',40,100)+'<div class="switches"><button id="motionSet"></button></div><div class="jtMenu"><button id="jtTV"><i class="kit26 k8" aria-hidden="true"></i>Modo TV</button></div></section>'+controls(btn('restorePrefs','Restaurar','ghost'),btn('donePrefs','Pronto')));
+ showModal('Configurações','', '<section class="devicePrefs"><div class="jtMenu"><button id="help61">Como jogar</button></div><div class="themes61" role="group" aria-label="Tema do jogo"><button data-theme61="azul">Azul</button><button data-theme61="uva">Uva</button><button data-theme61="mar">Mar</button></div><div class="switches"><button id="audioSet"></button></div>'+slider('volume','Volume dos efeitos',0,80)+'<div class="sound24"><b>Estilo dos efeitos</b><div>'+soundStyles24.map((x,i)=>'<button data-play24="'+i+'" aria-pressed="'+(i===style24())+'">'+x+'</button>').join('')+'</div></div>'+slider('light','Brilho do jogo',40,100)+'<div class="switches"><button id="motionSet"></button></div><div class="jtMenu"><button id="jtTV"><i class="kit26 k8" aria-hidden="true"></i>Modo TV</button></div></section>'+controls(btn('restorePrefs','Restaurar','ghost'),btn('donePrefs','Pronto')));
  $('#modalIcon').innerHTML=gear;
+ on('help61',()=>guide61());
+ theme61(load('jt-theme','azul'));
+ $$('[data-theme61]').forEach(b=>b.onclick=()=>{save('jt-theme',b.dataset.theme61);theme61(b.dataset.theme61)});
+ $('.devicePrefs').insertAdjacentHTML('beforeend','<details class="diag61"><summary>Diagnóstico do aparelho</summary>Versão 61 · '+(navigator.onLine?'Com rede':'Sem rede')+' · '+faults61+' erro(s) nesta sessão</details>');
  function refresh(){
   for(const [id,label,v] of [['audioSet','Som',soundOn],['motionSet','Animações',!load('jt-reduce',false)]]){
    const b=$('#'+id);b.setAttribute('aria-pressed',v);b.innerHTML='<i aria-hidden="true" class="prefIcon"></i>'+label+'<span>'+(id==='audioSet'?(v?'Ligado':'Desligado'):(v?'Ativadas':'Reduzidas'))+'</span>'
@@ -61,7 +65,7 @@ function preferences(){
  });
  refresh();on('audioSet',()=>{audio(!soundOn);refresh()});on('jtTV',tvPair);
  on('motionSet',()=>{save('jt-reduce',!load('jt-reduce',false));refresh()});
- on('restorePrefs',()=>{save('jt-style',0);save('jt-volume',80);save('jt-light',100);save('jt-reduce',false);audio(true);preferences()});
+ on('restorePrefs',()=>{save('jt-theme','azul');save('jt-style',0);save('jt-volume',80);save('jt-light',100);save('jt-reduce',false);audio(true);preferences()});
  on('donePrefs',()=>{closeModal();toast('Configurações salvas!')})
 }
 displayPrefs();on('gear',preferences);on('accountBtn',profilePanel);on('mobileAccount',profilePanel);
@@ -121,7 +125,7 @@ async function installGame60(){
  showModal('Instalar Juntaê','', '<div class="social60"><p>'+(installed?'Você já está usando o aplicativo.':'No iPhone, abra no Safari e toque em Compartilhar → Adicionar à Tela de Início. No Android, abra o menu do Chrome e escolha Instalar aplicativo ou Adicionar à tela inicial.')+'</p><p>Após o primeiro carregamento completo, você pode jogar no modo Um celular sem internet. Salas online exigem conexão.</p>'+btn('backInstall60','Voltar ao perfil')+'</div>');
  on('backInstall60',profilePanel)
 }
-if('serviceWorker' in navigator && location.protocol==='https:'){
+if('serviceWorker' in navigator && window.isSecureContext){
  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>console.warn('Modo offline indisponível.')))
 }
 document.documentElement.classList.toggle('economy60',Boolean(navigator.connection?.saveData||navigator.deviceMemory<=2||navigator.hardwareConcurrency<=2));
@@ -130,3 +134,35 @@ for(const button of document.querySelectorAll('[data-filter]')){
  const update=()=>button.setAttribute('aria-pressed',String(button.classList.contains('active')));
  update();new MutationObserver(update).observe(button,{attributes:true,attributeFilter:['class']})
 }
+
+// Preferências deste aparelho. Não registrar mensagens, nomes ou dados da sala.
+let faults61=0;
+function countFault61(){faults61++}
+window.addEventListener('error',countFault61);
+window.addEventListener('unhandledrejection',countFault61);
+function guide61(step=0){
+ const modes=[
+  ['Um celular','Passe o aparelho entre os amigos. Na tela de jogos, escolha uma carta e cadastre o grupo.','Escolher jogo','randomBtn'],
+  ['Juntos','Cada pessoa usa o próprio celular no mesmo lugar. Entre na conta, crie uma sala e compartilhe o código com o grupo.','Jogar juntos','togetherBtn'],
+  ['À distância','Cada pessoa entra de onde estiver. Crie a sala ou use o código de seis caracteres que recebeu.','Abrir salas','onlineBtn']
+ ];
+ const [title,copy,label,target]=modes[step];
+ showModal('Como jogar','🌐','<section class="guide61"><div class="steps61">'+
+  modes.map(([name],i)=>'<button aria-label="'+name+'" aria-pressed="'+(i===step)+'" data-step61="'+i+'">'+(i+1)+'</button>').join('')+
+  '</div><h3 tabindex="-1">'+title+'</h3><p>'+copy+'</p></section>'+
+  controls(btn('go61',label),btn('next61',step===2?'Voltar aos ajustes':'Próximo modo','secondary')));
+ $('.guide61 h3').focus();
+ $$('[data-step61]').forEach(b=>b.onclick=()=>guide61(Number(b.dataset.step61)));
+ on('next61',()=>step===2?preferences():guide61(step+1));
+ on('go61',()=>{
+  // O evento close limpa a sala anterior antes de abrir outra.
+  modal.addEventListener('close',()=>$('#'+target).click(),{once:true});
+  closeModal()
+ })
+}
+function theme61(id){
+ document.documentElement.dataset.theme=id;
+ $$('[data-theme61]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.theme61===id))
+}
+theme61(load('jt-theme','azul'));
+$('#boot61')?.remove();

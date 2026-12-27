@@ -31,7 +31,8 @@ function signalRoom43(kind){
  if(!signal43||demo||!roomOpen)return;
  try{signal43.send({type:'broadcast',event:'wake',payload:{kind}}).catch(()=>{})}catch{}
 }
-function cleanup(){ms60=null;backoff60=failures60=0;modal.querySelector('.jtAlert58')?.remove();if(roomOpen&&!demo){clearAttempt46();resetTimed47();clearText48()}stopSync43();locked43='';vote43='';reactionRoom(null);delete body.dataset.scene;delete body.dataset.match;if(roomOpen&&!demo)sessionStorage.removeItem('jt-active');clearTimeout(inkTimer52);inkTimer52=null;pendingInk=null;reconnecting=false;if(demo){clearTimeout(demo.job);demo=null;snapshot=null;onlineDraft={};memoryShown="";localRound=""}document.body.classList.remove("in-practice");roomOpen=false;clearInterval(interval);clearInterval(localTimer);interval=null;localTimer=null;lastRender='';blindStart=0;memoryInput=[]}
+let session61=0;
+function cleanup(){session61++;ms60=null;backoff60=failures60=0;modal.querySelector('.jtAlert58')?.remove();if(roomOpen&&!demo){clearAttempt46();resetTimed47();clearText48()}stopSync43();locked43='';vote43='';reactionRoom(null);delete body.dataset.scene;delete body.dataset.match;if(roomOpen&&!demo)sessionStorage.removeItem('jt-active');clearTimeout(inkTimer52);inkTimer52=null;pendingInk=null;reconnecting=false;if(demo){clearTimeout(demo.job);demo=null;snapshot=null;onlineDraft={};memoryShown="";localRound=""}document.body.classList.remove("in-practice");roomOpen=false;clearInterval(interval);clearInterval(localTimer);interval=null;localTimer=null;lastRender='';blindStart=0;memoryInput=[]}
 modal.addEventListener('close',cleanup);
 function rpc(fn,args={}){if(demo)throw Error('Sala de treino sem conexão externa.');const call=supa.rpc(fn,args);
  if(fn==='junta_sync'&&typeof AbortSignal.timeout==='function')call.abortSignal(AbortSignal.timeout(9500));
@@ -61,6 +62,15 @@ function quality60(){
 }
 function presence60(){
  const tag=$('#net60'),away=$('#away60');
+ if(roomOpen&&!demo&&reconnecting&&snapshot&&!snapshot.closed){
+  let notice=$('#jtLost');
+  if(!notice){
+   notice=document.createElement('div');notice.id='jtLost';notice.className='notice';
+   notice.setAttribute('role','status');body.prepend(notice)
+  }
+  const message=navigator.onLine===false?'Sem internet. Mantenha a sala aberta para reconectar.':'Reconectando à sala…';
+  if(notice.textContent!==message)notice.textContent=message
+ }
  if(tag){
   const label=quality60();
   if(tag.textContent!==label)tag.textContent=label;
@@ -922,7 +932,9 @@ function blindScore(s,m){let arr=s.players.map(p=>({id:p.id,t:m.times?.[p.id]}))
 leaders.forEach(x=>award(s,x.id,2));
 result(s,leaders.length>1?'Empate! '+leaders.map(x=>name(x.id)).join(' · '):name(arr[0].id)+' venceu!',arr.map(x=>name(x.id)+': '+time38(x.t)).join(' · '))}
 function eliminate(s,id,why){if(s.lives&&--s.lives[id]>0){rotate(s,s.remaining);s.deadline=now()+s.duration*1000;s.detail=why;return}const ix=s.remaining.indexOf(id);s.remaining=s.remaining.filter(x=>x!==id);if(s.remaining.length<=1){if(s.remaining[0])award(s,s.remaining[0],2);result(s,'Vencedor: '+name(s.remaining[0]),name(id)+' eliminado. '+why);return}s.turn=s.remaining[ix%s.remaining.length];s.deadline=now()+s.duration*1000;s.detail=why}
-function process(s,secrets,a){const p=a.payload,u=a.user_id,m=meta(s,secrets),member=s.players.some(x=>x.id===u),own=u===s.turn,byHost=u===snapshot.host;if(p.round!==s.round||!member)return;
+function process(s,secrets,a){
+ if(typeof a?.payload?.type!=='string')return;
+ const p=a.payload,u=a.user_id,m=meta(s,secrets),member=s.players.some(x=>x.id===u),own=u===s.turn,byHost=u===snapshot.host;if(p.round!==s.round||!member)return;
 if(s.admin&&p.type==='elect'){elect(s,p,u,secrets,m);return}
 if(s.phase!=='play')return;
 if(p.type==='away58'){absence58(s,m,u,p,Date.parse(a.created_at));return}
@@ -1022,30 +1034,40 @@ if(s.game==='five'){
 if((s.admin||s.mode==='near')&&s.game==='lightning'){collect(s,m,s.turn,'Tempo esgotado',true);return true}
 if(s.admin&&['mime','who'].includes(s.game)){beginReview(s,m);return true}
 switch(s.game){case'draw':case'emoji':result(s,'Tempo esgotado','Resposta: '+m.word.split('|')[0]);return true;case'who':result(s,'Tempo esgotado','A palavra era '+m.word);return true;case'mime':result(s,'Tempo esgotado','A palavra era '+m.word);return true;case'stop':stopScore(s,m);return true;case'lightning':eliminate(s,s.turn,'Tempo esgotado!');return true}return false}
-async function poll(){if(polling||!roomId||!roomOpen)return;polling=true;const requestedAt=Date.now();const target=roomId;try{const r=await rpc('junta_sync',{p_room:target,p_avatar:myIcon()});if(!roomOpen||demo||target!==roomId||snapshot?.revision>r.revision)return;
+let lastHeartbeat61=0;
+async function poll(){
+ const session=session61;
+ if(polling||!roomId||!roomOpen||demo||navigator.onLine===false||Date.now()<backoff60)return;
+ polling=true;const requestedAt=lastHeartbeat61=Date.now();const target=roomId;try{const r=await rpc('junta_sync',{p_room:target,p_avatar:myIcon()});if(session!==session61||!roomOpen||demo||target!==roomId||snapshot?.revision>r.revision)return;
  failures60=backoff60=0;
  const elapsed=Math.max(0,Date.now()-requestedAt);
  ms60=ms60===null?elapsed:Math.round(ms60*0.65+elapsed*0.35);
- if(reconnecting){reconnecting=false;toast('Conexão restabelecida');$('#jtLost')?.remove()}
+ if(reconnecting&&navigator.onLine!==false){reconnecting=false;toast('Conexão restabelecida');$('#jtLost')?.remove()}
  if(snapshot&&snapshot.host!==r.host)toast(name(r.host)+' assumiu a sala.');
- snapshot=r;const receivedAt=Date.now();if(receivedAt-requestedAt<2000||!offset)offset=Number(r.serverTime)-(receivedAt+requestedAt)/2;if(r.closed){sessionStorage.removeItem('jt-active');save('ff-room-'+me(),null);render();stopSync43();clearInterval(interval);return}if(host()&&(r.state.phase==='play'||(r.state.phase==='result'&&r.state.admin))&&!sending){const state=clone(r.state),secrets=clone(r.hostSecrets||{}),acts=r.actions||[];let changed=false;for(const a of acts){process(state,secrets,a);state.lastAction=Number(a.id);changed=true}if(state.phase==='play')changed=timeouts(state,secrets)||changed;
+ snapshot=r;const receivedAt=Date.now();if(receivedAt-requestedAt<2000||!offset)offset=Number(r.serverTime)-(receivedAt+requestedAt)/2;if(r.closed){sessionStorage.removeItem('jt-active');save('ff-room-'+me(),null);render();stopSync43();clearInterval(interval);return}if(host()&&(r.state.phase==='play'||(r.state.phase==='result'&&r.state.admin))&&!sending){const state=clone(r.state),secrets=clone(r.hostSecrets||{}),acts=r.actions||[];let changed=false;for(const a of [...acts].sort((a,b)=>Number(a?.id)-Number(b?.id))){
+ const id=Number(a?.id);
+ if(!Number.isSafeInteger(id)||id<=Number(state.lastAction||0))continue;
+ process(state,secrets,a);state.lastAction=id;changed=true
+}if(state.phase==='play')changed=timeouts(state,secrets)||changed;
 const memberIds=new Set(r.members.map(p=>p.id));if(state.phase==='play'&&state.players.some(p=>!memberIds.has(p.id))){result(state,'Jogador saiu','Voltem ao lobby e iniciem uma nova rodada.');changed=true}
-if(changed)await updateState(state,secrets);else render()}else render()}catch(e){if(roomOpen&&target===roomId&&!demo){
+if(changed)await updateState(state,secrets);else render()}else render()}catch(e){if(session===session61&&roomOpen&&target===roomId&&!demo){
  if(/Sem acesso|não encontrada/i.test(e.message)){clearAttempt46();clearText48();sessionStorage.removeItem('jt-active');stopSync43();clearInterval(interval);roomOpen=false;save('ff-room-'+me(),null);setBody('<p>Você não está mais nesta sala.</p>');return}
  failures60++;backoff60=Date.now()+Math.min(8000,500*2**Math.min(failures60,4));
  reconnecting=true;if(!$('#jtLost'))body.insertAdjacentHTML('afterbegin','<div class="notice" id="jtLost">Reconectando à sala…</div>');
  const t=$('#roomError');if(t)t.textContent='Conexão instável: '+e.message;else if(!snapshot){setBody('<p class="room-error">'+esc(e.message)+'</p>'+controls(btn('backOnline','Voltar','ghost')));on('backOnline',()=>{save('ff-room-'+me(),null);roomId=null;openOnline()})}}}finally{polling=false;if(roomOpen&&target===roomId&&!demo)presence60();if(queued43){queued43=false;syncSoon43()}}}
-async function enterRoom(id,initialMode){sessionStorage.setItem('jt-active',JSON.stringify({id,uid:me()}));if(location.hash)history.replaceState(null,'',location.pathname+location.search);roomId=id;snapshot=null;restoreAttempt46();save('ff-room-'+me(),id);showModal('Sala online','🌐','<div class="room-wait">Conectando à sala…</div><p id="roomError" class="room-error"></p>');roomOpen=true;lastRender='';clearInterval(interval);
+async function enterRoom(id,initialMode){const session=++session61;failures60=backoff60=0;reconnecting=false;ms60=null;sessionStorage.setItem('jt-active',JSON.stringify({id,uid:me()}));if(location.hash)history.replaceState(null,'',location.pathname+location.search);roomId=id;snapshot=null;restoreAttempt46();save('ff-room-'+me(),id);showModal('Sala online','🌐','<div class="room-wait">Conectando à sala…</div><p id="roomError" class="room-error"></p>');roomOpen=true;lastRender='';clearInterval(interval);
 if(initialMode)try{
  const initial=await rpc('junta_sync',{p_room:id,p_avatar:myIcon()});
- if(!roomOpen||roomId!==id||demo)return;
+ if(session!==session61||!roomOpen||roomId!==id||demo)return;
  snapshot=initial;
  await updateState({...initial.state,mode:initialMode});
 }catch(e){toast('Confira o modo da sala ao reconectar.')}
-if(!roomOpen||demo||roomId!==id)return;
+if(session!==session61||!roomOpen||demo||roomId!==id)return;
 try{openSync43(id)}catch{signal43=null}
 interval=setInterval(()=>{
  if(Date.now()<backoff60||navigator.onLine===false)return;
+ // Keep a heartbeat while backgrounded. Active rounds still need host timers.
+ if((document.hidden&&!host()||snapshot?.state?.phase==='lobby')&&!reconnecting&&Date.now()-lastHeartbeat61<(document.hidden?4500:1800))return;
  poll()
 },900);await poll()}
 async function openOnline(){cleanup();if(!configured){showModal('Jogar online','🌐','<p>Crie uma sala ou entre com o código para jogar de outro celular.</p><div class="notice">Conecte o Supabase para habilitar as salas online. Os jogos locais continuam disponíveis.</div>'+controls(btn('stayLocal','Jogar local')));on('stayLocal',()=>{closeModal();navigate('games')});return}
