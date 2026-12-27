@@ -18,7 +18,7 @@
 <title>Juntaê</title>
 <link rel="manifest" href="manifest.webmanifest?v=28"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Juntaê"><link rel="apple-touch-icon" href="assets/icones/app28-192.png"><link rel="icon" href="assets/icones/app28-192.png"><link rel="stylesheet" href="css/principal.css">
 <script defer src="js/configuracoes/config.js"></script><script defer src="js/minigames/data.js?v=24"></script><script defer src="js/vendor/vendor-qr.js"></script><script defer src="js/minigames/rounds34.js?v=40"></script><script defer src="js/minigames/draw37.js?v=44"></script><script defer src="js/online/extra.js?v=43"></script><script defer src="js/minigames/party.js?v=40"></script><script defer src="js/app.js?v=65"></script><script defer src="js/minigames/fun.js?v=45"></script><script defer src="js/online/online.js?v=62"></script>
-<link rel="stylesheet" href="css/arcade.css?v=20"><link rel="stylesheet" href="css/flash.css?v=20"><link rel="stylesheet" href="css/extra.css?v=20"><link rel="stylesheet" href="css/menus.css?v=20"><script defer src="js/perfil/studio.js?v=70"></script><link rel="stylesheet" href="css/animacoes.css?v=20"><script defer src="js/configuracoes/motion.js?v=61"></script><link rel="stylesheet" href="css/fun.css?v=40"><link rel="stylesheet" href="css/comic26.css?v=27"><link rel="stylesheet" href="css/party28.css?v=32"><link rel="stylesheet" href="css/rounds34.css?v=40"><style>
+<link rel="stylesheet" href="css/arcade.css?v=20"><link rel="stylesheet" href="css/flash.css?v=20"><link rel="stylesheet" href="css/extra.css?v=20"><link rel="stylesheet" href="css/menus.css?v=20"><script defer src="js/perfil/studio.js?v=71"></script><link rel="stylesheet" href="css/animacoes.css?v=20"><script defer src="js/configuracoes/motion.js?v=61"></script><link rel="stylesheet" href="css/fun.css?v=40"><link rel="stylesheet" href="css/comic26.css?v=27"><link rel="stylesheet" href="css/party28.css?v=32"><link rel="stylesheet" href="css/rounds34.css?v=40"><style>
 /* Só o conteúdo entre as barras pode rolar. */
 html,body{overflow:hidden;overscroll-behavior:none}
 body{
@@ -106,6 +106,8 @@ body>.shell{
 @media(max-width:340px){#modalBody .topics42.many42{grid-template-columns:minmax(0,1fr)}}
 </style><link rel="stylesheet" href="css/draw37.css"><style>
 :focus-visible{outline:3px solid #ffe357!important;outline-offset:3px}
+/* O Safari pode manter :focus-visible ao abrir e fechar um diálogo por toque. */
+html[data-pointer] :is(#main,.shell,dialog,button):focus{outline:none!important}
 .skip60{position:fixed;left:12px;top:8px;z-index:99999;background:#021947;color:white;padding:13px;border-radius:12px;transform:translateY(-170%)}
 .skip60:focus{transform:none}
 .profile60,.totals60{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:15px 0 8px}
@@ -146,6 +148,17 @@ html.economy60 .game-card,html.economy60 .card-art,html.economy60 .art,html.econ
  .bora70 img{height:100%;object-position:center}
 }
 </style>
+<script>
+(() => {
+ const root = document.documentElement;
+ const pointer = () => root.setAttribute('data-pointer','');
+ if (matchMedia('(pointer: coarse)').matches) pointer();
+ document.addEventListener('pointerdown',pointer,true);
+ document.addEventListener('keydown',event => {
+  if (!['Shift','Control','Alt','Meta'].includes(event.key)) root.removeAttribute('data-pointer');
+ },true);
+})();
+</script>
 </head>
 <body>
 <a class="skip60" href="#main">Pular para os jogos</a>
