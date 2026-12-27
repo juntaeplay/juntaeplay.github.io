@@ -274,7 +274,10 @@ with sync_playwright() as w:
  q.set_default_timeout(7000)
  q.on('pageerror',lambda e:errors.append(str(e)))
  q.goto('http://127.0.0.1:'+str(server.server_port))
- assert q.locator('header.topbar #friends62').count()==1 and not q.locator('#homeTop #friends62').count()
+ assert q.locator('.mobile-nav #friends62 .glyph.users').count()==1
+ assert not q.locator('.mobile-nav [data-page="games"]').count()
+ assert q.locator('.mobile-nav [data-page="players"] .duo63').count()==1
+ assert q.locator('#gameGrid [data-game]').count()==14
  q.click('#friends62')
  assert q.text_content('#modalTitle')=='Amigos' and q.locator('#panel60').is_visible()
  q.click('#closeModal')
@@ -298,7 +301,7 @@ with sync_playwright() as w:
  assert q.get_attribute('#bigFace','data-emblem') is None
  q.click('#closeModal')
  q.click('#gear')
- assert 'Versão 66' in q.text_content('.diag61')
+ assert 'Versão 67' in q.text_content('.diag61')
  q.click('[data-theme61="uva"]')
  q.click('#help61')
  q.click('#next61')
@@ -326,10 +329,18 @@ with sync_playwright() as w:
   q.locator('#modal[open]').wait_for()
   q.click('#closeModal')
   q.wait_for_selector('#modal',state='hidden')
- for width in [320,360,390,768,881,1024,1201,1366,1920]:
+ for width in [320,360,390,768,880,881,1024,1201,1366,1920,375]:
   q.set_viewport_size({'width':width,'height':900})
   assert q.evaluate('document.querySelector(".topbar").scrollWidth<=document.querySelector(".topbar").clientWidth+1'),width
-  assert q.is_visible('#friends62')
+  bar='.mobile-nav' if width<=880 else 'header.topbar'
+  q.wait_for_selector(bar+' #friends62')
+  assert q.locator('#friends62').count()==1
+  if width<=880:
+   assert q.evaluate("""()=>{const nav=document.querySelector('.mobile-nav');return nav.scrollWidth<=nav.clientWidth+1 &&
+     [...nav.querySelectorAll('button:not([hidden])')].map(b=>b.textContent.trim().replace(/0$/,'')).join('/')==='Início/Amigos/Online/Grupo/Placar'}"""),width
+  q.click('#friends62')
+  assert q.text_content('#modalTitle')=='Amigos'
+  q.click('#closeModal')
   if width>880:
    q.click('#playerBtn')
    q.wait_for_selector('#addPlayer')
