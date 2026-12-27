@@ -1,0 +1,28 @@
+#boot61{margin:10vh auto;text-align:center;font-size:1.5rem;color:#fff}
+#boot61:before{content:"";display:block;margin:0 auto 16px;width:104px;height:104px;background:center/contain no-repeat url(../assets/icones/app28-192.png)}
+html[data-theme=uva] body{background:radial-gradient(ellipse at 50% 25%,#ba77fa,#6434c2 55%,#271262) fixed}
+html[data-theme=mar] body{background:radial-gradient(ellipse at 50% 25%,#2acebc,#047e98 55%,#063668) fixed}
+.themes61,.steps61{display:flex;justify-content:center;gap:10px;padding:8px 0 14px}
+#modal :is(.themes61,.steps61) button{min-width:44px;min-height:44px;border-radius:15px;color:white;background:#124caa;border:2px solid #92dfff;box-shadow:0 4px #091c56}
+#modal .themes61 button{flex:1;padding:6px}
+#modal button[data-theme61=mar]{background:#006573}
+#modal button[data-theme61=uva]{background:#7533ad}
+#modal :is(.themes61,.steps61) button[aria-pressed=true]{border-color:#ffda37;box-shadow:0 0 0 2px #ffda37,0 5px #a45008}
+.guide61{text-align:center;padding:12px}
+.guide61 h3{font-size:clamp(26px,4vw,42px);margin:6px;color:#ffe379}
+.guide61 p,.diag61{font:600 16px/1.5 system-ui;color:white}
+.diag61 summary{padding:12px 0;cursor:pointer}
+#modal #jtLost{background:#ffdf78;color:#142757;text-shadow:none;padding:10px;border-radius:14px}
+.fxSpark.badge61{width:24px;height:24px;font-size:22px;line-height:1}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.calm,.economy60) :is(.guide61,.devicePrefs,#otherPage:not(.hidden)){animation:enter61 .19s ease-out}
+ @keyframes enter61{from{opacity:.4;translate:0 6px}}
+}
+@media(min-width:1000px){
+ #modal:has(.guide61,.devicePrefs){width:min(640px,92vw)}
+ .guide61 p{font-size:20px;max-width:42ch;margin:16px auto}
+}
+[data-rim=jade]{--a:#dfffee;--b:#31e6a2;--c:#006848;--d:#89ffd2}
+[data-rim=sun]{--a:#fff4cb;--b:#ffa335;--c:#bc340b;--d:#ffec73}
+#modal .rimList{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(min-width:800px){#modal .rimList{grid-template-columns:repeat(6,minmax(0,1fr))}}
