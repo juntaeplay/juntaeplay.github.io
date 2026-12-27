@@ -11,12 +11,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - platform: Android
-            runner: ubuntu-latest
-          - platform: iOS
-            runner: macos-latest
-    runs-on: ${{ matrix.runner }}
+        platform: ${{ fromJSON(contains(github.event.head_commit.message, '[android]') && '["Android"]' || '["Android","iOS"]') }}
+    runs-on: ${{ matrix.platform == 'Android' && 'ubuntu-latest' || 'macos-latest' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
