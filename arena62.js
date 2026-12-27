@@ -38,7 +38,7 @@ window.arena62=(()=>{
    const starred=el.querySelector('#stars64')?.getAttribute('aria-pressed')==='true';
    const opened=[...el.querySelectorAll('details[open]')].map(x=>x.id).filter(Boolean);
    el.innerHTML=
-   (d.invites.length?'<h3><i class="art63 ticket63" aria-hidden="true"></i>Convites de sala</h3>'+d.invites.map(i=>row(i.name,item('Entrar','join',i.name)+item('Recusar','dismiss',i.name))).join(''):'')+
+   '<div id="invites66" aria-live="polite"></div>'+
    '<h3>Meus amigos ('+friends.length+')</h3>'+
    (friends.length?'<div class="filter64"><input type="search" id="search64" class="textinput" aria-label="Buscar amigo" placeholder="Buscar amigo"><button id="stars64" class="mini60" aria-pressed="'+starred+'">★ Favoritos</button></div>'+
    '<div id="list64">'+friends.map(f=>row(f.name,item(f.star?'★ Favorito':'☆ Favoritar',f.star?'unstar':'star',f.name)+
@@ -49,6 +49,16 @@ window.arena62=(()=>{
    '<details id="privacy64"><summary>Minha presença · '+(d.visible?'Visível':'Oculta')+'</summary>'+
    '<p>Se ativar, seus amigos verão quando você está online ou jogando. A atualização pode levar até 75 segundos.</p>'+item(d.visible?'Ocultar presença':'Mostrar aos amigos',d.visible?'hide':'show')+'</details>'+
    '<details id="blocks64"><summary>Bloqueios ('+d.blocked.length+')</summary><p>Bloquear remove a amizade e impede pedidos e convites. Vocês ainda podem participar de uma mesma sala.</p><form id="block62"><input class="textinput" required minlength="3" maxlength="24" pattern="[a-zA-Z0-9_]{3,24}" placeholder="Nome de usuário" aria-label="Nome para bloquear"><button class="mini60">Bloquear</button></form>'+d.blocked.map(n=>row(n,item('Desbloquear','unblock',n))).join('')+'</details>';
+   const inbox=el.querySelector('#invites66');
+   inbox.renderInvites=invites=>{
+    const key=JSON.stringify(invites);
+    if(inbox.dataset.key===key)return;
+    inbox.dataset.key=key;
+    d.invites=invites;
+    inbox.innerHTML=(d.invites.length?'<h3><i class="art63 ticket63" aria-hidden="true"></i>Convites de sala</h3>'+d.invites.map(i=>row(i.name,item('Entrar','join',i.name)+item('Recusar','dismiss',i.name))).join(''):'');
+    bind(inbox)
+   };
+   inbox.renderInvites(d.invites);
    for(const id of opened)if(el.querySelector('#'+id))el.querySelector('#'+id).open=true;
    const search=el.querySelector('#search64'),stars=el.querySelector('#stars64');
    if(search){
@@ -97,7 +107,10 @@ window.arena62=(()=>{
    }catch(e){toast(e.message)}
    finally{delete el.dataset.busy;if(b&&b.textContent!=='Enviado ✓')b.disabled=false}
   }
-  el.querySelectorAll('[data-act62]').forEach(b=>b.onclick=()=>run(b.dataset.act62,b.dataset.name62,b))
+  function bind(root){
+   root.querySelectorAll('[data-act62]').forEach(b=>b.onclick=()=>run(b.dataset.act62,b.dataset.name62,b))
+  }
+  bind(el)
  }
  async function social(el,room){
   el.className='social62';el.textContent='Atualizando…';
@@ -116,14 +129,21 @@ window.arena62=(()=>{
   if(owner!==(user?.id||'')){owner=user?.id||'';badge({invites:[]})}
   if(!owner||busy||document.hidden||navigator.onLine===false)return;
   busy=true;
-  try{const d=await api('ping');
-   const panel=$('#social62');
-   if(canRefresh(panel)){
-    const revision=socialRevision;
-    const fresh=await api();
-    if(revision===socialRevision&&canRefresh(panel))paint(panel,fresh);
-    badge(fresh)
-   }else badge(d)}catch{}finally{busy=false}
+  try{
+   const panel=$('#social62'),inbox=panel?.querySelector('#invites66');
+   const d=await api('ping');
+   if(!inbox?.isConnected||!modal.open){badge(d);return}
+   if(panel.dataset.busy)return;
+   const revision=socialRevision;
+   // O ping pode trazer só o aviso. A lista completa inclui o código de entrada.
+   const refresh=canRefresh(panel);
+   if(!refresh&&inbox.dataset.key===JSON.stringify(d.invites)){badge(d);return}
+   const fresh=await api();
+   if(!inbox.isConnected||!modal.open||panel.dataset.busy)return;
+   if(refresh&&revision===socialRevision&&canRefresh(panel))paint(panel,fresh);
+   else inbox.renderInvites(fresh.invites);
+   badge(fresh)
+  }catch{}finally{busy=false}
  }
  on('friends62',()=>profile60('friends'));
  window.authStart.then(()=>{ping();supa?.auth?.onAuthStateChange?.(()=>setTimeout(ping,0))});
@@ -134,6 +154,15 @@ window.arena62=(()=>{
  const badgeKey=id=>'jt-badge62-'+(id||'guest');
  const pendingKey=id=>'jt-pending65-'+id;
  const validPin=n=>Number.isInteger(n)&&n>=-1&&n<pins.length;
+ // A revisão identifica a escolha vista antes da edição, sem comparar relógios.
+ const seenKey=id=>'jt-seen66-'+id;
+ const revisionOf=m=>validPin(m?.jt_emblem65)?JSON.stringify([m.jt_emblem65,m.jt_rev66??null]):null;
+ const pendingFor=id=>{
+  const value=load(pendingKey(id),null);
+  if(validPin(value))return {pin:value,base:null,rev:'legacy'};
+  return validPin(value?.pin)&&typeof value.rev==='string'?value:null
+ };
+ const newRevision=()=>crypto.randomUUID?.()||Date.now()+'-'+Math.random();
  let timer65;
  const syncing65=new Set();
  function schedule65(delay=0){
@@ -149,24 +178,34 @@ window.arena62=(()=>{
    const result=await auth.getUser();
    const account=result.data?.user;
    if(result.error||account?.id!==id||user?.id!==id)return;
-   const remote=account.user_metadata?.jt_emblem65;
-   const pending=load(pendingKey(id),null);
-   if(!validPin(pending)){
-    if(validPin(remote)&&save(badgeKey(id),remote))emblem();
+   const meta=account.user_metadata,remote=meta?.jt_emblem65,current=revisionOf(meta);
+   const pending=pendingFor(id),local=load(badgeKey(id),null);
+   // Nunca enviar o raio padrão ou a preferência de convidado como migração.
+   if(validPin(remote)&&(!pending||pending.base!==current||pending.pin===remote)){
+    if(!save(badgeKey(id),remote))return;
+    save(seenKey(id),current);
+    if(pending)save(pendingKey(id),null);
+    emblem();
+    if(pending&&pending.pin!==remote)toast('Emblema atualizado com a escolha da conta.');
     return
    }
-   sent=pending;
-   if(remote!==pending){
-    const reply=await auth.updateUser({data:{jt_emblem65:pending}});
-    if(reply.error||reply.data?.user?.id!==id||reply.data.user.user_metadata?.jt_emblem65!==pending)throw Error()
-   }
-   if(load(pendingKey(id),null)===pending)save(pendingKey(id),null)
+   const pin=pending?.pin??local;
+   if(!validPin(pin))return;
+   sent=pending?.rev??null;
+   const rev=newRevision();
+   const reply=await auth.updateUser({data:{jt_emblem65:pin,jt_rev66:rev}});
+   const saved=reply.data?.user;
+   if(reply.error||saved?.id!==id||saved.user_metadata?.jt_emblem65!==pin||saved.user_metadata?.jt_rev66!==rev)throw Error();
+   const next=revisionOf(saved.user_metadata),latest=pendingFor(id);
+   save(seenKey(id),next);
+   if(latest&&latest.rev===sent)save(pendingKey(id),null);
+   else if(latest&&latest.base===current)save(pendingKey(id),{...latest,base:next})
   }catch{
-   if(user?.id===id&&validPin(load(pendingKey(id),null))&&$('#tag62'))toast('Emblema salvo no aparelho. Sincronização pendente.')
+   if(user?.id===id&&pendingFor(id)&&$('#tag62'))toast('Emblema salvo no aparelho. Sincronização pendente.')
   }finally{
    syncing65.delete(id);
-   const latest=load(pendingKey(id),null);
-   if(user?.id===id&&sent!==undefined&&validPin(latest)&&latest!==sent)schedule65(250)
+   const latest=pendingFor(id);
+   if(user?.id===id&&sent!==undefined&&latest&&latest.rev!==sent)schedule65(250)
   }
  }
  window.addEventListener('online',()=>schedule65());
@@ -182,7 +221,7 @@ window.arena62=(()=>{
   if(!save(badgeKey(id),choice))return toast('Não foi possível salvar neste aparelho.');
   emblem();
   if(id){
-   if(!save(pendingKey(id),choice))return toast('Emblema salvo apenas neste aparelho.');
+   if(!save(pendingKey(id),{pin:choice,base:load(seenKey(id),revisionOf(user.user_metadata)),rev:newRevision()}))return toast('Emblema salvo apenas neste aparelho.');
    schedule65(450)
   }
   toast(choice===-1?'Emblema removido':pins[i]+' equipado')
@@ -242,7 +281,7 @@ window.arena62=(()=>{
    let checked=Date.now();
    function checkVersion(){
     if(document.hidden||navigator.onLine===false)return;
-    if(user?.id&&validPin(load(pendingKey(user.id),null)))schedule65(350);
+    if(user?.id&&pendingFor(user.id))schedule65(350);
     offer();
     if(Date.now()-checked<60000)return;
     checked=Date.now();reg.update().catch(()=>{})
