@@ -1,4 +1,4 @@
-const cacheName='juntaeplay-v70';
+const cacheName='juntaeplay-v71';
 const shell=[
  "grupo70.webp","bora70.webp",
  "emblemas63.webp","arena64.webp",
@@ -22,7 +22,7 @@ const shell=[
  "css/flash.css?v=20",
  "css/extra.css?v=20",
  "css/menus.css?v=20",
- "js/perfil/studio.js?v=70",
+ "js/perfil/studio.js?v=71",
  "css/animacoes.css?v=20",
  "js/configuracoes/motion.js?v=61",
  "css/fun.css?v=40",
