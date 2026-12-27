@@ -1,7 +1,7 @@
-const cacheName='juntaeplay-v64';
+const cacheName='juntaeplay-v65';
 const shell=[
  "emblemas63.webp","arena64.webp",
- "arena62.css?v=64","arena62.js?v=64",
+ "arena62.css?v=65","arena62.js?v=65",
  "css/guia.css?v=61",
  "assets/icones/logo28.webp",
  "manifest.webmanifest?v=28",
@@ -14,14 +14,14 @@ const shell=[
  "js/minigames/draw37.js?v=44",
  "js/online/extra.js?v=43",
  "js/minigames/party.js?v=40",
- "js/app.js?v=62",
+ "js/app.js?v=65",
  "js/minigames/fun.js?v=45",
  "js/online/online.js?v=62",
  "css/arcade.css?v=20",
  "css/flash.css?v=20",
  "css/extra.css?v=20",
  "css/menus.css?v=20",
- "js/perfil/studio.js?v=64",
+ "js/perfil/studio.js?v=65",
  "css/animacoes.css?v=20",
  "js/configuracoes/motion.js?v=61",
  "css/fun.css?v=40",
@@ -117,7 +117,7 @@ const art=[
 // Somente recursos públicos deste domínio. As consultas de sala e conta nunca passam pelo cache.
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(cacheName);
- await cache.addAll(['./index.html',...shell]);
+ await cache.addAll(['./index.html',...shell].map(path=>new Request(new URL(path,self.location.href),{cache:'reload'})));
  const queue=art.slice();
  async function load(){while(queue.length){const url=queue.pop();try{await cache.add(url)}catch{}}}
  await Promise.all([load(),load()]);
@@ -133,7 +133,7 @@ self.addEventListener('fetch',event=>{
    event.respondWith((async()=>{
      const cache=await caches.open(cacheName);
      try{
-       const response=await fetch(req);
+       const response=await fetch(req,{cache:'no-cache'});
        if(response.status<500)return response;
        return await cache.match('./index.html')||response
      }catch(error){

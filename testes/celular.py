@@ -74,6 +74,20 @@ with sync_playwright() as w:
  assert '7 pts' in p.inner_text('.podium62')
  assert p.locator('.podium62 [data-place="1"] .icon64').count()>=1
  assert p.evaluate("arena62.podium([{id:'a',name:'A',avatar:0},{id:'b',name:'B',avatar:0}],{a:4,b:4}).split('Empate').length===3")
+ # Mesma classificação no pódio e no placar, inclusive no corte do bronze.
+ for values,places in [([10,10,5],[1,1,3]),([10,8,5,5],[1,2,3,3]),([5]*4,[1]*4),([6,4,4,2],[1,2,2,4]),([1]*20,[1]*20)]:
+  result=p.evaluate("""values=>{
+   const prev=[group,score];
+   try{
+    group=values.map((_,i)=>({id:'p'+i,avatar:0,name:'Pessoa '+i}));
+    score=Object.fromEntries(group.map((p,i)=>[p.id,values[i]]));
+    scoreboard();
+    return [Array.from(document.querySelectorAll('.podium62 [data-place]'),el=>Number(el.dataset.place)),
+      Array.from(document.querySelectorAll('.score-row .player-name > b:first-child'),el=>parseInt(el.textContent)),
+      document.querySelector('.podium62').scrollWidth<=document.querySelector('.podium62').clientWidth+1]
+   }finally{[group,score]=prev;scoreboard()}
+  }""",values)
+  assert result==[[x for x in places if x<=3],places,True],result
  p.click('#resetScore')
  p.click('#confirmReset')
  p.click('#undo61')
@@ -163,6 +177,23 @@ with sync_playwright() as w:
  assert 'Média de 4 pts' in t.text_content('#games64')
  t.select_option('#sort64','best')
  assert '7 pts' in t.text_content('#games64')
+ t.evaluate("""()=>stats64(document.querySelector('#panel60'),['stop','emoji'].map(jogo=>({jogo,rodadas:3,vitorias:1,pontos:8,recorde:6})))""")
+ assert t.locator('.high64 b').count()==2
+ assert all(' · ' in title for title in t.locator('.high64 b').all_text_contents())
+ t.evaluate("""()=>{
+  window.remote65={id:user.id,user_metadata:{jt_emblem65:2}};
+  supa.auth={getUser:async()=>({data:{user:remote65}}),updateUser:async({data})=>{
+    remote65.user_metadata={...remote65.user_metadata,...data};
+    return {data:{user:remote65}}
+  }}
+ }""")
+ t.click('#profileBack60')
+ t.wait_for_selector('#bigFace[data-emblem="2"]')
+ t.click('#tag62 button[data-emblem="2"]')
+ t.wait_for_function("remote65.user_metadata.jt_emblem65===-1")
+ assert t.get_attribute('#bigFace','data-emblem') is None
+ t.evaluate("remote65.user_metadata.jt_emblem65=4;profilePanel()")
+ t.wait_for_selector('#bigFace[data-emblem="4"]')
  assert not errors,errors
  print('Quatro salas simultâneas simuladas, transferência, presença, amigos e estatísticas OK')
  # Mesmo pacote entregue pelo Pages, em um contexto sem interceptar o service worker.
@@ -195,7 +226,7 @@ with sync_playwright() as w:
  assert q.get_attribute('#bigFace','data-emblem') is None
  q.click('#closeModal')
  q.click('#gear')
- assert 'Versão 64' in q.text_content('.diag61')
+ assert 'Versão 65' in q.text_content('.diag61')
  q.click('[data-theme61="uva"]')
  q.click('#help61')
  q.click('#next61')

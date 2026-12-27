@@ -7,10 +7,22 @@ window.arena62=(()=>{
   if(uid!==user?.id||error||!data?.friends)throw Error(error?.code==='P0001'?error.message:'Não foi possível atualizar os amigos.');
   return data
  };
+ let socialRevision=0;
+ let lastInteraction=0;
+ for(const event of ['pointerdown','input','keydown','scroll']){
+  document.addEventListener(event,e=>{
+   if($('#social62')&&modal.contains(e.target)){lastInteraction=Date.now();socialRevision++}
+  },true)
+ }
+ function canRefresh(panel){
+  return panel?.isConnected&&modal.open&&!panel.dataset.busy&&!panel.querySelector('details[open]')&&
+   !panel.contains(document.activeElement)&&!panel.querySelector('#search64')?.value&&Date.now()-lastInteraction>3000
+ }
  const item=(label,op,name='')=>'<button class="mini60" data-act62="'+op+'" data-name62="'+esc(name)+'">'+esc(label)+'</button>';
  const row=(name,tools,status='')=>'<article class="row62"><div><strong>'+esc(name)+'</strong>'+(status?'<small data-on="'+(status!=='Sem status')+'">'+esc(status)+'</small>':'')+'</div>'+tools+'</article>';
  const block=name=>item('Bloquear','block',name);
  function paint(el,d,room){
+  socialRevision++;
   const friends=[...d.friends].sort((a,b)=>Number(b.star)-Number(a.star));
   if(room){
    el.innerHTML=friends.map(f=>row(f.name,item('Convidar','invite',f.name),f.status)).join('')||'<p>Adicione amigos em Meu perfil para convidar.</p>';
@@ -106,9 +118,10 @@ window.arena62=(()=>{
   busy=true;
   try{const d=await api('ping');
    const panel=$('#social62');
-   if(panel&&modal.open&&!panel.dataset.busy&&!panel.querySelector('details[open]')&&!panel.contains(document.activeElement)){
+   if(canRefresh(panel)){
+    const revision=socialRevision;
     const fresh=await api();
-    if(panel.isConnected&&!panel.dataset.busy&&!panel.querySelector('details[open]')&&!panel.contains(document.activeElement))paint(panel,fresh);
+    if(revision===socialRevision&&canRefresh(panel))paint(panel,fresh);
     badge(fresh)
    }else badge(d)}catch{}finally{busy=false}
  }
@@ -117,6 +130,63 @@ window.arena62=(()=>{
  setInterval(ping,30000);document.addEventListener('visibilitychange',ping);
  document.addEventListener('toggle',e=>{if(e.target.id==='invite62'&&e.target.open&&window.lobby62())social(e.target.querySelector('div'),window.lobby62())},true);
  const pins=['Raio','Estrela','Coroa','Coração','Brilho','Flor'];
+ // Apenas a preferência visual vai para os metadados da conta.
+ const badgeKey=id=>'jt-badge62-'+(id||'guest');
+ const pendingKey=id=>'jt-pending65-'+id;
+ const validPin=n=>Number.isInteger(n)&&n>=-1&&n<pins.length;
+ let timer65;
+ const syncing65=new Set();
+ function schedule65(delay=0){
+  clearTimeout(timer65);
+  timer65=setTimeout(sync65,delay)
+ }
+ async function sync65(){
+  const id=user?.id,auth=supa?.auth;
+  if(!id||!auth?.getUser||!auth.updateUser||navigator.onLine===false||syncing65.has(id))return;
+  syncing65.add(id);
+  let sent;
+  try{
+   const result=await auth.getUser();
+   const account=result.data?.user;
+   if(result.error||account?.id!==id||user?.id!==id)return;
+   const remote=account.user_metadata?.jt_emblem65;
+   const pending=load(pendingKey(id),null);
+   if(!validPin(pending)){
+    if(validPin(remote)&&save(badgeKey(id),remote))emblem();
+    return
+   }
+   sent=pending;
+   if(remote!==pending){
+    const reply=await auth.updateUser({data:{jt_emblem65:pending}});
+    if(reply.error||reply.data?.user?.id!==id||reply.data.user.user_metadata?.jt_emblem65!==pending)throw Error()
+   }
+   if(load(pendingKey(id),null)===pending)save(pendingKey(id),null)
+  }catch{
+   if(user?.id===id&&validPin(load(pendingKey(id),null))&&$('#tag62'))toast('Emblema salvo no aparelho. Sincronização pendente.')
+  }finally{
+   syncing65.delete(id);
+   const latest=load(pendingKey(id),null);
+   if(user?.id===id&&sent!==undefined&&validPin(latest)&&latest!==sent)schedule65(250)
+  }
+ }
+ window.addEventListener('online',()=>schedule65());
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule65(300)});
+ window.authStart.then(()=>{
+  schedule65();
+  supa?.auth?.onAuthStateChange?.(event=>{
+   if(['SIGNED_IN','SIGNED_OUT','TOKEN_REFRESHED'].includes(event))schedule65(300)
+  })
+ });
+ function selectPin(b,i){
+  const id=user?.id,choice=b.getAttribute('aria-pressed')==='true'?-1:i;
+  if(!save(badgeKey(id),choice))return toast('Não foi possível salvar neste aparelho.');
+  emblem();
+  if(id){
+   if(!save(pendingKey(id),choice))return toast('Emblema salvo apenas neste aparelho.');
+   schedule65(450)
+  }
+  toast(choice===-1?'Emblema removido':pins[i]+' equipado')
+ }
  const el=$('#modalBody');
  let previous=new Set(),scene='',base={};
  const audio={friends:'pad1',draw:'paint',emoji:'pad2',truth:'pad3',who:'pull',impostor:'pin',five:'tick',mime:'pass',stop:'stop',bomb:'pad0',cards:'shuffle',memory:'flip',blind:'watchStart',lightning:'snap'};
@@ -128,7 +198,9 @@ window.arena62=(()=>{
    const wrap=document.createElement('div');wrap.className='social62';wrap.id='tag62';
    wrap.innerHTML='<h3>Emblema do perfil</h3>'+pins.map((label,i)=>'<button aria-label="'+label+'" data-emblem="'+i+'"><i class="art63" aria-hidden="true"></i><span>'+label+'</span></button>').join('');
    $('.rimList').after(wrap);
-   [...wrap.children].slice(1).forEach((b,i)=>b.onclick=()=>{const off=b.getAttribute('aria-pressed')==='true';if(!save('jt-badge62-'+(user?.id||'guest'),off?-1:i))return toast('Não foi possível salvar neste aparelho.');emblem();toast(off?'Emblema removido':pins[i]+' equipado')});wrap.insertAdjacentHTML('beforeend','<small>Toque novamente no emblema selecionado para removê-lo.</small>');emblem()
+   wrap.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>selectPin(b,i));
+   schedule65(250);
+   wrap.insertAdjacentHTML('beforeend','<small>Toque novamente no emblema selecionado para removê-lo.</small>');emblem()
   }
   const ids=new Set();
   for(const r of el.querySelectorAll('.member60')){
@@ -140,7 +212,7 @@ window.arena62=(()=>{
   if(id&&scene!==id){scene=id;setTimeout(()=>{if(scene===id&&modal.open)playCue(audio[id]||'choose',.82+D.games.findIndex(g=>g.id===id)*.027)},130)}
  }
  function emblem(){
-  const saved=load('jt-badge62-'+(user?.id||'guest'),0),i=saved===-1?-1:Number.isInteger(saved)&&pins[saved]?saved:0;
+  const saved=load(badgeKey(user?.id),0),i=saved===-1?-1:Number.isInteger(saved)&&pins[saved]?saved:0;
   for(const target of $$('#topFace,#bigFace')){if(i===-1)delete target.dataset.emblem;else target.dataset.emblem=String(i)}
   $$('#tag62 button').forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)))
  }
@@ -149,23 +221,36 @@ window.arena62=(()=>{
  modal.addEventListener('close',()=>{scene='';previous.clear();if($('#key62'))$('#key62').remove();$('#recover62')?.reset()});
  document.addEventListener('click',e=>{if(e.target.closest('#startGame,#againGame,#againStop,#nextMime'))base={...score}},true);
  function podium(players,points={},before){
-  const ranked=players.map(p=>({...p,total:Number(points?.[p.id])||0})).sort((a,b)=>b.total-a.total);
+  const ranked=classify65(players,points);
   if(!ranked.some(p=>p.total!==0))return '';
-  return '<section class="podium62" aria-label="Classificação">'+ranked.slice(0,3).map((p,i)=>{
-   const place=ranked.findIndex(a=>a.total===p.total)+1;
+  const winners=ranked.filter(p=>p.place<=3);
+  return '<section class="podium62'+(winners.some(p=>p.tied)?' shared65':'')+'" aria-label="Classificação">'+winners.map(p=>{
+   const place=p.place;
    const delta=p.total-(Number(before?.[p.id])||0);
-   return '<div data-place="'+place+'"><strong aria-label="'+place+'º lugar">'+icon64(place-1)+'</strong>'+portrait(p.avatar)+'<b>'+esc(p.name)+'</b><span>'+p.total+' pts</span>'+(ranked.filter(a=>a.total===p.total).length>1?'<em>Empate</em>':'')+(before?'<small>'+(delta>0?'+':'')+delta+' na rodada</small>':'')+'</div>'
+   return '<div data-place="'+place+'"><strong aria-label="'+place+'º lugar">'+icon64(place-1)+'</strong>'+portrait(p.avatar)+'<b>'+esc(p.name)+'</b><span>'+p.total+' pts</span>'+(p.tied?'<em>Empate</em>':'')+(before?'<small>'+(delta>0?'+':'')+delta+' na rodada</small>':'')+'</div>'
   }).join('')+'</section>'
  }
  function localResult(){const p=podium(group,score,base);if(p)el.querySelector('.round-card')?.insertAdjacentHTML('afterend',p);base={...score}}
  if('serviceWorker' in navigator){
   navigator.serviceWorker.ready.then(reg=>{
    function offer(){
-    if(!reg.waiting||$('#update62'))return;
+    if(!reg.waiting){$('#update62')?.remove();return}if($('#update62'))return;
     const b=document.createElement('button');b.id='update62';b.className='secondary';b.textContent='Nova versão • Atualizar';
     $('#homeTop .hero').after(b);b.onclick=()=>{if(modal.open)return;if(!reg.waiting)return location.reload();navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});reg.waiting.postMessage('activate62')}
    }
-   function watch(){reg.installing?.addEventListener('statechange',offer)}
+   function watch(){reg.installing?.addEventListener('statechange',()=>setTimeout(offer,0))}
+   let checked=Date.now();
+   function checkVersion(){
+    if(document.hidden||navigator.onLine===false)return;
+    if(user?.id&&validPin(load(pendingKey(user.id),null)))schedule65(350);
+    offer();
+    if(Date.now()-checked<60000)return;
+    checked=Date.now();reg.update().catch(()=>{})
+   }
+   document.addEventListener('visibilitychange',checkVersion);
+   window.addEventListener('online',checkVersion);
+   setInterval(checkVersion,300000);
+   reg.addEventListener('controllerchange',offer);
    offer();watch();reg.addEventListener('updatefound',watch)
   }).catch(()=>{})
  }
