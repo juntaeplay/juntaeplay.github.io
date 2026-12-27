@@ -175,9 +175,14 @@ with sync_playwright() as w:
    window.search66=document.querySelector('#search64');
    const rpc=supa.rpc;
    window.invite66=[{sent:'new',name:'leo_23',code:'ABC123'}];
+   window.failList66=true;
    supa.rpc=async(fn,args)=>{
     const reply=await rpc(fn,args);
     if(fn==='jt62_social'){
+     if(args.op==='list'&&window.failList66){
+      window.failList66=false;
+      throw Error('Falha simulada na lista')
+     }
      if(args.op==='dismiss')window.invite66=[];
      reply.data.invites=window.invite66;
     }
@@ -185,6 +190,9 @@ with sync_playwright() as w:
    };
    document.dispatchEvent(new Event('visibilitychange'))
  }""")
+ t.wait_for_function("!window.failList66 && document.querySelector('#friends62 b').textContent==='1'")
+ assert not t.locator('#invites66 [data-act62="join"]').count()
+ t.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
  t.wait_for_selector('#invites66 [data-act62="join"]')
  assert t.evaluate("search66===document.activeElement&&search66.value==='ANA'")
  assert t.get_attribute('#stars64','aria-pressed')=='true'
@@ -240,6 +248,24 @@ with sync_playwright() as w:
  t.evaluate("save('jt-pending65-'+user.id,2);remote65.user_metadata.jt_emblem65=0;profilePanel()")
  t.wait_for_selector('#bigFace[data-emblem="0"]')
  assert t.evaluate("remote65.user_metadata.jt_emblem65===0")
+ # O servidor gravou a primeira escolha, mas a confirmação se perdeu.
+ t.evaluate("""()=>{
+  const update=supa.auth.updateUser;
+  supa.auth.updateUser=async args=>{
+   const result=await update(args);
+   if(args.data.jt_emblem65===2){
+    document.querySelector('#tag62 button[data-emblem="5"]').click();
+    window.flower66=document.querySelector('#toast').textContent;
+    throw Error('Confirmação perdida')
+   }
+   return result
+  }
+ }""")
+ t.click('#tag62 button[data-emblem="2"]')
+ assert t.text_content('#toast')=='Coroa equipada'
+ t.wait_for_function("remote65.user_metadata.jt_emblem65===5 && load('jt-pending65-'+user.id,null)===null")
+ assert t.evaluate("window.flower66")== 'Flor equipada'
+ assert t.get_attribute('#bigFace','data-emblem')=='5'
  assert not errors,errors
  print('Quatro salas simultâneas simuladas, transferência, presença, amigos e estatísticas OK')
  # Mesmo pacote entregue pelo Pages, em um contexto sem interceptar o service worker.
