@@ -36,10 +36,11 @@ with sync_playwright() as w:
     snapshot.host=args.alvo;snapshot.revision++;
    }
    if(fn==='jt62_social'){
+    if(args.op==='invite')window.sent62=[args.nick,args.code];
     return Promise.resolve({data:{visible:false,blocked:[],friends:[{name:'ana_10',status:'Online',star:args.op==='star'}],invites:[],recent:['leo_23']},error:null})
    }
    if(fn==='jt60_perfil'){
-    const data=args.acao==='stats'?[{jogo:'stop',rodadas:3,pontos:12,vitorias:2,recorde:7}]:[{nome:'luna',tipo:'recebidos'}];
+    const data=args.acao==='stats'?[{jogo:'stop',rodadas:3,pontos:12,vitorias:2,recorde:7}]:[{nome:'luna',tipo:'recebidos'},{nome:'ana_10',tipo:'amigos'}];
     return Promise.resolve({data,error:null})
    }
    if(fn==='festa_room_action'){
@@ -124,6 +125,10 @@ with sync_playwright() as w:
   t.evaluate('code=>room60(code,false)',code)
   assert t.input_value('#roomDeckSize')=='64'
  t=tabs[0]
+ t.click('#invite62 summary')
+ t.click('#invite62 [data-act62="invite"]')
+ t.wait_for_function("window.sent62?.[0]==='ana_10' && window.sent62?.[1]==='SALA00'")
+ t.click('#invite62 summary')
  t.context.set_offline(True)
  t.wait_for_function("document.querySelector('#net60').textContent==='Sem internet'")
  t.context.set_offline(False)
@@ -140,6 +145,8 @@ with sync_playwright() as w:
  t.click('[data-act62="star"]')
  t.locator('[data-act62="unstar"]').wait_for()
  assert 'leo_23' in t.inner_text('#social62')
+ assert t.inner_text('#panel60').count('ana_10')==1
+ assert t.locator('[data-act62="remove"]').count()==1
  assert t.evaluate('document.querySelector("#modal").scrollWidth<=document.querySelector("#modal").clientWidth+1')
  t.click('#profileBack60')
  t.click('#stats60')
