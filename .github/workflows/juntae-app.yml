@@ -1,0 +1,63 @@
+name: Aplicativos Juntaê
+on:
+  push:
+    branches: [feature/juntae-app-70]
+    paths: ['.github/workflows/juntae-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Android
+            runner: ubuntu-latest
+          - platform: iOS
+            runner: macos-latest
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Preparar projetos e testar
+        run: |
+          unzip -q .github/workflows/juntae-src.zip
+          cd mobile
+          npm ci
+          npm test
+      - uses: actions/setup-java@v4
+        if: matrix.platform == 'Android'
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Compilar e verificar APK
+        if: matrix.platform == 'Android'
+        run: |
+          cd mobile/android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          mkdir ../../dist
+          cp app/build/outputs/apk/debug/app-debug.apk ../../dist/Juntae-70.apk
+          "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)" verify ../../dist/Juntae-70.apk
+          unzip -p ../../dist/Juntae-70.apk assets/public/index.html | grep -q mobile.js
+      - name: Compilar simulador de iOS
+        if: matrix.platform == 'iOS'
+        run: |
+          cd mobile/ios/App
+          xcodebuild -quiet -project App.xcodeproj -scheme App -configuration Debug -derivedDataPath build -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+          mkdir ../../../dist
+          app=build/Build/Products/Debug-iphonesimulator/App.app
+          test -f "$app/public/index.html"
+          ditto -c -k --keepParent "$app" ../../../dist/Juntae-iOS-Simulador.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Juntae-${{ matrix.platform }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
