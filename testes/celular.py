@@ -1,12 +1,12 @@
-import http.server,threading,os
+import http.server,threading,os,shutil
 from playwright.sync_api import sync_playwright
 class H(http.server.SimpleHTTPRequestHandler):
  def log_message(self,*a):pass
 server=http.server.ThreadingHTTPServer(('127.0.0.1',0),H)
 threading.Thread(target=server.serve_forever,daemon=True).start()
 with sync_playwright() as w:
- b=w.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
- p=b.new_page(viewport={'width':375,'height':780},is_mobile=True,has_touch=True)
+ b=w.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'),args=['--no-sandbox'])
+ p=b.new_page(service_workers="block",viewport={'width':375,'height':780},is_mobile=True,has_touch=True)
  p.set_default_timeout(7500)
  errors=[]
  p.on('pageerror',lambda e:errors.append(str(e)))
@@ -59,12 +59,28 @@ with sync_playwright() as w:
  p.route('**/js/online/online.js*',lambda r:r.fulfill(content_type='application/javascript',body=js.replace(marker,mock+marker)))
  p.route('**/js/configuracoes/config.js*',lambda r:r.fulfill(content_type='application/javascript',body='window.FESTA_CONFIG={};'))
  p.reload()
+ p.evaluate("account('signup')")
+ assert p.get_attribute('#password','minlength')=='12'
+ p.click('#tabLogin')
+ assert p.get_attribute('#password','minlength')=='8'
+ p.click('#closeModal')
+ p.evaluate("addPlayer('Ana');points(group[0],7);navigate('scores')")
+ p.click('#resetScore')
+ p.click('#confirmReset')
+ p.click('#undo61')
+ assert '7 pts' in p.inner_text('.score-value')
  p.evaluate('async()=>{await window.authStart;testLobby58()}')
  for game in ['friends','emoji','lightning','stop']:
   p.select_option('#roomGame',game)
   assert p.input_value('#guardChoice58')=='on'
  p.locator('#roomStart').evaluate('button=>button.click()')
  p.fill('#os0','Manaus')
+ p.context.set_offline(True)
+ p.wait_for_selector('#jtLost')
+ assert 'Sem internet' in p.inner_text('#jtLost')
+ p.context.set_offline(False)
+ p.wait_for_selector('#jtLost',state='detached')
+ assert p.input_value('#os0')=='Manaus'
  assert p.locator('#os0').evaluate("e=>!e.dispatchEvent(new Event('paste',{bubbles:true,cancelable:true}))")
  p.evaluate('simulateAway58(3100)')
  try:p.locator(".jtAlert58 button").click(timeout=5000)
@@ -82,7 +98,7 @@ with sync_playwright() as w:
  # Quatro contextos independentes com salas em memória.
  tabs=[]
  for i in range(4):
-  t=b.new_page(viewport={'width':375,'height':780},is_mobile=True,has_touch=True)
+  t=b.new_page(service_workers="block",viewport={'width':375,'height':780},is_mobile=True,has_touch=True)
   t.set_default_timeout(5000)
   t.on('pageerror',lambda e:errors.append(str(e)))
   t.route('https://**',lambda r:r.abort())
@@ -126,15 +142,33 @@ with sync_playwright() as w:
  q.set_default_timeout(7000)
  q.on('pageerror',lambda e:errors.append(str(e)))
  q.goto('http://127.0.0.1:'+str(server.server_port))
- q.evaluate("async()=>{await navigator.serviceWorker.register('./sw.js')}")
+ q.click('#gear')
+ q.click('[data-theme61="uva"]')
+ q.click('#help61')
+ q.click('#next61')
+ assert q.inner_text('.guide61 h3')=='Juntos'
+ q.click('[data-step61="0"]')
+ q.click('#go61')
+ q.wait_for_selector('#modal',state='hidden')
  q.wait_for_function('!!navigator.serviceWorker.controller',timeout=25000)
  local.set_offline(True)
  q.reload(wait_until='domcontentloaded')
  q.wait_for_selector('#gameGrid [data-game]')
  assert q.locator('#gameGrid [data-game]').count()==14
+ assert q.evaluate('document.documentElement.dataset.theme')=='uva'
+ assert q.evaluate("async()=> (await fetch('assets/sons/sfx-click28.mp3')).ok")
  q.click('#randomBtn')
- q.click('[data-game="cards"]')
- q.locator('#modal[open]').wait_for()
+ for card in q.locator('#gameGrid [data-game]').all():
+  card.click()
+  q.locator('#modal[open]').wait_for()
+  q.click('#closeModal')
+  q.wait_for_selector('#modal',state='hidden')
+ for width in [360,768,1366,1920]:
+  q.set_viewport_size({'width':width,'height':900})
+  q.click('#gear')
+  q.click('#help61')
+  assert q.evaluate('document.documentElement.scrollWidth<=innerWidth && document.querySelector("#modal").scrollWidth<=document.querySelector("#modal").clientWidth+1'),width
+  q.click('#closeModal')
  assert not errors,errors
  print('Aplicativo offline com 14 jogos e abertura de partida em 360 px OK')
  b.close()
