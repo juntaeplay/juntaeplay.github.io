@@ -109,9 +109,6 @@
 @media(max-width:1200px){.topbar .nav{gap:2px}.topbar .nav button{padding-inline:7px;gap:4px;font-size:16px}.topbar .nav #playerBtn{padding-inline:6px}.topbar #friends62{font-size:15px;padding-inline:5px}}
 @media(min-width:881px) and (max-width:1070px){.topbar .nav button .glyph{display:none}.topbar .brand{max-width:150px}}
 @media(max-width:680px){
- .topbar #friends62{display:grid;justify-items:center;align-content:center;gap:0;font-size:11px;min-width:53px;height:46px;padding:0 4px 4px}
- .topbar #friends62 .art63{width:28px}
- .topbar #friends62 b{font-size:12px;min-width:19px;right:-5px;top:-5px}
  .topbar #brand{min-width:0;flex-shrink:1}
 }
 @media(prefers-reduced-motion:no-preference){
@@ -165,3 +162,11 @@
 .podium62.shared65>div[data-place]{order:initial;max-width:none;padding-bottom:14px;align-content:start}
 .podium62.shared65>div strong{height:68px;align-items:center}
 .high64>div{min-width:0;overflow-wrap:anywhere}
+
+/* Navegação do celular */
+.mobile-nav #friends62{position:relative;overflow:visible}
+.mobile-nav #friends62 b{position:absolute;top:-4px;right:0;min-width:20px;box-sizing:border-box;padding:2px 4px;font:14px/1 var(--face);text-shadow:none;-webkit-text-stroke:0;z-index:1}
+.mobile-nav :is(#friends62,[data-page="players"]) .glyph{width:35px;height:35px}
+.topbar #friends62 .glyph{width:36px;height:36px}
+.topbar #playerBtn .art63{width:32px;height:32px}
+.welcome64 .glyph.users{width:58px;height:58px}
