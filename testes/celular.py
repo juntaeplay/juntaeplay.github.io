@@ -72,6 +72,8 @@ with sync_playwright() as w:
  p.click('#closeModal')
  p.evaluate("addPlayer('Ana');points(group[0],7);navigate('scores')")
  assert '7 pts' in p.inner_text('.podium62')
+ assert p.locator('.podium62 [data-place="1"] .icon64').count()>=1
+ assert p.evaluate("arena62.podium([{id:'a',name:'A',avatar:0},{id:'b',name:'B',avatar:0}],{a:4,b:4}).split('Empate').length===3")
  p.click('#resetScore')
  p.click('#confirmReset')
  p.click('#undo61')
@@ -148,10 +150,19 @@ with sync_playwright() as w:
  assert t.inner_text('#panel60').count('ana_10')==1
  assert t.locator('[data-act62="remove"]').count()==1
  assert t.evaluate('document.querySelector("#modal").scrollWidth<=document.querySelector("#modal").clientWidth+1')
+ t.fill('#search64','xyz')
+ assert t.is_visible('#none64')
+ t.fill('#search64','ANA')
+ t.click('#stars64')
+ assert t.is_visible('#list64 article')
  t.click('#profileBack60')
  t.click('#stats60')
  t.locator('.totals60').wait_for()
  assert '12 pts' in t.inner_text('#panel60')
+ assert '66,7%' in t.text_content('.totals60')
+ assert 'Média de 4 pts' in t.text_content('#games64')
+ t.select_option('#sort64','best')
+ assert '7 pts' in t.text_content('#games64')
  assert not errors,errors
  print('Quatro salas simultâneas simuladas, transferência, presença, amigos e estatísticas OK')
  # Mesmo pacote entregue pelo Pages, em um contexto sem interceptar o service worker.
@@ -169,15 +180,22 @@ with sync_playwright() as w:
  q.click('#brand')
  q.click('#accountBtn')
  assert q.locator('#tag62 button').count()==6
- for i in range(6):
+ for i in [1,0,2,3,4,5]:
   q.click(f'#tag62 button[data-emblem="{i}"]')
   assert q.get_attribute('#bigFace','data-emblem')==str(i)
   assert q.get_attribute('#topFace','data-emblem')==str(i)
   assert q.evaluate('document.querySelector("#modal").scrollWidth<=document.querySelector("#modal").clientWidth+1')
  assert len(set(q.locator('#tag62 .art63').evaluate_all('(nodes)=>nodes.map(n=>getComputedStyle(n).backgroundPosition)')))==6
+ q.click('#tag62 button[data-emblem="5"]')
+ assert q.get_attribute('#bigFace','data-emblem') is None
+ assert q.get_attribute('#topFace','data-emblem') is None
+ assert not q.locator('#tag62 [aria-pressed="true"]').count()
+ q.click('#closeModal')
+ q.click('#accountBtn')
+ assert q.get_attribute('#bigFace','data-emblem') is None
  q.click('#closeModal')
  q.click('#gear')
- assert 'Versão 63' in q.text_content('.diag61')
+ assert 'Versão 64' in q.text_content('.diag61')
  q.click('[data-theme61="uva"]')
  q.click('#help61')
  q.click('#next61')
@@ -190,7 +208,12 @@ with sync_playwright() as w:
  q.reload(wait_until='domcontentloaded')
  q.wait_for_selector('#gameGrid [data-game]')
  assert q.locator('#gameGrid [data-game]').count()==14
+ assert q.get_attribute('#topFace','data-emblem') is None
+ q.click('#accountBtn')
+ q.click('#tag62 button[data-emblem="5"]')
  assert q.get_attribute('#topFace','data-emblem')=='5'
+ q.click('#closeModal')
+ assert q.evaluate('async()=>{const img=new Image();img.src="arena64.webp";await img.decode();return img.naturalWidth===540}')
  assert q.evaluate('async()=>{const img=new Image();img.src="emblemas63.webp";await img.decode();return img.naturalWidth===540}')
  assert q.evaluate('document.documentElement.dataset.theme')=='uva'
  assert q.evaluate("async()=> (await fetch('assets/sons/sfx-click28.mp3')).ok")
