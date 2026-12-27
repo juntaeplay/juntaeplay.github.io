@@ -160,8 +160,24 @@ with sync_playwright() as w:
  q.set_default_timeout(7000)
  q.on('pageerror',lambda e:errors.append(str(e)))
  q.goto('http://127.0.0.1:'+str(server.server_port))
+ assert q.locator('header.topbar #friends62').count()==1 and not q.locator('#homeTop #friends62').count()
+ q.click('#friends62')
+ assert q.inner_text('#modalTitle')=='Amigos'
+ q.click('#closeModal')
+ q.click('.mobile-nav [data-page="players"]')
+ q.wait_for_selector('#addPlayer')
+ q.click('#brand')
+ q.click('#accountBtn')
+ assert q.locator('#tag62 button').count()==6
+ for i in range(6):
+  q.click(f'#tag62 button[data-emblem="{i}"]')
+  assert q.get_attribute('#bigFace','data-emblem')==str(i)
+  assert q.get_attribute('#topFace','data-emblem')==str(i)
+  assert q.evaluate('document.querySelector("#modal").scrollWidth<=document.querySelector("#modal").clientWidth+1')
+ assert len(set(q.locator('#tag62 .art63').evaluate_all('(nodes)=>nodes.map(n=>getComputedStyle(n).backgroundPosition)')))==6
+ q.click('#closeModal')
  q.click('#gear')
- assert 'Versão 62' in q.text_content('.diag61')
+ assert 'Versão 63' in q.text_content('.diag61')
  q.click('[data-theme61="uva"]')
  q.click('#help61')
  q.click('#next61')
@@ -174,6 +190,8 @@ with sync_playwright() as w:
  q.reload(wait_until='domcontentloaded')
  q.wait_for_selector('#gameGrid [data-game]')
  assert q.locator('#gameGrid [data-game]').count()==14
+ assert q.get_attribute('#topFace','data-emblem')=='5'
+ assert q.evaluate('async()=>{const img=new Image();img.src="emblemas63.webp";await img.decode();return img.naturalWidth===540}')
  assert q.evaluate('document.documentElement.dataset.theme')=='uva'
  assert q.evaluate("async()=> (await fetch('assets/sons/sfx-click28.mp3')).ok")
  q.click('#randomBtn')
@@ -182,8 +200,14 @@ with sync_playwright() as w:
   q.locator('#modal[open]').wait_for()
   q.click('#closeModal')
   q.wait_for_selector('#modal',state='hidden')
- for width in [360,768,1366,1920]:
+ for width in [320,360,390,768,881,1024,1201,1366,1920]:
   q.set_viewport_size({'width':width,'height':900})
+  assert q.evaluate('document.querySelector(".topbar").scrollWidth<=document.querySelector(".topbar").clientWidth+1'),width
+  assert q.is_visible('#friends62')
+  if width>880:
+   q.click('#playerBtn')
+   q.wait_for_selector('#addPlayer')
+   q.click('#brand')
   q.click('#gear')
   q.click('#help61')
   assert q.evaluate('document.documentElement.scrollWidth<=innerWidth && document.querySelector("#modal").scrollWidth<=document.querySelector("#modal").clientWidth+1'),width
