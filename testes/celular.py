@@ -162,7 +162,7 @@ with sync_playwright() as w:
  q.goto('http://127.0.0.1:'+str(server.server_port))
  assert q.locator('header.topbar #friends62').count()==1 and not q.locator('#homeTop #friends62').count()
  q.click('#friends62')
- assert q.inner_text('#modalTitle')=='Amigos'
+ assert q.text_content('#modalTitle')=='Amigos' and q.locator('#panel60').is_visible()
  q.click('#closeModal')
  q.click('.mobile-nav [data-page="players"]')
  q.wait_for_selector('#addPlayer')
