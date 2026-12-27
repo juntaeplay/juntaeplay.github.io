@@ -54,7 +54,7 @@ function preferences(){
  }
  theme61(load('jt-theme','azul'));
  $$('[data-theme61]').forEach(b=>b.onclick=()=>{save('jt-theme',b.dataset.theme61);theme61(b.dataset.theme61)});
- $('.devicePrefs').insertAdjacentHTML('beforeend','<details class="diag61"><summary>Diagnóstico do aparelho</summary>Versão 63 · '+(navigator.onLine?'Com rede':'Sem rede')+' · '+faults61+' erro(s) nesta sessão</details>');
+ $('.devicePrefs').insertAdjacentHTML('beforeend','<details class="diag61"><summary>Diagnóstico do aparelho</summary>Versão 64 · '+(navigator.onLine?'Com rede':'Sem rede')+' · '+faults61+' erro(s) nesta sessão</details>');
  function refresh(){
   for(const [id,label,v] of [['audioSet','Som',soundOn],['motionSet','Animações',!load('jt-reduce',false)]]){
    const b=$('#'+id);b.setAttribute('aria-pressed',v);b.innerHTML='<i aria-hidden="true" class="prefIcon"></i>'+label+'<span>'+(id==='audioSet'?(v?'Ligado':'Desligado'):(v?'Ativadas':'Reduzidas'))+'</span>'
@@ -85,6 +85,42 @@ displayPrefs();on('gear',preferences);on('accountBtn',profilePanel);on('mobileAc
 
 
 // Área pessoal. As consultas retornam apenas os dados do usuário autenticado.
+function icon64(n){
+ return '<i aria-hidden="true" class="icon64" style="background-position:'+((n%3)*50)+'% '+(Math.floor(n/3)*50)+'%"></i>'
+}
+function stats64(area,rows){
+ const games=rows.map(r=>({
+   title:D.games.find(g=>g.id===r.jogo)?.name||r.jogo,
+   rounds:Number(r.rodadas)||0,wins:Number(r.vitorias)||0,
+   points:Number(r.pontos)||0,best:Number(r.recorde)||0
+ })).filter(g=>g.rounds>0);
+ const sum=k=>games.reduce((n,g)=>n+g[k],0);
+ const fmt=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:1});
+ const rate=(w,n)=>n?fmt(w*100/n)+'%':'—';
+ const n=sum('rounds'),w=sum('wins'),p=sum('points');
+ const by=k=>[...games].sort((a,b)=>b[k]-a[k]||a.title.localeCompare(b.title,'pt-BR'));
+ const tiles=[[3,'Rodadas',fmt(n)],[4,'Vitórias',fmt(w)],[5,'Taxa de vitória',rate(w,n)],
+   [6,'Pontos',fmt(p)],[7,'Pts por rodada',n?fmt(p/n):'—'],[0,'Recorde',n?fmt(by('best')[0].best):'—']];
+ area.innerHTML='<h3>Resumo online</h3><div class="totals60">'+tiles.map(([i,label,v])=>'<div>'+icon64(i)+'<strong>'+v+'</strong>'+label+'</div>').join('')+'</div>';
+ if(!n){
+   area.insertAdjacentHTML('beforeend','<p>Complete uma rodada online para descobrir seu jogo mais jogado e comparar seus resultados.</p>');return
+ }
+ const fav=by('rounds')[0],best=by('best')[0];
+ area.insertAdjacentHTML('beforeend','<div class="high64"><div>Mais jogado<b>'+esc(fav.title)+'</b>'+fmt(fav.rounds)+' rodadas</div><div>Melhor rodada<b>'+esc(best.title)+'</b>'+fmt(best.best)+' pts</div></div>'+
+ '<label for="sort64">Minigames jogados ('+games.length+') · Ordenar por</label>'+
+ '<select id="sort64"><option value="rounds">Rodadas</option><option value="wins">Vitórias</option><option value="points">Pontos</option><option value="best">Recorde</option></select><div id="games64"></div>'+
+ '<details><summary>Como funciona a pontuação?</summary><p>O resumo usa as rodadas online registradas na sua conta. A maior pontuação positiva da rodada vale uma vitória, inclusive em equipe. Empates declarados não contam como vitória. A taxa de vitória é a porcentagem de rodadas vencidas.</p></details>');
+ const sort=area.querySelector('select');
+ function render(){
+   area.querySelector('#games64').innerHTML=by(sort.value).map(g=>
+    '<article><header><b>'+esc(g.title)+'</b><strong>'+fmt(g.points)+' pts</strong></header>'+
+    '<p>'+fmt(g.wins)+' de '+fmt(g.rounds)+' rodadas vencidas · '+rate(g.wins,g.rounds)+'</p>'+
+    '<progress aria-label="Taxa de vitória" value="'+g.wins+'" max="'+g.rounds+'"></progress>'+
+    '<small>Média de '+fmt(g.points/g.rounds)+' pts por rodada · Recorde de '+fmt(g.best)+' pts</small></article>').join('')
+ }
+ sort.onchange=render;render()
+}
+
 async function profile60(view,action,who=''){
  const friends=view==='friends',uid=user?.id;
  const back=btn('profileBack60','Voltar ao perfil','ghost');
@@ -93,7 +129,7 @@ async function profile60(view,action,who=''){
  const area=$('#panel60');
  on('profileBack60',profilePanel);
  if(!uid){
-   area.innerHTML='<p>Entre na sua conta para '+(friends?'adicionar amigos.':'acompanhar suas rodadas online. O placar local fica em Placar.')+'</p>'+btn('account60','Entrar ou criar conta');
+   area.innerHTML='<div class="welcome64">'+(friends?'<i class="art63 duo63" aria-hidden="true"></i>':icon64(7))+'<h3>'+(friends?'Jogue com a sua turma':'Seu desempenho')+'</h3></div><p>Entre na sua conta para '+(friends?'adicionar amigos.':'acompanhar suas rodadas online. O placar local fica em Placar.')+'</p>'+btn('account60','Entrar ou criar conta');
    on('account60',()=>account());return
  }
  const refresh=()=>profile60(view);
@@ -102,20 +138,16 @@ async function profile60(view,action,who=''){
    if(!area.isConnected||user?.id!==uid)return;
    if(error)throw error;
    if(!friends){
-     const total=k=>rows.reduce((v,r)=>v+Number(r[k]),0);
-     const summary=[['Rodadas',total('rodadas')],['Vitórias',total('vitorias')],['Pontos',total('pontos')]];
-     area.innerHTML='<div class="totals60">'+summary.map(([k,v])=>'<div><strong>'+v+'</strong>'+k+'</div>').join('')+'</div>'+
-       (rows.length?'<h3>Por jogo</h3>'+rows.map(r=>'<article><b>'+esc(D.games.find(g=>g.id===r.jogo)?.name||r.jogo)+'</b><p>'+Number(r.rodadas)+' rodada(s) · '+Number(r.vitorias)+' vitória(s) · '+Number(r.pontos)+' pts</p><small>Melhor rodada · '+Number(r.recorde)+' pts</small></article>').join(''):'<p>Conclua uma rodada online para ver seus resultados.</p>')+
-       '<p>Rodadas online desde esta atualização. A maior pontuação positiva da rodada conta como vitória, inclusive em equipe. Empates declarados não contam como vitória.</p>';
+     stats64(area,rows);
      return
    }
    const button=(i,label,op)=>'<button class="mini60" data-row60="'+i+'" data-do60="'+op+'">'+label+'</button>';
-   area.innerHTML='<form id="add60"><label for="friend60">Nome de usuário do amigo</label><div class="row60"><input class="textinput" id="friend60" required minlength="3" maxlength="24" pattern="[a-zA-Z0-9_]{3,24}" autocapitalize="none" spellcheck="false" placeholder="Ex. ana_10"><button class="mini60">Enviar pedido</button></div></form>'+
-   '<p>O pedido aparece no perfil da outra pessoa. A amizade começa quando ela aceitar.</p>'+
+   area.innerHTML='<div class="welcome64"><i class="art63 duo63" aria-hidden="true"></i><strong>Minha turma</strong></div><form id="add60"><label for="friend60">Nome de usuário do amigo</label><div class="row60"><input class="textinput" id="friend60" required minlength="3" maxlength="24" pattern="[a-zA-Z0-9_]{3,24}" autocapitalize="none" spellcheck="false" placeholder="Ex. ana_10"><button class="mini60">Enviar pedido</button></div></form>'+
+
    [['recebidos','Pedidos recebidos'],['amigos','Meus amigos'],['enviados','Pedidos enviados']].map(([type,label])=>{
      const list=rows.map((r,i)=>r.tipo===type?'<article class="row60"><b>'+esc(r.nome)+'</b>'+(type==='recebidos'?button(i,'Aceitar','aceitar'):'')+button(i,type==='recebidos'?'Recusar':type==='amigos'?'Remover':'Cancelar','remover')+'</article>':'').join('');
-     return list?'<h3>'+label+'</h3>'+list:''
-   }).join('')+(!rows.length?'<p>Sua lista ainda está vazia.</p>':'')+btn('refresh60','Atualizar lista','secondary');
+     return list?'<h3>'+(type==='amigos'?'':icon64(8))+label+'</h3>'+list:''
+   }).join('')+btn('refresh60','Atualizar lista','secondary');
    on('refresh60',refresh);
    $('#add60').onsubmit=e=>{e.preventDefault();profile60(view,'pedir',val('friend60').trim().toLowerCase())};
    area.querySelectorAll('[data-row60]').forEach(b=>b.onclick=async()=>{
