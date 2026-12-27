@@ -18,7 +18,7 @@
 <title>Juntaê</title>
 <link rel="manifest" href="manifest.webmanifest?v=28"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Juntaê"><link rel="apple-touch-icon" href="assets/icones/app28-192.png"><link rel="icon" href="assets/icones/app28-192.png"><link rel="stylesheet" href="css/principal.css">
 <script defer src="js/configuracoes/config.js"></script><script defer src="js/minigames/data.js?v=24"></script><script defer src="js/vendor/vendor-qr.js"></script><script defer src="js/minigames/rounds34.js?v=40"></script><script defer src="js/minigames/draw37.js?v=44"></script><script defer src="js/online/extra.js?v=43"></script><script defer src="js/minigames/party.js?v=40"></script><script defer src="js/app.js?v=65"></script><script defer src="js/minigames/fun.js?v=45"></script><script defer src="js/online/online.js?v=62"></script>
-<link rel="stylesheet" href="css/arcade.css?v=20"><link rel="stylesheet" href="css/flash.css?v=20"><link rel="stylesheet" href="css/extra.css?v=20"><link rel="stylesheet" href="css/menus.css?v=20"><script defer src="js/perfil/studio.js?v=69"></script><link rel="stylesheet" href="css/animacoes.css?v=20"><script defer src="js/configuracoes/motion.js?v=61"></script><link rel="stylesheet" href="css/fun.css?v=40"><link rel="stylesheet" href="css/comic26.css?v=27"><link rel="stylesheet" href="css/party28.css?v=32"><link rel="stylesheet" href="css/rounds34.css?v=40"><style>
+<link rel="stylesheet" href="css/arcade.css?v=20"><link rel="stylesheet" href="css/flash.css?v=20"><link rel="stylesheet" href="css/extra.css?v=20"><link rel="stylesheet" href="css/menus.css?v=20"><script defer src="js/perfil/studio.js?v=70"></script><link rel="stylesheet" href="css/animacoes.css?v=20"><script defer src="js/configuracoes/motion.js?v=61"></script><link rel="stylesheet" href="css/fun.css?v=40"><link rel="stylesheet" href="css/comic26.css?v=27"><link rel="stylesheet" href="css/party28.css?v=32"><link rel="stylesheet" href="css/rounds34.css?v=40"><style>
 /* Só o conteúdo entre as barras pode rolar. */
 html,body{overflow:hidden;overscroll-behavior:none}
 body{
@@ -136,6 +136,16 @@ html.economy60 .game-card,html.economy60 .card-art,html.economy60 .art,html.econ
 </style>
 <link rel="stylesheet" href="css/guia.css?v=61">
 <link rel="stylesheet" href="arena62.css?v=67"><script defer src="arena62.js?v=67"></script>
+<style>
+#bigFace::before{content:none}
+#homeTop .hero h1.bora70{transform:none;margin:0 0 14px;width:min(95%,360px)}
+.bora70 img{display:block;width:100%;height:clamp(116px,12vw,155px);object-fit:contain;object-position:left center}
+[data-page="players"] img.grupo70{background:none;object-fit:contain;flex-shrink:0}
+@media(max-width:680px){
+ #homeTop .hero h1.bora70{left:2.5%;top:8%;width:44%;height:49%;margin:0}
+ .bora70 img{height:100%;object-position:center}
+}
+</style>
 </head>
 <body>
 <a class="skip60" href="#main">Pular para os jogos</a>
@@ -145,7 +155,7 @@ html.economy60 .game-card,html.economy60 .card-art,html.economy60 .art,html.econ
 <button data-page="home" class="active"><i class="glyph home"></i>Início</button>
 <button data-page="games"><i class="glyph pad"></i>Jogos</button>
 <button id="onlineNav"><i class="glyph globe"></i>Online</button>
-<button id="playerBtn" data-page="players" aria-label="Gerenciar jogadores"><i class="glyph art63 duo63" aria-hidden="true"></i>Grupo <strong id="playerCount">0</strong></button>
+<button id="playerBtn" data-page="players" aria-label="Gerenciar jogadores"><img class="glyph grupo70" src="grupo70.webp" alt="">Grupo <strong id="playerCount">0</strong></button>
 <button data-page="scores"><i class="glyph cup"></i>Placar</button>
 </nav>
 <div class="top-actions"><span id="statusText" hidden></span><button class="profile" id="accountBtn" aria-label="Meu perfil"><span id="topFace" class="medal"></span><span class="identity"><small>MEU PERFIL</small><span id="accountName">Convidado</span></span></button><button id="gear" aria-label="Configurações"></button></div></header>
@@ -154,7 +164,7 @@ html.economy60 .game-card,html.economy60 .card-art,html.economy60 .art,html.econ
 <main id="main" tabindex="-1">
 <section id="homeTop">
 <div class="hero">
-<div class="hero-text"><h1>Bora <em>jogar?</em></h1>
+<div class="hero-text"><h1 class="bora70"><img src="bora70.webp" alt="Bora jogar?" fetchpriority="high"></h1>
 <div class="mode-buttons"><button class="primary big" id="randomBtn"><i class="glyph pad"></i>Um celular</button><button class="primary big" id="togetherBtn"><i class="glyph users"></i>Juntos</button><button class="secondary big" id="onlineBtn"><i class="glyph globe"></i>À distância</button></div></div>
 <div class="hero-art"><div class="hero-mascots"></div></div>
 </div>
@@ -169,7 +179,7 @@ html.economy60 .game-card,html.economy60 .card-art,html.economy60 .art,html.econ
 <section id="otherPage" class="hidden"></section>
 </main>
 </div>
-<nav class="mobile-nav" aria-label="Navegação móvel"><button data-page="home" class="active"><i class="glyph home"></i>Início</button><button id="friends62" aria-label="Amigos" aria-haspopup="dialog"><i class="glyph users" aria-hidden="true"></i><span>Amigos</span><b hidden></b></button><button id="mobileOnline"><i class="glyph globe"></i>Online</button><button data-page="players"><i class="glyph art63 duo63" aria-hidden="true"></i>Grupo</button><button data-page="scores"><i class="glyph cup"></i>Placar</button><button hidden id="mobileAccount">Conta</button></nav>
+<nav class="mobile-nav" aria-label="Navegação móvel"><button data-page="home" class="active"><i class="glyph home"></i>Início</button><button id="friends62" aria-label="Amigos" aria-haspopup="dialog"><i class="glyph users" aria-hidden="true"></i><span>Amigos</span><b hidden></b></button><button id="mobileOnline"><i class="glyph globe"></i>Online</button><button data-page="players"><img class="glyph grupo70" src="grupo70.webp" alt="">Grupo</button><button data-page="scores"><i class="glyph cup"></i>Placar</button><button hidden id="mobileAccount">Conta</button></nav>
 <dialog id="modal" aria-labelledby="modalTitle"><div class="modal-shell"><header class="modal-head"><div class="modal-icon" id="modalIcon">⚡</div><h2 id="modalTitle">Juntaê</h2><button class="close-btn" id="closeModal" aria-label="Fechar">×</button></header><div id="modalBody" class="modal-body"></div></div></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 </body></html>

@@ -276,8 +276,9 @@ with sync_playwright() as w:
  q.goto('http://127.0.0.1:'+str(server.server_port))
  assert q.locator('.mobile-nav #friends62 .glyph.users').count()==1
  assert not q.locator('.mobile-nav [data-page="games"]').count()
- assert q.locator('.mobile-nav [data-page="players"] .duo63').count()==1
+ assert q.locator('.mobile-nav [data-page="players"] .grupo70').count()==1
  assert q.locator('#gameGrid [data-game]').count()==14
+ q.wait_for_function("() => ['.mobile-nav .grupo70','.bora70 img'].every(s=>document.querySelector(s).naturalWidth>0)")
  q.click('#friends62')
  assert q.text_content('#modalTitle')=='Amigos' and q.locator('#panel60').is_visible()
  q.click('#closeModal')
@@ -285,6 +286,7 @@ with sync_playwright() as w:
  q.wait_for_selector('#addPlayer')
  q.click('#brand')
  q.click('#accountBtn')
+ assert q.locator('#bigFace').evaluate("e=>getComputedStyle(e,'::before').content")=='none'
  assert q.locator('#tag62 button').count()==6
  for i in [1,0,2,3,4,5]:
   q.click(f'#tag62 button[data-emblem="{i}"]')
@@ -301,7 +303,7 @@ with sync_playwright() as w:
  assert q.get_attribute('#bigFace','data-emblem') is None
  q.click('#closeModal')
  q.click('#gear')
- assert 'Versão 69' in q.text_content('.diag61')
+ assert 'Versão 70' in q.text_content('.diag61')
  q.click('[data-theme61="uva"]')
  q.click('#help61')
  q.click('#next61')
