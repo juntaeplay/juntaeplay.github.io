@@ -21,12 +21,37 @@ window.arena62=(()=>{
     while(heading.nextElementSibling?.matches('article.row60'))heading.nextElementSibling.remove();
     heading.remove()
    }
-   el.innerHTML='<h3>Minha presença</h3>'+item(d.visible?'Visível para amigos • Ocultar':'Oculta • Mostrar aos amigos',d.visible?'hide':'show')+
-   '<p>Se ativar, seus amigos poderão ver quando você está online ou jogando. O status pode demorar até 75 segundos para mudar.</p>'+
+   const recent=d.recent.filter(n=>!friends.some(f=>f.name===n));
+   const prev=el.querySelector('#search64')?.value||'';
+   const starred=el.querySelector('#stars64')?.getAttribute('aria-pressed')==='true';
+   const opened=[...el.querySelectorAll('details[open]')].map(x=>x.id).filter(Boolean);
+   el.innerHTML=
    (d.invites.length?'<h3><i class="art63 ticket63" aria-hidden="true"></i>Convites de sala</h3>'+d.invites.map(i=>row(i.name,item('Entrar','join',i.name)+item('Recusar','dismiss',i.name))).join(''):'')+
-   (friends.length?'<h3>Amigos e favoritos</h3>'+friends.map(f=>row(f.name,item(f.star?'★ Favorito':'☆ Favoritar',f.star?'unstar':'star',f.name)+item('Remover','remove',f.name)+block(f.name),f.status)).join('')+'<p>Para convidar, abra uma sala e toque em Convidar amigos.</p>':'')+
-   (d.recent.length?'<h3>Jogaram com você</h3>'+d.recent.map(n=>row(n,(friends.some(f=>f.name===n)?'':item('Adicionar','add',n))+block(n))).join(''):'')+
-   '<details><summary>Bloqueios ('+d.blocked.length+')</summary><p>Bloquear remove a amizade e impede pedidos e convites. Vocês ainda podem participar de uma mesma sala.</p><form id="block62"><input class="textinput" required minlength="3" maxlength="24" pattern="[a-zA-Z0-9_]{3,24}" placeholder="Nome de usuário" aria-label="Nome para bloquear"><button class="mini60">Bloquear</button></form>'+d.blocked.map(n=>row(n,item('Desbloquear','unblock',n))).join('')+'</details>';
+   '<h3>Meus amigos ('+friends.length+')</h3>'+
+   (friends.length?'<div class="filter64"><input type="search" id="search64" class="textinput" aria-label="Buscar amigo" placeholder="Buscar amigo"><button id="stars64" class="mini60" aria-pressed="'+starred+'">★ Favoritos</button></div>'+
+   '<div id="list64">'+friends.map(f=>row(f.name,item(f.star?'★ Favorito':'☆ Favoritar',f.star?'unstar':'star',f.name)+
+     '<details><summary aria-label="Opções de '+esc(f.name)+'">Opções</summary>'+item('Remover','remove',f.name)+block(f.name)+'</details>',f.status)).join('')+'</div>'+
+   '<p id="none64" hidden>Nenhum amigo neste filtro.</p><p>Para convidar alguém, abra uma sala e toque em Convidar amigos.</p>':
+   '<p>Envie seu primeiro pedido usando o nome de usuário de um amigo.</p>')+
+   (recent.length?'<h3>Jogaram com você</h3>'+recent.map(n=>row(n,item('Adicionar','add',n)+block(n))).join(''):'')+
+   '<details id="privacy64"><summary>Minha presença · '+(d.visible?'Visível':'Oculta')+'</summary>'+
+   '<p>Se ativar, seus amigos verão quando você está online ou jogando. A atualização pode levar até 75 segundos.</p>'+item(d.visible?'Ocultar presença':'Mostrar aos amigos',d.visible?'hide':'show')+'</details>'+
+   '<details id="blocks64"><summary>Bloqueios ('+d.blocked.length+')</summary><p>Bloquear remove a amizade e impede pedidos e convites. Vocês ainda podem participar de uma mesma sala.</p><form id="block62"><input class="textinput" required minlength="3" maxlength="24" pattern="[a-zA-Z0-9_]{3,24}" placeholder="Nome de usuário" aria-label="Nome para bloquear"><button class="mini60">Bloquear</button></form>'+d.blocked.map(n=>row(n,item('Desbloquear','unblock',n))).join('')+'</details>';
+   for(const id of opened)if(el.querySelector('#'+id))el.querySelector('#'+id).open=true;
+   const search=el.querySelector('#search64'),stars=el.querySelector('#stars64');
+   if(search){
+    search.value=prev;
+    function filter(){
+     const value=search.value.trim().toLowerCase();
+     let matches=0;
+     el.querySelectorAll('#list64 article').forEach((a,i)=>{
+      a.hidden=!friends[i].name.toLowerCase().includes(value)||(stars.getAttribute('aria-pressed')==='true'&&!friends[i].star);
+      if(!a.hidden)matches++
+     });
+     el.querySelector('#none64').hidden=matches>0
+    }
+    search.oninput=filter;stars.onclick=()=>{stars.setAttribute('aria-pressed',String(stars.getAttribute('aria-pressed')!=='true'));filter()};filter()
+   }
    el.querySelector('form').onsubmit=e=>{e.preventDefault();run('block',e.target.querySelector('input').value.trim().toLowerCase())}
   }
   async function run(op,name,b){
@@ -97,13 +122,13 @@ window.arena62=(()=>{
  const audio={friends:'pad1',draw:'paint',emoji:'pad2',truth:'pad3',who:'pull',impostor:'pin',five:'tick',mime:'pass',stop:'stop',bomb:'pad0',cards:'shuffle',memory:'flip',blind:'watchStart',lightning:'snap'};
  function enhance(){
   if($('#add60')&&!$('#social62')){
-   const box=document.createElement('section');box.id='social62';$('#add60').after(box);social(box)
+   const box=document.createElement('section');box.id='social62';$('#refresh60').before(box);social(box)
   }
   if($('#bigFace')&&!$('#tag62')){
    const wrap=document.createElement('div');wrap.className='social62';wrap.id='tag62';
    wrap.innerHTML='<h3>Emblema do perfil</h3>'+pins.map((label,i)=>'<button aria-label="'+label+'" data-emblem="'+i+'"><i class="art63" aria-hidden="true"></i><span>'+label+'</span></button>').join('');
    $('.rimList').after(wrap);
-   [...wrap.children].slice(1).forEach((b,i)=>b.onclick=()=>{save('jt-badge62-'+(user?.id||'guest'),i);emblem()});emblem()
+   [...wrap.children].slice(1).forEach((b,i)=>b.onclick=()=>{const off=b.getAttribute('aria-pressed')==='true';if(!save('jt-badge62-'+(user?.id||'guest'),off?-1:i))return toast('Não foi possível salvar neste aparelho.');emblem();toast(off?'Emblema removido':pins[i]+' equipado')});wrap.insertAdjacentHTML('beforeend','<small>Toque novamente no emblema selecionado para removê-lo.</small>');emblem()
   }
   const ids=new Set();
   for(const r of el.querySelectorAll('.member60')){
@@ -115,8 +140,8 @@ window.arena62=(()=>{
   if(id&&scene!==id){scene=id;setTimeout(()=>{if(scene===id&&modal.open)playCue(audio[id]||'choose',.82+D.games.findIndex(g=>g.id===id)*.027)},130)}
  }
  function emblem(){
-  const saved=load('jt-badge62-'+(user?.id||'guest'),0),i=Number.isInteger(saved)&&pins[saved]?saved:0;
-  for(const target of $$('#topFace,#bigFace'))target.dataset.emblem=String(i);
+  const saved=load('jt-badge62-'+(user?.id||'guest'),0),i=saved===-1?-1:Number.isInteger(saved)&&pins[saved]?saved:0;
+  for(const target of $$('#topFace,#bigFace')){if(i===-1)delete target.dataset.emblem;else target.dataset.emblem=String(i)}
   $$('#tag62 button').forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)))
  }
  emblem();new MutationObserver(emblem).observe($('#topFace'),{childList:true});
@@ -125,11 +150,11 @@ window.arena62=(()=>{
  document.addEventListener('click',e=>{if(e.target.closest('#startGame,#againGame,#againStop,#nextMime'))base={...score}},true);
  function podium(players,points={},before){
   const ranked=players.map(p=>({...p,total:Number(points?.[p.id])||0})).sort((a,b)=>b.total-a.total);
-  if(!ranked.length||!ranked[0].total)return '';
+  if(!ranked.some(p=>p.total!==0))return '';
   return '<section class="podium62" aria-label="Classificação">'+ranked.slice(0,3).map((p,i)=>{
    const place=ranked.findIndex(a=>a.total===p.total)+1;
    const delta=p.total-(Number(before?.[p.id])||0);
-   return '<div data-place="'+place+'"><strong>'+place+'º</strong>'+portrait(p.avatar)+'<b>'+esc(p.name)+'</b><span>'+p.total+' pts</span>'+(before?'<small>'+(delta>0?'+':'')+delta+' na rodada</small>':'')+'</div>'
+   return '<div data-place="'+place+'"><strong aria-label="'+place+'º lugar">'+icon64(place-1)+'</strong>'+portrait(p.avatar)+'<b>'+esc(p.name)+'</b><span>'+p.total+' pts</span>'+(ranked.filter(a=>a.total===p.total).length>1?'<em>Empate</em>':'')+(before?'<small>'+(delta>0?'+':'')+delta+' na rodada</small>':'')+'</div>'
   }).join('')+'</section>'
  }
  function localResult(){const p=podium(group,score,base);if(p)el.querySelector('.round-card')?.insertAdjacentHTML('afterend',p);base={...score}}
