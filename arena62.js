@@ -132,12 +132,14 @@ window.arena62=(()=>{
   try{
    const panel=$('#social62'),inbox=panel?.querySelector('#invites66');
    const d=await api('ping');
-   if(!inbox?.isConnected||!modal.open){badge(d);return}
-   if(panel.dataset.busy)return;
+   if(panel?.dataset.busy)return;
+   // O contador não depende da segunda consulta, que pode falhar.
+   badge(d);
+   if(!inbox?.isConnected||!modal.open)return;
    const revision=socialRevision;
    // O ping pode trazer só o aviso. A lista completa inclui o código de entrada.
    const refresh=canRefresh(panel);
-   if(!refresh&&inbox.dataset.key===JSON.stringify(d.invites)){badge(d);return}
+   if(!refresh&&inbox.dataset.key===JSON.stringify(d.invites))return;
    const fresh=await api();
    if(!inbox.isConnected||!modal.open||panel.dataset.busy)return;
    if(refresh&&revision===socialRevision&&canRefresh(panel))paint(panel,fresh);
@@ -156,6 +158,7 @@ window.arena62=(()=>{
  const validPin=n=>Number.isInteger(n)&&n>=-1&&n<pins.length;
  // A revisão identifica a escolha vista antes da edição, sem comparar relógios.
  const seenKey=id=>'jt-seen66-'+id;
+ const attemptKey=id=>'jt-attempt66-'+id;
  const revisionOf=m=>validPin(m?.jt_emblem65)?JSON.stringify([m.jt_emblem65,m.jt_rev66??null]):null;
  const pendingFor=id=>{
   const value=load(pendingKey(id),null);
@@ -179,12 +182,20 @@ window.arena62=(()=>{
    const account=result.data?.user;
    if(result.error||account?.id!==id||user?.id!==id)return;
    const meta=account.user_metadata,remote=meta?.jt_emblem65,current=revisionOf(meta);
-   const pending=pendingFor(id),local=load(badgeKey(id),null);
+   let pending=pendingFor(id);
+   const local=load(badgeKey(id),null),attempt=load(attemptKey(id),null);
+   // Se a resposta se perdeu, só reconhecer a gravação exata deste aparelho.
+   if(current&&attempt?.next===current&&pending&&pending.base===attempt.base){
+    pending={...pending,base:current};
+    if(!save(pendingKey(id),pending))return;
+    save(seenKey(id),current)
+   }
    // Nunca enviar o raio padrão ou a preferência de convidado como migração.
    if(validPin(remote)&&(!pending||pending.base!==current||pending.pin===remote)){
     if(!save(badgeKey(id),remote))return;
     save(seenKey(id),current);
     if(pending)save(pendingKey(id),null);
+    if(attempt)save(attemptKey(id),null);
     emblem();
     if(pending&&pending.pin!==remote)toast('Emblema atualizado com a escolha da conta.');
     return
@@ -193,6 +204,7 @@ window.arena62=(()=>{
    if(!validPin(pin))return;
    sent=pending?.rev??null;
    const rev=newRevision();
+   if(!save(attemptKey(id),{base:current,next:JSON.stringify([pin,rev])}))throw Error();
    const reply=await auth.updateUser({data:{jt_emblem65:pin,jt_rev66:rev}});
    const saved=reply.data?.user;
    if(reply.error||saved?.id!==id||saved.user_metadata?.jt_emblem65!==pin||saved.user_metadata?.jt_rev66!==rev)throw Error();
@@ -200,6 +212,7 @@ window.arena62=(()=>{
    save(seenKey(id),next);
    if(latest&&latest.rev===sent)save(pendingKey(id),null);
    else if(latest&&latest.base===current)save(pendingKey(id),{...latest,base:next})
+   if(load(attemptKey(id),null)?.next===next)save(attemptKey(id),null)
   }catch{
    if(user?.id===id&&pendingFor(id)&&$('#tag62'))toast('Emblema salvo no aparelho. Sincronização pendente.')
   }finally{
@@ -224,7 +237,7 @@ window.arena62=(()=>{
    if(!save(pendingKey(id),{pin:choice,base:load(seenKey(id),revisionOf(user.user_metadata)),rev:newRevision()}))return toast('Emblema salvo apenas neste aparelho.');
    schedule65(450)
   }
-  toast(choice===-1?'Emblema removido':pins[i]+' equipado')
+  toast(choice===-1?'Emblema removido':pins[i]+([1,2,5].includes(i)?' equipada':' equipado'))
  }
  const el=$('#modalBody');
  let previous=new Set(),scene='',base={};
