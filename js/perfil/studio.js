@@ -54,7 +54,7 @@ function preferences(){
  }
  theme61(load('jt-theme','azul'));
  $$('[data-theme61]').forEach(b=>b.onclick=()=>{save('jt-theme',b.dataset.theme61);theme61(b.dataset.theme61)});
- $('.devicePrefs').insertAdjacentHTML('beforeend','<details class="diag61"><summary>Diagnóstico do aparelho</summary>Versão 67 · '+(navigator.onLine?'Com rede':'Sem rede')+' · '+faults61+' erro(s) nesta sessão</details>');
+ $('.devicePrefs').insertAdjacentHTML('beforeend','<details class="diag61"><summary>Diagnóstico do aparelho</summary>Versão 68 · '+(navigator.onLine?'Com rede':'Sem rede')+' · '+faults61+' erro(s) nesta sessão</details>');
  function refresh(){
   for(const [id,label,v] of [['audioSet','Som',soundOn],['motionSet','Animações',!load('jt-reduce',false)]]){
    const b=$('#'+id);b.setAttribute('aria-pressed',v);b.innerHTML='<i aria-hidden="true" class="prefIcon"></i>'+label+'<span>'+(id==='audioSet'?(v?'Ligado':'Desligado'):(v?'Ativadas':'Reduzidas'))+'</span>'

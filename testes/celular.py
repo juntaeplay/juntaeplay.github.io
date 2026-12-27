@@ -301,7 +301,7 @@ with sync_playwright() as w:
  assert q.get_attribute('#bigFace','data-emblem') is None
  q.click('#closeModal')
  q.click('#gear')
- assert 'Versão 67' in q.text_content('.diag61')
+ assert 'Versão 68' in q.text_content('.diag61')
  q.click('[data-theme61="uva"]')
  q.click('#help61')
  q.click('#next61')
@@ -329,9 +329,18 @@ with sync_playwright() as w:
   q.locator('#modal[open]').wait_for()
   q.click('#closeModal')
   q.wait_for_selector('#modal',state='hidden')
- for width in [320,360,390,768,880,881,1024,1201,1366,1920,375]:
+ for width in [320,360,390,391,430,680,681,768,880,881,1024,1201,1366,1920,375]:
   q.set_viewport_size({'width':width,'height':900})
   assert q.evaluate('document.querySelector(".topbar").scrollWidth<=document.querySelector(".topbar").clientWidth+1'),width
+  assert q.evaluate("""()=>{
+   const brand=document.querySelector('#brand'),rect=brand.getBoundingClientRect();
+   const header=document.querySelector('.topbar'),style=getComputedStyle(header);
+   const start=header.getBoundingClientRect().left+parseFloat(style.borderLeftWidth);
+   const delta=innerWidth<=390?4:innerWidth<=680?8:12;
+   return rect.left>=start+2 && Math.abs(rect.left-start-parseFloat(style.paddingLeft)+delta)<1 &&
+    rect.right<=document.querySelector('.top-actions').getBoundingClientRect().left &&
+    brand.querySelector('img').naturalWidth>0
+  }"""),width
   bar='.mobile-nav' if width<=880 else 'header.topbar'
   q.wait_for_selector(bar+' #friends62')
   assert q.locator('#friends62').count()==1
