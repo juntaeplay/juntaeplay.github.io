@@ -54,7 +54,7 @@ function preferences(){
  }
  theme61(load('jt-theme','azul'));
  $$('[data-theme61]').forEach(b=>b.onclick=()=>{save('jt-theme',b.dataset.theme61);theme61(b.dataset.theme61)});
- $('.devicePrefs').insertAdjacentHTML('beforeend','<details class="diag61"><summary>Diagnóstico do aparelho</summary>Versão 64 · '+(navigator.onLine?'Com rede':'Sem rede')+' · '+faults61+' erro(s) nesta sessão</details>');
+ $('.devicePrefs').insertAdjacentHTML('beforeend','<details class="diag61"><summary>Diagnóstico do aparelho</summary>Versão 65 · '+(navigator.onLine?'Com rede':'Sem rede')+' · '+faults61+' erro(s) nesta sessão</details>');
  function refresh(){
   for(const [id,label,v] of [['audioSet','Som',soundOn],['motionSet','Animações',!load('jt-reduce',false)]]){
    const b=$('#'+id);b.setAttribute('aria-pressed',v);b.innerHTML='<i aria-hidden="true" class="prefIcon"></i>'+label+'<span>'+(id==='audioSet'?(v?'Ligado':'Desligado'):(v?'Ativadas':'Reduzidas'))+'</span>'
@@ -105,8 +105,11 @@ function stats64(area,rows){
  if(!n){
    area.insertAdjacentHTML('beforeend','<p>Complete uma rodada online para descobrir seu jogo mais jogado e comparar seus resultados.</p>');return
  }
- const fav=by('rounds')[0],best=by('best')[0];
- area.insertAdjacentHTML('beforeend','<div class="high64"><div>Mais jogado<b>'+esc(fav.title)+'</b>'+fmt(fav.rounds)+' rodadas</div><div>Melhor rodada<b>'+esc(best.title)+'</b>'+fmt(best.best)+' pts</div></div>'+
+ function leaders(k){
+   const sorted=by(k),value=sorted[0][k],all=sorted.filter(g=>g[k]===value);
+   return '<b>'+all.map(g=>esc(g.title)).join(' · ')+'</b>'+fmt(value)+(k==='rounds'?(value===1?' rodada':' rodadas'):' pts')+(all.length>1?' por jogo':'')
+ }
+ area.insertAdjacentHTML('beforeend','<div class="high64"><div>Mais jogado'+leaders('rounds')+'</div><div>Melhor rodada'+leaders('best')+'</div></div>'+
  '<label for="sort64">Minigames jogados ('+games.length+') · Ordenar por</label>'+
  '<select id="sort64"><option value="rounds">Rodadas</option><option value="wins">Vitórias</option><option value="points">Pontos</option><option value="best">Recorde</option></select><div id="games64"></div>'+
  '<details><summary>Como funciona a pontuação?</summary><p>O resumo usa as rodadas online registradas na sua conta. A maior pontuação positiva da rodada vale uma vitória, inclusive em equipe. Empates declarados não contam como vitória. A taxa de vitória é a porcentagem de rodadas vencidas.</p></details>');
