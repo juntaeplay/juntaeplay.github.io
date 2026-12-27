@@ -110,6 +110,13 @@ function playCue(id,rate){
    const f=document.createElement('i'),a=i*Math.PI/8,d=48+Math.random()*78;
    f.className='fxSpark';f.setAttribute('aria-hidden','true');
    f.style.cssText='left:'+(box.left+box.width/2-base.left)+'px;top:'+(box.top+box.height/2-base.top)+'px;background:'+(hot?['#ff7324','#ffe431']:['#ffdc25','#fe4cad','#56ffd3','#fff'])[i%(hot?2:4)];
+   if(!hot&&i%4===0){
+    const game=D.games.find(g=>g.id===(body.dataset.scene||activeGame?.id));
+    if(game){
+     f.classList.add('badge61');f.style.background='transparent';
+     f.textContent=game.emoji||'⭐'
+    }
+   }
    layer.append(f);
    const x=Math.cos(a)*d,y=Math.sin(a)*d;
    f.animate([{transform:'scale(.3)'},{opacity:1,transform:'translate('+x+'px,'+y+'px) rotate(160deg)'},{opacity:0,transform:'translate('+x*1.3+'px,'+(y+65)+'px) rotate(310deg)'}],{duration:550+Math.random()*220,easing:'ease-out'}).onfinish=()=>f.remove()

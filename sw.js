@@ -1,5 +1,6 @@
-const cacheName='juntaeplay-v60';
+const cacheName='juntaeplay-v61';
 const shell=[
+ "css/guia.css?v=61",
  "assets/icones/logo28.webp",
  "manifest.webmanifest?v=28",
  "assets/icones/app28-192.png",
@@ -11,16 +12,16 @@ const shell=[
  "js/minigames/draw37.js?v=44",
  "js/online/extra.js?v=43",
  "js/minigames/party.js?v=40",
- "js/app.js?v=45",
+ "js/app.js?v=61",
  "js/minigames/fun.js?v=45",
- "js/online/online.js?v=60",
+ "js/online/online.js?v=61",
  "css/arcade.css?v=20",
  "css/flash.css?v=20",
  "css/extra.css?v=20",
  "css/menus.css?v=20",
- "js/perfil/studio.js?v=60",
+ "js/perfil/studio.js?v=61",
  "css/animacoes.css?v=20",
- "js/configuracoes/motion.js?v=37",
+ "js/configuracoes/motion.js?v=61",
  "css/fun.css?v=40",
  "css/comic26.css?v=27",
  "css/party28.css?v=32",
@@ -31,6 +32,31 @@ const shell=[
  "assets/fontes/assets-lilita.ttf"
 ];
 const art=[
+ "assets/sons/assets-sfx-tap.mp3",
+ "assets/sons/assets-sfx-time.mp3",
+ "assets/sons/assets-sfx-win.mp3",
+ "assets/sons/fx0.mp3",
+ "assets/sons/fx1.mp3",
+ "assets/sons/fx2.mp3",
+ "assets/sons/fx3.mp3",
+ "assets/sons/sfx-blast.mp3",
+ "assets/sons/sfx-click28.mp3",
+ "assets/sons/sfx-clock.mp3",
+ "assets/sons/sfx-deck.mp3",
+ "assets/sons/sfx-down.mp3",
+ "assets/sons/sfx-fuse.mp3",
+ "assets/sons/sfx-impact.mp3",
+ "assets/sons/sfx-pencil.mp3",
+ "assets/sons/sfx-pull.mp3",
+ "assets/sons/sfx-shuffle.mp3",
+ "assets/sons/sfx-shuffle29.mp3",
+ "assets/sons/sfx-snap.mp3",
+ "assets/sons/sfx-soft.mp3",
+ "assets/sons/sfx-take.mp3",
+ "assets/sons/sfx-watch0.mp3",
+ "assets/sons/sfx-watch1.mp3",
+ "assets/sons/sfx-watch2.mp3",
+ "assets/sons/sfx-wood29.mp3",
  "assets/avatares/assets-portraits.webp",
  "assets/avatares/avatars31.webp",
  "assets/fundos/assets-tiles.svg",
@@ -102,13 +128,24 @@ self.addEventListener('fetch',event=>{
  const req=event.request,url=new URL(req.url);
  if(req.method!=='GET'||url.origin!==location.origin||req.headers.has('range'))return;
  if(req.mode==='navigate'&&['/','/index.html'].includes(url.pathname)){
-   event.respondWith(fetch(req).catch(()=>caches.match('./index.html')));return
+   event.respondWith((async()=>{
+     const cache=await caches.open(cacheName);
+     try{
+       const response=await fetch(req);
+       if(response.status<500)return response;
+       return await cache.match('./index.html')||response
+     }catch(error){
+       const saved=await cache.match('./index.html');
+       if(saved)return saved;
+       throw error
+     }
+   })());return
  }
  if(!/^\/(assets|css|js)\//.test(url.pathname)&&url.pathname!=='/manifest.webmanifest')return;
  event.respondWith((async()=>{
    const cache=await caches.open(cacheName);
    const saved=await cache.match(req);
-   if(saved&&url.pathname.startsWith('/assets/'))return saved;
+   if(saved&&(url.pathname.startsWith('/assets/')||url.searchParams.has('v')))return saved;
    try{
      const response=await fetch(req);
      if(response.ok&&!response.redirected&&url.pathname.startsWith('/assets/')&&!url.search)await cache.put(req,response.clone()).catch(()=>{});
