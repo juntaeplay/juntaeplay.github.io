@@ -279,6 +279,20 @@ with sync_playwright() as w:
  assert q.locator('.mobile-nav [data-page="players"] .grupo70').count()==1
  assert q.locator('#gameGrid [data-game]').count()==14
  q.wait_for_function("() => ['.mobile-nav .grupo70','.bora70 img'].every(s=>document.querySelector(s).naturalWidth>0)")
+ # Foco automático do Safari após toque, inclusive ao voltar do diálogo.
+ q.tap('#mobileOnline')
+ q.wait_for_selector('#modal[open]')
+ q.focus('#closeModal')
+ def outline71(selector):
+  return q.eval_on_selector(selector,'el=>getComputedStyle(el).outlineStyle')
+ assert outline71('#closeModal')=='none'
+ q.keyboard.press('Tab')
+ assert q.evaluate("getComputedStyle(document.activeElement).outlineStyle")=='solid'
+ q.tap('#closeModal')
+ q.focus('#main')
+ assert outline71('#main')=='none'
+ q.keyboard.press('Tab')
+ assert q.evaluate("getComputedStyle(document.activeElement).outlineStyle")=='solid'
  q.click('#friends62')
  assert q.text_content('#modalTitle')=='Amigos' and q.locator('#panel60').is_visible()
  q.click('#closeModal')
@@ -303,7 +317,7 @@ with sync_playwright() as w:
  assert q.get_attribute('#bigFace','data-emblem') is None
  q.click('#closeModal')
  q.click('#gear')
- assert 'Versão 70' in q.text_content('.diag61')
+ assert 'Versão 71' in q.text_content('.diag61')
  q.click('[data-theme61="uva"]')
  q.click('#help61')
  q.click('#next61')
