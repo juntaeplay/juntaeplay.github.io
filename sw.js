@@ -1,5 +1,6 @@
-const cacheName='juntaeplay-v61';
+const cacheName='juntaeplay-v62';
 const shell=[
+ "arena62.css?v=62","arena62.js?v=62",
  "css/guia.css?v=61",
  "assets/icones/logo28.webp",
  "manifest.webmanifest?v=28",
@@ -12,14 +13,14 @@ const shell=[
  "js/minigames/draw37.js?v=44",
  "js/online/extra.js?v=43",
  "js/minigames/party.js?v=40",
- "js/app.js?v=61",
+ "js/app.js?v=62",
  "js/minigames/fun.js?v=45",
- "js/online/online.js?v=61",
+ "js/online/online.js?v=62",
  "css/arcade.css?v=20",
  "css/flash.css?v=20",
  "css/extra.css?v=20",
  "css/menus.css?v=20",
- "js/perfil/studio.js?v=61",
+ "js/perfil/studio.js?v=62",
  "css/animacoes.css?v=20",
  "js/configuracoes/motion.js?v=61",
  "css/fun.css?v=40",
@@ -141,7 +142,7 @@ self.addEventListener('fetch',event=>{
      }
    })());return
  }
- if(!/^\/(assets|css|js)\//.test(url.pathname)&&url.pathname!=='/manifest.webmanifest')return;
+ if(!['/arena62.css','/arena62.js'].includes(url.pathname)&&!/^\/(assets|css|js)\//.test(url.pathname)&&url.pathname!=='/manifest.webmanifest')return;
  event.respondWith((async()=>{
    const cache=await caches.open(cacheName);
    const saved=await cache.match(req);
@@ -153,3 +154,5 @@ self.addEventListener('fetch',event=>{
    }catch(e){if(saved)return saved;throw e}
  })())
 });
+
+self.addEventListener('message',e=>{if(e.data==='activate62')e.waitUntil(self.skipWaiting())});

@@ -35,8 +35,12 @@ with sync_playwright() as w:
    if(fn==='jt60_transferir'&&args.sala===roomId&&args.versao===snapshot.revision){
     snapshot.host=args.alvo;snapshot.revision++;
    }
+   if(fn==='jt62_social'){
+    if(args.op==='invite')window.sent62=[args.nick,args.code];
+    return Promise.resolve({data:{visible:false,blocked:[],friends:[{name:'ana_10',status:'Online',star:args.op==='star'}],invites:[],recent:['leo_23']},error:null})
+   }
    if(fn==='jt60_perfil'){
-    const data=args.acao==='stats'?[{jogo:'stop',rodadas:3,pontos:12,vitorias:2,recorde:7}]:[{nome:'luna',tipo:'recebidos'}];
+    const data=args.acao==='stats'?[{jogo:'stop',rodadas:3,pontos:12,vitorias:2,recorde:7}]:[{nome:'luna',tipo:'recebidos'},{nome:'ana_10',tipo:'amigos'}];
     return Promise.resolve({data,error:null})
    }
    if(fn==='festa_room_action'){
@@ -63,8 +67,11 @@ with sync_playwright() as w:
  assert p.get_attribute('#password','minlength')=='12'
  p.click('#tabLogin')
  assert p.get_attribute('#password','minlength')=='8'
+ p.click('#recovery62')
+ assert p.locator('#token62').is_visible()
  p.click('#closeModal')
  p.evaluate("addPlayer('Ana');points(group[0],7);navigate('scores')")
+ assert '7 pts' in p.inner_text('.podium62')
  p.click('#resetScore')
  p.click('#confirmReset')
  p.click('#undo61')
@@ -78,6 +85,7 @@ with sync_playwright() as w:
  p.context.set_offline(True)
  p.wait_for_selector('#jtLost')
  assert 'Sem internet' in p.inner_text('#jtLost')
+ assert p.locator('#retry62').is_visible()
  p.context.set_offline(False)
  p.wait_for_selector('#jtLost',state='detached')
  assert p.input_value('#os0')=='Manaus'
@@ -117,6 +125,10 @@ with sync_playwright() as w:
   t.evaluate('code=>room60(code,false)',code)
   assert t.input_value('#roomDeckSize')=='64'
  t=tabs[0]
+ t.click('#invite62 summary')
+ t.click('#invite62 [data-act62="invite"]')
+ t.wait_for_function("window.sent62?.[0]==='ana_10' && window.sent62?.[1]==='SALA00'")
+ t.click('#invite62 summary')
  t.context.set_offline(True)
  t.wait_for_function("document.querySelector('#net60').textContent==='Sem internet'")
  t.context.set_offline(False)
@@ -130,6 +142,12 @@ with sync_playwright() as w:
  t.click('#friends60')
  t.locator('[data-do60="aceitar"]').wait_for()
  assert 'luna' in t.inner_text('#panel60')
+ t.click('[data-act62="star"]')
+ t.locator('[data-act62="unstar"]').wait_for()
+ assert 'leo_23' in t.inner_text('#social62')
+ assert t.inner_text('#panel60').count('ana_10')==1
+ assert t.locator('[data-act62="remove"]').count()==1
+ assert t.evaluate('document.querySelector("#modal").scrollWidth<=document.querySelector("#modal").clientWidth+1')
  t.click('#profileBack60')
  t.click('#stats60')
  t.locator('.totals60').wait_for()
@@ -143,6 +161,7 @@ with sync_playwright() as w:
  q.on('pageerror',lambda e:errors.append(str(e)))
  q.goto('http://127.0.0.1:'+str(server.server_port))
  q.click('#gear')
+ assert 'Versão 62' in q.text_content('.diag61')
  q.click('[data-theme61="uva"]')
  q.click('#help61')
  q.click('#next61')
