@@ -120,7 +120,7 @@ window.arena62=(()=>{
  let last='',owner='',busy=false;
  function badge(d){
   const b=$('#friends62 b');b.hidden=!d.invites.length;b.textContent=String(d.invites.length);
-  $('#friends62').setAttribute('aria-label',b.hidden?'Amigos':'Amigos, '+d.invites.length+' convites');
+  $('#friends62').setAttribute('aria-label',b.hidden?'Amigos':'Amigos, '+d.invites.length+(d.invites.length===1?' convite':' convites'));
   const i=d.invites[0],id=i?.sent||'';
   if(id&&last!==id){toast(i.name+' convidou você! Abra Amigos.');playCue('pin')}
   last=id
@@ -147,6 +147,17 @@ window.arena62=(()=>{
    badge(fresh)
   }catch{}finally{busy=false}
  }
+ // Um único botão mantém o contador e os eventos ao girar a tela.
+ const mobile67=matchMedia('(max-width:880px)');
+ function placeFriends67(){
+  const button=$('#friends62'),target=mobile67.matches?$('#mobileOnline'):$('#accountBtn');
+  if(button.nextElementSibling===target)return;
+  const focused=document.activeElement===button;
+  target.before(button);
+  if(focused)button.focus({preventScroll:true})
+ }
+ placeFriends67();
+ mobile67.addEventListener('change',placeFriends67);
  on('friends62',()=>profile60('friends'));
  window.authStart.then(()=>{ping();supa?.auth?.onAuthStateChange?.(()=>setTimeout(ping,0))});
  setInterval(ping,30000);document.addEventListener('visibilitychange',ping);
