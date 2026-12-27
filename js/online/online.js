@@ -62,14 +62,16 @@ function quality60(){
 }
 function presence60(){
  const tag=$('#net60'),away=$('#away60');
- if(roomOpen&&!demo&&reconnecting&&snapshot&&!snapshot.closed){
+ if(roomOpen&&!demo&&reconnecting&&!snapshot?.closed){
   let notice=$('#jtLost');
   if(!notice){
    notice=document.createElement('div');notice.id='jtLost';notice.className='notice';
    notice.setAttribute('role','status');body.prepend(notice)
   }
   const message=navigator.onLine===false?'Sem internet. Mantenha a sala aberta para reconectar.':'Reconectando à sala…';
-  if(notice.textContent!==message)notice.textContent=message
+  if(!notice.querySelector('span'))notice.innerHTML='<span></span> <button class="mini60" id="retry62">Tentar agora</button>';
+  if(notice.querySelector('span').textContent!==message)notice.querySelector('span').textContent=message;
+  on('retry62',()=>{if(navigator.onLine===false)return toast('Conecte-se à internet para tentar de novo.');backoff60=0;syncSoon43()})
  }
  if(tag){
   const label=quality60();
@@ -189,7 +191,7 @@ function privateRole43(){
 function roomButton(id,label,fn,style='primary'){return btn(id,label,style)}
 function buttonActions(actions){return controls(...actions.map(a=>btn(a[0],a[1],a[3]||'primary')))}
 function bindActions(actions){actions.forEach(a=>on(a[0],a[2]))}
-function scoreHTML(s){return '<div class="online-answers">'+[...(s.players||snapshot.members)].sort((a,b)=>(s.scores?.[b.id]||0)-(s.scores?.[a.id]||0)).map(p=>'<div class="online-score"><b>'+portrait(p.avatar)+' '+esc(p.name)+'</b><b style="color:#ffdf55">'+(s.scores?.[p.id]||0)+' pts</b></div>').join('')+'</div>'}
+function scoreHTML(s){return (s.phase==='result'&&typeof window!=='undefined'&&window.arena62?window.arena62.podium(s.players,s.scores,s.beforeScores):'')+'<div class="online-answers">'+[...(s.players||snapshot.members)].sort((a,b)=>(s.scores?.[b.id]||0)-(s.scores?.[a.id]||0)).map(p=>'<div class="online-score"><b>'+portrait(p.avatar)+' '+esc(p.name)+'</b><b style="color:#ffdf55">'+(s.scores?.[p.id]||0)+' pts</b></div>').join('')+'</div>'}
 function memberRows(){
  return '<div class="player-list">'+snapshot.members.map(p=>{
    const owner=p.id===snapshot.host;
@@ -551,7 +553,7 @@ function lobbyUI(){
      if(value!=null) savedOptions.set(id,value);
    }
  }
- if(fairRoom58!==roomId){fairRoom58=roomId;pref58=''}let s=snapshot.state;const priorStop=readStop41(),priorGoal=readGoal38(),prior37=prefs37(),priorGame=val('roomGame'),priorSeconds=val('roomDuration'),priorAdmin=val('fixedAdmin');setBody(onlineHeader()+(s.handoff?'<p class="notice">Novo anfitrião. A rodada foi interrompida. O placar anterior foi mantido.</p>'+(host()&&s.recover60?btn('recover60','Reiniciar · '+esc(D.games.find(g=>g.id===s.lastGame)?.name||'último jogo'),'secondary'):''):'')+'<div class="round-card"><span class="overline">CÓDIGO DA SALA</span><div class="room-code">'+esc(snapshot.code)+'</div><p>'+modeInfo(s.mode)+'</p>'+btn('copyCode','Copiar código','secondary')+invite(snapshot.code,snapshot.screen)+'</div>'+memberRows()+(host()?'<div class="setup">'+select('roomGame','Escolher jogo online',catalog53(s.mode),roomChoice57(s.mode,priorGame,s.lastGame))+'<div id="roomOptions"></div>'+controls(btn('roomStart','INICIAR PARTIDA'))+'</div>':'<div class="room-wait">Aguardando o anfitrião escolher o jogo…</div>')+((s.scores&&Object.keys(s.scores).length)?'<h3>Placar da sala</h3>'+scoreHTML(s):'')+'<div class="hint">Mantenham a sala aberta durante a partida. O modo escolhido pelo anfitrião vale para todos.</div>');bindLeave();$$('[data-away]').forEach(b=>b.onclick=async()=>{const id=b.dataset.away;if(!await ask26('Retirar jogador?', 'Retirar','Retirar '+name(id)+' da sala?'))return;try{if(!await rpc('junta_remove_away',{p_room:roomId,p_member:id}))toast('O participante já voltou.');await poll()}catch(e){toast(e.message)}});on('copyCode',async()=>{try{await navigator.clipboard.writeText(snapshot.code);toast('Código copiado!')}catch{toast('Código: '+snapshot.code)}});if(host()){function opts(){const id=val('roomGame');let h='';if(id==='draw')h=setup37(prior37);else if(id==='truth')h=select('roomLevel','Nível',[['leve','Leve'],['medio','Médio'],['intenso','Intenso']],'leve');else if(id==='who'||id==='mime')h=select('roomDuration','Tempo',[30,60,90].map(x=>[x,x+' segundos']),60);else if(id==='stop')h=select('roomDuration','Tempo',[[60,'1 minuto'],[90,'1m30s'],[120,'2 minutos']],priorGame===id?priorSeconds:90)+picker41(priorStop);else if(id==='bomb')h=select('roomDuration','Tempo máximo',[[20,'Curto'],[40,'Normal'],[60,'Longo']],40);else if(id==='lightning')h=lightningPicker('roomDuration',priorGame===id?priorSeconds:5);else if(id==='cards')h=deckPicker('roomDeckSize',snapshot.members.length);else if(id==='blind')h=blindPicker38(priorGoal);if(['stop','emoji','lightning','friends'].includes(id)){
+ if(fairRoom58!==roomId){fairRoom58=roomId;pref58=''}let s=snapshot.state;const priorStop=readStop41(),priorGoal=readGoal38(),prior37=prefs37(),priorGame=val('roomGame'),priorSeconds=val('roomDuration'),priorAdmin=val('fixedAdmin');setBody(onlineHeader()+(s.handoff?'<p class="notice">Novo anfitrião. A rodada foi interrompida. O placar anterior foi mantido.</p>'+(host()&&s.recover60?btn('recover60','Reiniciar · '+esc(D.games.find(g=>g.id===s.lastGame)?.name||'último jogo'),'secondary'):''):'')+'<div class="round-card"><span class="overline">CÓDIGO DA SALA</span><div class="room-code">'+esc(snapshot.code)+'</div><p>'+modeInfo(s.mode)+'</p>'+btn('copyCode','Copiar código','secondary')+invite(snapshot.code,snapshot.screen)+(typeof demo==='undefined'||demo?'':'<details id="invite62"><summary>Convidar amigos</summary><div></div></details>')+'</div>'+memberRows()+(host()?'<div class="setup">'+select('roomGame','Escolher jogo online',catalog53(s.mode),roomChoice57(s.mode,priorGame,s.lastGame))+'<div id="roomOptions"></div>'+controls(btn('roomStart','INICIAR PARTIDA'))+'</div>':'<div class="room-wait">Aguardando o anfitrião escolher o jogo…</div>')+((s.scores&&Object.keys(s.scores).length)?'<h3>Placar da sala</h3>'+scoreHTML(s):'')+'<div class="hint">Mantenham a sala aberta durante a partida. O modo escolhido pelo anfitrião vale para todos.</div>');bindLeave();$$('[data-away]').forEach(b=>b.onclick=async()=>{const id=b.dataset.away;if(!await ask26('Retirar jogador?', 'Retirar','Retirar '+name(id)+' da sala?'))return;try{if(!await rpc('junta_remove_away',{p_room:roomId,p_member:id}))toast('O participante já voltou.');await poll()}catch(e){toast(e.message)}});on('copyCode',async()=>{try{await navigator.clipboard.writeText(snapshot.code);toast('Código copiado!')}catch{toast('Código: '+snapshot.code)}});if(host()){function opts(){const id=val('roomGame');let h='';if(id==='draw')h=setup37(prior37);else if(id==='truth')h=select('roomLevel','Nível',[['leve','Leve'],['medio','Médio'],['intenso','Intenso']],'leve');else if(id==='who'||id==='mime')h=select('roomDuration','Tempo',[30,60,90].map(x=>[x,x+' segundos']),60);else if(id==='stop')h=select('roomDuration','Tempo',[[60,'1 minuto'],[90,'1m30s'],[120,'2 minutos']],priorGame===id?priorSeconds:90)+picker41(priorStop);else if(id==='bomb')h=select('roomDuration','Tempo máximo',[[20,'Curto'],[40,'Normal'],[60,'Longo']],40);else if(id==='lightning')h=lightningPicker('roomDuration',priorGame===id?priorSeconds:5);else if(id==='cards')h=deckPicker('roomDeckSize',snapshot.members.length);else if(id==='blind')h=blindPicker38(priorGoal);if(['stop','emoji','lightning','friends'].includes(id)){
  h+=select('guardChoice58','Antitrapaça',[['on','Ligado'],['off','Desligado']],pref58||(s.mode==='near'?'off':'on'))+'<div class="hint">Quando ligado, sair por 3 s ao responder ou votar gera aviso, depois bloqueio e, na terceira vez, desclassificação. Colar fica desativado.</div>'
 }
 $('#roomOptions').innerHTML=h+adminPicker(D.games.find(g=>g.id===id),snapshot.members,priorAdmin??s.lastAdmin)}$('#roomGame').onchange=opts;
@@ -1055,7 +1057,7 @@ if(changed)await updateState(state,secrets);else render()}else render()}catch(e)
  failures60++;backoff60=Date.now()+Math.min(8000,500*2**Math.min(failures60,4));
  reconnecting=true;if(!$('#jtLost'))body.insertAdjacentHTML('afterbegin','<div class="notice" id="jtLost">Reconectando à sala…</div>');
  const t=$('#roomError');if(t)t.textContent='Conexão instável: '+e.message;else if(!snapshot){setBody('<p class="room-error">'+esc(e.message)+'</p>'+controls(btn('backOnline','Voltar','ghost')));on('backOnline',()=>{save('ff-room-'+me(),null);roomId=null;openOnline()})}}}finally{polling=false;if(roomOpen&&target===roomId&&!demo)presence60();if(queued43){queued43=false;syncSoon43()}}}
-async function enterRoom(id,initialMode){const session=++session61;failures60=backoff60=0;reconnecting=false;ms60=null;sessionStorage.setItem('jt-active',JSON.stringify({id,uid:me()}));if(location.hash)history.replaceState(null,'',location.pathname+location.search);roomId=id;snapshot=null;restoreAttempt46();save('ff-room-'+me(),id);showModal('Sala online','🌐','<div class="room-wait">Conectando à sala…</div><p id="roomError" class="room-error"></p>');roomOpen=true;lastRender='';clearInterval(interval);
+async function enterRoom(id,initialMode){const session=++session61;failures60=backoff60=0;reconnecting=false;ms60=null;sessionStorage.setItem('jt-active',JSON.stringify({id,uid:me()}));if(location.hash)history.replaceState(null,'',location.pathname+location.search);roomId=id;snapshot=null;restoreAttempt46();save('ff-room-'+me(),id);showModal('Sala online','🌐','<div class="room-wait">Conectando à sala…</div><p id="roomError" class="room-error"></p>');roomOpen=true;lastRender='';clearInterval(interval);if(navigator.onLine===false){reconnecting=true;presence60()}
 if(initialMode)try{
  const initial=await rpc('junta_sync',{p_room:id,p_avatar:myIcon()});
  if(session!==session61||!roomOpen||roomId!==id||demo)return;
@@ -1071,8 +1073,25 @@ interval=setInterval(()=>{
  poll()
 },900);await poll()}
 async function openOnline(){cleanup();if(!configured){showModal('Jogar online','🌐','<p>Crie uma sala ou entre com o código para jogar de outro celular.</p><div class="notice">Conecte o Supabase para habilitar as salas online. Os jogos locais continuam disponíveis.</div>'+controls(btn('stayLocal','Jogar local')));on('stayLocal',()=>{closeModal();navigate('games')});return}
-await window.authStart;if(!supa)await initAuth();if(!user){showModal(location.hash.startsWith('#sala=')?'Convite para jogar':modeTitle(preferredMode),'🌐','<div class="round-card"><span class="overline">MULTIPLAYER</span><div class="prompt">'+(location.hash.startsWith('#sala=')?'Sala '+esc(location.hash.slice(6,12)):modeTitle(preferredMode))+'</div><p>'+(location.hash.startsWith('#sala=')?'O código já está preenchido.':modeInfo(preferredMode))+'</p><p>Entre na conta para criar ou acessar uma sala.</p></div>'+controls(btn('onlineGuest','Local','ghost'),btn('onlineLogin','Entrar / criar conta')));on('onlineGuest',()=>{closeModal();navigate('games')});on('onlineLogin',()=>{window.onlineAfterLogin=true;account()});return}
-const remembered=load('ff-room-'+me(),null);showModal(modeTitle(preferredMode),'🌐','<p>'+modeInfo(preferredMode)+'</p>'+btn('createRoom','+ CRIAR SALA')+(remembered?controls(btn('resumeRoom','Voltar à última sala','secondary')):'')+'<div class="setup"><form id="joinRoomForm"><label class="field">Código da sala<input class="textinput room-code-input" id="roomCode" placeholder="ABC123" maxlength="6" minlength="6" required pattern="[A-Za-z0-9]{6}" autocomplete="off"></label>'+controls('<button class="secondary" type="submit">Entrar na sala</button>')+'</form></div><p id="roomError" class="room-error"></p>');const inviteCode=location.hash.match(/^#sala=([a-z0-9]{6})$/i)?.[1];if(inviteCode){$('#roomCode').value=inviteCode;$('#joinRoomForm').scrollIntoView({block:'center'})}on('createRoom',async()=>{if(sending)return;sending=true;try{const r=await rpc('festa_create_room');await enterRoom(r.id,preferredMode)}catch(e){$('#roomError').textContent=e.message}finally{sending=false}});on('resumeRoom',()=>enterRoom(remembered));$('#joinRoomForm').onsubmit=async e=>{e.preventDefault();if(sending)return;sending=true;try{const r=await rpc('festa_join_room',{p_code:val('roomCode').toUpperCase()});await enterRoom(r.id)}catch(e){$('#roomError').textContent=e.message}finally{sending=false}}}
+await window.authStart;if(!supa)await initAuth();if(!user){showModal(location.hash.startsWith('#sala=')?'Convite para jogar':modeTitle(preferredMode),'🌐','<div class="round-card"><span class="overline">MULTIPLAYER</span><div class="prompt">'+(location.hash.startsWith('#sala=')?'Sala '+esc(location.hash.slice(6,12)):modeTitle(preferredMode))+'</div><p>'+(location.hash.startsWith('#sala=')?'O código já está preenchido.':modeInfo(preferredMode))+'</p><p>Entre na conta para criar ou acessar uma sala.</p></div>'+controls(btn('onlineGuest','Local','ghost'),btn('onlineLogin','Entrar / criar conta')));on('onlineGuest',()=>{closeModal();navigate('games')});on('onlineLogin',()=>{account('login',true)});return}
+const remembered=load('ff-room-'+me(),null);showModal(modeTitle(preferredMode),'🌐','<p>'+modeInfo(preferredMode)+'</p>'+btn('createRoom','+ CRIAR SALA')+(remembered?controls(btn('resumeRoom','Voltar à última sala','secondary')):'')+'<div class="setup"><form id="joinRoomForm"><label class="field">Código da sala<input class="textinput room-code-input" id="roomCode" placeholder="ABC123" maxlength="6" minlength="6" required pattern="[A-Za-z0-9]{6}" autocomplete="off"></label>'+controls('<button class="secondary" type="submit">Entrar na sala</button>')+'</form></div><p id="roomError" class="room-error"></p>');const inviteCode=location.hash.match(/^#sala=([a-z0-9]{6})$/i)?.[1];if(inviteCode){$('#roomCode').value=inviteCode;$('#joinRoomForm').scrollIntoView({block:'center'})}const form=$('#joinRoomForm'), feedback=$('#roomError'), owner=me();
+ const active=()=>modal.open&&form.isConnected&&owner===me();
+ async function requestRoom(create){
+  if(sending||!active())return;
+  sending=true;
+  const join=form.querySelector('button'),createBtn=$('#createRoom'),resume=$('#resumeRoom');
+  for(const b of [join,createBtn,resume])if(b)b.disabled=true;
+  feedback.textContent=create?'Criando sala…':'Entrando…';
+  try{
+   const r=await (create?rpc('festa_create_room'):rpc('festa_join_room',{p_code:val('roomCode').toUpperCase()}));
+   if(!active())return;
+   await enterRoom(r.id,create?preferredMode:undefined)
+  }catch(e){if(active())feedback.textContent=e.message||'Confira a conexão.'}
+  finally{sending=false;for(const b of [join,createBtn,resume])if(b)b.disabled=false}
+ }
+ on('createRoom',()=>requestRoom(true));on('resumeRoom',()=>enterRoom(remembered));
+ form.onsubmit=e=>{e.preventDefault();requestRoom(false)}
+}
 // Local practice room. No Supabase writes, room codes, accounts or saved scores.
 let demo=null;
 const seats=[{id:'you',name:'Você',icon:'person'},{id:'lu',name:'Lucas',icon:'who'},{id:'ma',name:'Maria',icon:'memory'},{id:'pe',name:'Pedro',icon:'impostor'}];
@@ -1357,6 +1376,8 @@ window.authStart.then(()=>{
  modal.addEventListener('close',()=>{if(load('ff-room-'+uid,null)!==last)resume.remove()})
 });
 window.openOnline=openOnline;
+window.lobby62=()=>roomOpen&&!demo&&snapshot?.state.phase==='lobby'?snapshot.code:null;
+
 on('onlineBtn',()=>chooseOnline('remote'));
 on('togetherBtn',()=>chooseOnline('near'));
 ['onlineNav','mobileOnline'].forEach(id=>on(id,chooseRoomType));
