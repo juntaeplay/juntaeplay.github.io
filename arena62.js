@@ -23,7 +23,7 @@ window.arena62=(()=>{
    }
    el.innerHTML='<h3>Minha presença</h3>'+item(d.visible?'Visível para amigos • Ocultar':'Oculta • Mostrar aos amigos',d.visible?'hide':'show')+
    '<p>Se ativar, seus amigos poderão ver quando você está online ou jogando. O status pode demorar até 75 segundos para mudar.</p>'+
-   (d.invites.length?'<h3>Convites de sala</h3>'+d.invites.map(i=>row(i.name,item('Entrar','join',i.name)+item('Recusar','dismiss',i.name))).join(''):'')+
+   (d.invites.length?'<h3><i class="art63 ticket63" aria-hidden="true"></i>Convites de sala</h3>'+d.invites.map(i=>row(i.name,item('Entrar','join',i.name)+item('Recusar','dismiss',i.name))).join(''):'')+
    (friends.length?'<h3>Amigos e favoritos</h3>'+friends.map(f=>row(f.name,item(f.star?'★ Favorito':'☆ Favoritar',f.star?'unstar':'star',f.name)+item('Remover','remove',f.name)+block(f.name),f.status)).join('')+'<p>Para convidar, abra uma sala e toque em Convidar amigos.</p>':'')+
    (d.recent.length?'<h3>Jogaram com você</h3>'+d.recent.map(n=>row(n,(friends.some(f=>f.name===n)?'':item('Adicionar','add',n))+block(n))).join(''):'')+
    '<details><summary>Bloqueios ('+d.blocked.length+')</summary><p>Bloquear remove a amizade e impede pedidos e convites. Vocês ainda podem participar de uma mesma sala.</p><form id="block62"><input class="textinput" required minlength="3" maxlength="24" pattern="[a-zA-Z0-9_]{3,24}" placeholder="Nome de usuário" aria-label="Nome para bloquear"><button class="mini60">Bloquear</button></form>'+d.blocked.map(n=>row(n,item('Desbloquear','unblock',n))).join('')+'</details>';
@@ -70,6 +70,7 @@ window.arena62=(()=>{
  let last='',owner='',busy=false;
  function badge(d){
   const b=$('#friends62 b');b.hidden=!d.invites.length;b.textContent=String(d.invites.length);
+  $('#friends62').setAttribute('aria-label',b.hidden?'Amigos':'Amigos, '+d.invites.length+' convites');
   const i=d.invites[0],id=i?.sent||'';
   if(id&&last!==id){toast(i.name+' convidou você! Abra Amigos.');playCue('pin')}
   last=id
@@ -90,6 +91,7 @@ window.arena62=(()=>{
  window.authStart.then(()=>{ping();supa?.auth?.onAuthStateChange?.(()=>setTimeout(ping,0))});
  setInterval(ping,30000);document.addEventListener('visibilitychange',ping);
  document.addEventListener('toggle',e=>{if(e.target.id==='invite62'&&e.target.open&&window.lobby62())social(e.target.querySelector('div'),window.lobby62())},true);
+ const pins=['Raio','Estrela','Coroa','Coração','Brilho','Flor'];
  const el=$('#modalBody');
  let previous=new Set(),scene='',base={};
  const audio={friends:'pad1',draw:'paint',emoji:'pad2',truth:'pad3',who:'pull',impostor:'pin',five:'tick',mime:'pass',stop:'stop',bomb:'pad0',cards:'shuffle',memory:'flip',blind:'watchStart',lightning:'snap'};
@@ -99,7 +101,7 @@ window.arena62=(()=>{
   }
   if($('#bigFace')&&!$('#tag62')){
    const wrap=document.createElement('div');wrap.className='social62';wrap.id='tag62';
-   wrap.innerHTML='<h3>Emblema do perfil</h3>'+['⚡','★','♛','♥','✦','✿'].map((s,i)=>'<button aria-label="'+['Raio','Estrela','Coroa','Coração','Brilho','Flor'][i]+'" class="mini60">'+s+'</button>').join('');
+   wrap.innerHTML='<h3>Emblema do perfil</h3>'+pins.map((label,i)=>'<button aria-label="'+label+'" data-emblem="'+i+'"><i class="art63" aria-hidden="true"></i><span>'+label+'</span></button>').join('');
    $('.rimList').after(wrap);
    [...wrap.children].slice(1).forEach((b,i)=>b.onclick=()=>{save('jt-badge62-'+(user?.id||'guest'),i);emblem()});emblem()
   }
@@ -113,8 +115,8 @@ window.arena62=(()=>{
   if(id&&scene!==id){scene=id;setTimeout(()=>{if(scene===id&&modal.open)playCue(audio[id]||'choose',.82+D.games.findIndex(g=>g.id===id)*.027)},130)}
  }
  function emblem(){
-  const i=load('jt-badge62-'+(user?.id||'guest'),0);
-  for(const target of $$('#topFace,#bigFace'))target.dataset.emblem=['⚡','★','♛','♥','✦','✿'][i]||'★';
+  const saved=load('jt-badge62-'+(user?.id||'guest'),0),i=Number.isInteger(saved)&&pins[saved]?saved:0;
+  for(const target of $$('#topFace,#bigFace'))target.dataset.emblem=String(i);
   $$('#tag62 button').forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)))
  }
  emblem();new MutationObserver(emblem).observe($('#topFace'),{childList:true});
@@ -131,17 +133,12 @@ window.arena62=(()=>{
   }).join('')+'</section>'
  }
  function localResult(){const p=podium(group,score,base);if(p)el.querySelector('.round-card')?.insertAdjacentHTML('afterend',p);base={...score}}
- const full=$('#full62');
- if(document.fullscreenEnabled){
-  full.hidden=false;full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{toast('Tela cheia indisponível neste navegador.')}};
-  document.addEventListener('fullscreenchange',()=>full.textContent=document.fullscreenElement?'Sair da tela cheia':'⛶ Tela cheia')
- }
  if('serviceWorker' in navigator){
   navigator.serviceWorker.ready.then(reg=>{
    function offer(){
     if(!reg.waiting||$('#update62'))return;
     const b=document.createElement('button');b.id='update62';b.className='secondary';b.textContent='Nova versão • Atualizar';
-    $('#hub62').after(b);b.onclick=()=>{if(modal.open)return;if(!reg.waiting)return location.reload();navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});reg.waiting.postMessage('activate62')}
+    $('#homeTop .hero').after(b);b.onclick=()=>{if(modal.open)return;if(!reg.waiting)return location.reload();navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});reg.waiting.postMessage('activate62')}
    }
    function watch(){reg.installing?.addEventListener('statechange',offer)}
    offer();watch();reg.addEventListener('updatefound',watch)

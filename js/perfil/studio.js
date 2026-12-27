@@ -39,9 +39,22 @@ function preferences(){
  showModal('Configurações','', '<section class="devicePrefs"><div class="jtMenu"><button id="help61">Como jogar</button></div><div class="themes61" role="group" aria-label="Tema do jogo"><button data-theme61="azul">Azul</button><button data-theme61="uva">Uva</button><button data-theme61="mar">Mar</button></div><div class="switches"><button id="audioSet"></button></div>'+slider('volume','Volume dos efeitos',0,80)+'<div class="sound24"><b>Estilo dos efeitos</b><div>'+soundStyles24.map((x,i)=>'<button data-play24="'+i+'" aria-pressed="'+(i===style24())+'">'+x+'</button>').join('')+'</div></div>'+slider('light','Brilho do jogo',40,100)+'<div class="switches"><button id="motionSet"></button></div><div class="jtMenu"><button id="jtTV"><i class="kit26 k8" aria-hidden="true"></i>Modo TV</button></div></section>'+controls(btn('restorePrefs','Restaurar','ghost'),btn('donePrefs','Pronto')));
  $('#modalIcon').innerHTML=gear;
  on('help61',()=>guide61());
+ if(document.fullscreenEnabled){
+  const full=document.createElement('button');
+  full.id='full62';full.className='secondary';
+  full.textContent=document.fullscreenElement?'Sair da tela cheia':'Tela cheia';
+  $('.devicePrefs').append(full);
+  full.onclick=async()=>{
+   try{
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+    closeModal()
+   }catch{toast('Tela cheia indisponível neste navegador.')}
+  }
+ }
  theme61(load('jt-theme','azul'));
  $$('[data-theme61]').forEach(b=>b.onclick=()=>{save('jt-theme',b.dataset.theme61);theme61(b.dataset.theme61)});
- $('.devicePrefs').insertAdjacentHTML('beforeend','<details class="diag61"><summary>Diagnóstico do aparelho</summary>Versão 62 · '+(navigator.onLine?'Com rede':'Sem rede')+' · '+faults61+' erro(s) nesta sessão</details>');
+ $('.devicePrefs').insertAdjacentHTML('beforeend','<details class="diag61"><summary>Diagnóstico do aparelho</summary>Versão 63 · '+(navigator.onLine?'Com rede':'Sem rede')+' · '+faults61+' erro(s) nesta sessão</details>');
  function refresh(){
   for(const [id,label,v] of [['audioSet','Som',soundOn],['motionSet','Animações',!load('jt-reduce',false)]]){
    const b=$('#'+id);b.setAttribute('aria-pressed',v);b.innerHTML='<i aria-hidden="true" class="prefIcon"></i>'+label+'<span>'+(id==='audioSet'?(v?'Ligado':'Desligado'):(v?'Ativadas':'Reduzidas'))+'</span>'
