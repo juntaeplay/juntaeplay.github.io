@@ -169,6 +169,28 @@ with sync_playwright() as w:
  t.fill('#search64','ANA')
  t.click('#stars64')
  assert t.is_visible('#list64 article')
+ # Um novo convite não deve recriar a busca nem perder os favoritos.
+ t.fill('#search64','ANA')
+ t.evaluate("""()=>{
+   window.search66=document.querySelector('#search64');
+   const rpc=supa.rpc;
+   window.invite66=[{sent:'new',name:'leo_23',code:'ABC123'}];
+   supa.rpc=async(fn,args)=>{
+    const reply=await rpc(fn,args);
+    if(fn==='jt62_social'){
+     if(args.op==='dismiss')window.invite66=[];
+     reply.data.invites=window.invite66;
+    }
+    return reply
+   };
+   document.dispatchEvent(new Event('visibilitychange'))
+ }""")
+ t.wait_for_selector('#invites66 [data-act62="join"]')
+ assert t.evaluate("search66===document.activeElement&&search66.value==='ANA'")
+ assert t.get_attribute('#stars64','aria-pressed')=='true'
+ t.click('#invites66 [data-act62="dismiss"]')
+ t.wait_for_selector('#invites66 [data-act62="join"]',state='detached')
+ assert t.input_value('#search64')=='ANA'
  t.click('#profileBack60')
  t.click('#stats60')
  t.locator('.totals60').wait_for()
@@ -194,6 +216,30 @@ with sync_playwright() as w:
  assert t.get_attribute('#bigFace','data-emblem') is None
  t.evaluate("remote65.user_metadata.jt_emblem65=4;profilePanel()")
  t.wait_for_selector('#bigFace[data-emblem="4"]')
+ # Migração sem conta configurada, incluindo a escolha de não usar emblema.
+ for old in [5,-1]:
+  t.evaluate("""old=>{
+    remote65.user_metadata={};
+    save('jt-badge62-'+user.id,old);
+    profilePanel()
+  }""",old)
+  t.wait_for_function("old=>remote65.user_metadata.jt_emblem65===old",arg=old)
+ # Outra sessão alterou o emblema enquanto havia uma escolha offline.
+ t.context.set_offline(True)
+ t.click('#tag62 button[data-emblem="3"]')
+ t.evaluate("remote65.user_metadata={jt_emblem65:1,jt_rev66:'outro'}")
+ t.context.set_offline(False)
+ t.wait_for_selector('#bigFace[data-emblem="1"]')
+ assert t.evaluate("remote65.user_metadata.jt_emblem65===1 && load('jt-pending65-'+user.id,null)===null")
+ # Edição offline sem conflito deve chegar à conta.
+ t.context.set_offline(True)
+ t.click('#tag62 button[data-emblem="5"]')
+ t.context.set_offline(False)
+ t.wait_for_function("remote65.user_metadata.jt_emblem65===5")
+ # Uma pendência numérica da v65 não pode apagar a escolha existente.
+ t.evaluate("save('jt-pending65-'+user.id,2);remote65.user_metadata.jt_emblem65=0;profilePanel()")
+ t.wait_for_selector('#bigFace[data-emblem="0"]')
+ assert t.evaluate("remote65.user_metadata.jt_emblem65===0")
  assert not errors,errors
  print('Quatro salas simultâneas simuladas, transferência, presença, amigos e estatísticas OK')
  # Mesmo pacote entregue pelo Pages, em um contexto sem interceptar o service worker.
@@ -226,7 +272,7 @@ with sync_playwright() as w:
  assert q.get_attribute('#bigFace','data-emblem') is None
  q.click('#closeModal')
  q.click('#gear')
- assert 'Versão 65' in q.text_content('.diag61')
+ assert 'Versão 66' in q.text_content('.diag61')
  q.click('[data-theme61="uva"]')
  q.click('#help61')
  q.click('#next61')
