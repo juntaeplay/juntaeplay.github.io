@@ -159,3 +159,9 @@
 .podium62>div[data-place="1"]{padding-bottom:34px}
 .podium62 span{background:#0e1744;padding:3px 6px;border-radius:10px;box-sizing:border-box}
 .podium62 em{font:800 11px system-ui;text-transform:uppercase;color:#091238;text-shadow:none}
+
+/* Empates mantêm todos os premiados na ordem do placar. */
+.podium62.shared65{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,112px),1fr));row-gap:28px;align-items:stretch}
+.podium62.shared65>div[data-place]{order:initial;max-width:none;padding-bottom:14px;align-content:start}
+.podium62.shared65>div strong{height:68px;align-items:center}
+.high64>div{min-width:0;overflow-wrap:anywhere}
