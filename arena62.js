@@ -15,10 +15,16 @@ window.arena62=(()=>{
   if(room){
    el.innerHTML=friends.map(f=>row(f.name,item('Convidar','invite',f.name),f.status)).join('')||'<p>Adicione amigos em Meu perfil para convidar.</p>';
   }else{
+   // Mantém os pedidos recebidos e enviados e substitui só a lista de amizades confirmadas.
+   const heading=[...document.querySelectorAll('#panel60 > h3')].find(h=>h.textContent==='Meus amigos');
+   if(heading){
+    while(heading.nextElementSibling?.matches('article.row60'))heading.nextElementSibling.remove();
+    heading.remove()
+   }
    el.innerHTML='<h3>Minha presença</h3>'+item(d.visible?'Visível para amigos • Ocultar':'Oculta • Mostrar aos amigos',d.visible?'hide':'show')+
    '<p>Se ativar, seus amigos poderão ver quando você está online ou jogando. O status pode demorar até 75 segundos para mudar.</p>'+
    (d.invites.length?'<h3>Convites de sala</h3>'+d.invites.map(i=>row(i.name,item('Entrar','join',i.name)+item('Recusar','dismiss',i.name))).join(''):'')+
-   (friends.length?'<h3>Amigos e favoritos</h3>'+friends.map(f=>row(f.name,item(f.star?'★ Favorito':'☆ Favoritar',f.star?'unstar':'star',f.name)+block(f.name),f.status)).join('')+'<p>Para convidar, abra uma sala e toque em Convidar amigos.</p>':'')+
+   (friends.length?'<h3>Amigos e favoritos</h3>'+friends.map(f=>row(f.name,item(f.star?'★ Favorito':'☆ Favoritar',f.star?'unstar':'star',f.name)+item('Remover','remove',f.name)+block(f.name),f.status)).join('')+'<p>Para convidar, abra uma sala e toque em Convidar amigos.</p>':'')+
    (d.recent.length?'<h3>Jogaram com você</h3>'+d.recent.map(n=>row(n,(friends.some(f=>f.name===n)?'':item('Adicionar','add',n))+block(n))).join(''):'')+
    '<details><summary>Bloqueios ('+d.blocked.length+')</summary><p>Bloquear remove a amizade e impede pedidos e convites. Vocês ainda podem participar de uma mesma sala.</p><form id="block62"><input class="textinput" required minlength="3" maxlength="24" pattern="[a-zA-Z0-9_]{3,24}" placeholder="Nome de usuário" aria-label="Nome para bloquear"><button class="mini60">Bloquear</button></form>'+d.blocked.map(n=>row(n,item('Desbloquear','unblock',n))).join('')+'</details>';
    el.querySelector('form').onsubmit=e=>{e.preventDefault();run('block',e.target.querySelector('input').value.trim().toLowerCase())}
@@ -26,7 +32,11 @@ window.arena62=(()=>{
   async function run(op,name,b){
    if(!el.isConnected||el.dataset.busy||!modal.open)return;
    if(op==='block'&&!await ask26('Bloquear '+name+'?','Bloquear','A amizade será removida. Pedidos e convites entre vocês ficarão bloqueados.'))return;
-   if(!el.isConnected)return;
+   if(!el.isConnected||!modal.open)return;
+   if(op==='remove'){
+    if(await ask26('Remover '+name+'?','Remover','Essa pessoa sairá da sua lista de amigos.')&&el.isConnected&&modal.open)return profile60('friends','remover',name);
+    return
+   }
    if(op==='add')return profile60('friends','pedir',name);
    if(op==='join'){
     const invite=d.invites.find(i=>i.name===name);
@@ -40,7 +50,11 @@ window.arena62=(()=>{
    try{
     const next=await api(op,name,room||'');
     if(!el.isConnected)return;
-    if(op==='invite'){b.textContent='Enviado ✓';toast('Convite enviado para '+name);return}
+    if(op==='invite'){
+     b.textContent='Enviado ✓';toast('Convite enviado para '+name);
+     setTimeout(()=>{if(b.isConnected){b.textContent='Convidar';b.disabled=false}},30000);
+     return
+    }
     if(op==='block'||op==='unblock')return profile60('friends');
     paint(el,next,room);badge(next)
    }catch(e){toast(e.message)}
@@ -64,7 +78,13 @@ window.arena62=(()=>{
   if(owner!==(user?.id||'')){owner=user?.id||'';badge({invites:[]})}
   if(!owner||busy||document.hidden||navigator.onLine===false)return;
   busy=true;
-  try{const d=await api('ping');if(last!==(d.invites[0]?.sent||'')&&$('#social62')&&!$('#social62').contains(document.activeElement))social($('#social62'));badge(d)}catch{}finally{busy=false}
+  try{const d=await api('ping');
+   const panel=$('#social62');
+   if(panel&&modal.open&&!panel.dataset.busy&&!panel.querySelector('details[open]')&&!panel.contains(document.activeElement)){
+    const fresh=await api();
+    if(panel.isConnected&&!panel.dataset.busy&&!panel.querySelector('details[open]')&&!panel.contains(document.activeElement))paint(panel,fresh);
+    badge(fresh)
+   }else badge(d)}catch{}finally{busy=false}
  }
  on('friends62',()=>profile60('friends'));
  window.authStart.then(()=>{ping();supa?.auth?.onAuthStateChange?.(()=>setTimeout(ping,0))});
@@ -99,7 +119,7 @@ window.arena62=(()=>{
  }
  emblem();new MutationObserver(emblem).observe($('#topFace'),{childList:true});
  new MutationObserver(changes=>{if(changes.some(c=>c.target===el||c.target.id==='panel60'))enhance()}).observe(el,{childList:true,subtree:true});
- modal.addEventListener('close',()=>{scene='';previous.clear();if($('#key62'))$('#key62').remove()});
+ modal.addEventListener('close',()=>{scene='';previous.clear();if($('#key62'))$('#key62').remove();$('#recover62')?.reset()});
  document.addEventListener('click',e=>{if(e.target.closest('#startGame,#againGame,#againStop,#nextMime'))base={...score}},true);
  function podium(players,points={},before){
   const ranked=players.map(p=>({...p,total:Number(points?.[p.id])||0})).sort((a,b)=>b.total-a.total);
