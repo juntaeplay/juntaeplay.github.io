@@ -54,7 +54,7 @@ function preferences(){
  }
  theme61(load('jt-theme','azul'));
  $$('[data-theme61]').forEach(b=>b.onclick=()=>{save('jt-theme',b.dataset.theme61);theme61(b.dataset.theme61)});
- $('.devicePrefs').insertAdjacentHTML('beforeend','<details class="diag61"><summary>Diagnóstico do aparelho</summary>Versão 66 · '+(navigator.onLine?'Com rede':'Sem rede')+' · '+faults61+' erro(s) nesta sessão</details>');
+ $('.devicePrefs').insertAdjacentHTML('beforeend','<details class="diag61"><summary>Diagnóstico do aparelho</summary>Versão 67 · '+(navigator.onLine?'Com rede':'Sem rede')+' · '+faults61+' erro(s) nesta sessão</details>');
  function refresh(){
   for(const [id,label,v] of [['audioSet','Som',soundOn],['motionSet','Animações',!load('jt-reduce',false)]]){
    const b=$('#'+id);b.setAttribute('aria-pressed',v);b.innerHTML='<i aria-hidden="true" class="prefIcon"></i>'+label+'<span>'+(id==='audioSet'?(v?'Ligado':'Desligado'):(v?'Ativadas':'Reduzidas'))+'</span>'
@@ -132,7 +132,7 @@ async function profile60(view,action,who=''){
  const area=$('#panel60');
  on('profileBack60',profilePanel);
  if(!uid){
-   area.innerHTML='<div class="welcome64">'+(friends?'<i class="art63 duo63" aria-hidden="true"></i>':icon64(7))+'<h3>'+(friends?'Jogue com a sua turma':'Seu desempenho')+'</h3></div><p>Entre na sua conta para '+(friends?'adicionar amigos.':'acompanhar suas rodadas online. O placar local fica em Placar.')+'</p>'+btn('account60','Entrar ou criar conta');
+   area.innerHTML='<div class="welcome64">'+(friends?'<i class="glyph users" aria-hidden="true"></i>':icon64(7))+'<h3>'+(friends?'Jogue com a sua turma':'Seu desempenho')+'</h3></div><p>Entre na sua conta para '+(friends?'adicionar amigos.':'acompanhar suas rodadas online. O placar local fica em Placar.')+'</p>'+btn('account60','Entrar ou criar conta');
    on('account60',()=>account());return
  }
  const refresh=()=>profile60(view);
@@ -145,7 +145,7 @@ async function profile60(view,action,who=''){
      return
    }
    const button=(i,label,op)=>'<button class="mini60" data-row60="'+i+'" data-do60="'+op+'">'+label+'</button>';
-   area.innerHTML='<div class="welcome64"><i class="art63 duo63" aria-hidden="true"></i><strong>Minha turma</strong></div><form id="add60"><label for="friend60">Nome de usuário do amigo</label><div class="row60"><input class="textinput" id="friend60" required minlength="3" maxlength="24" pattern="[a-zA-Z0-9_]{3,24}" autocapitalize="none" spellcheck="false" placeholder="Ex. ana_10"><button class="mini60">Enviar pedido</button></div></form>'+
+   area.innerHTML='<div class="welcome64"><i class="glyph users" aria-hidden="true"></i><strong>Minha turma</strong></div><form id="add60"><label for="friend60">Nome de usuário do amigo</label><div class="row60"><input class="textinput" id="friend60" required minlength="3" maxlength="24" pattern="[a-zA-Z0-9_]{3,24}" autocapitalize="none" spellcheck="false" placeholder="Ex. ana_10"><button class="mini60">Enviar pedido</button></div></form>'+
 
    [['recebidos','Pedidos recebidos'],['amigos','Meus amigos'],['enviados','Pedidos enviados']].map(([type,label])=>{
      const list=rows.map((r,i)=>r.tipo===type?'<article class="row60"><b>'+esc(r.nome)+'</b>'+(type==='recebidos'?button(i,'Aceitar','aceitar'):'')+button(i,type==='recebidos'?'Recusar':type==='amigos'?'Remover':'Cancelar','remover')+'</article>':'').join('');
