@@ -17,7 +17,7 @@
 <link rel="preload" as="image" href="assets/icones/logo28.webp">
 <title>Juntaê</title>
 <link rel="manifest" href="manifest.webmanifest?v=28"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Juntaê"><link rel="apple-touch-icon" href="assets/icones/app28-192.png"><link rel="icon" href="assets/icones/app28-192.png"><link rel="stylesheet" href="css/principal.css">
-<script defer src="js/configuracoes/config.js"></script><script defer src="js/minigames/data.js?v=24"></script><script defer src="js/vendor/vendor-qr.js"></script><script defer src="js/minigames/rounds34.js?v=40"></script><script defer src="js/minigames/draw37.js?v=73"></script><script defer src="js/online/extra.js?v=44"></script><script defer src="js/minigames/party.js?v=40"></script><script defer src="js/app.js?v=74"></script><script defer src="js/minigames/fun.js?v=46"></script><script defer src="js/online/online.js?v=74"></script>
+<script defer src="js/configuracoes/config.js"></script><script defer src="js/minigames/data.js?v=24"></script><script defer src="js/vendor/vendor-qr.js"></script><script defer src="js/minigames/rounds34.js?v=40"></script><script defer src="js/minigames/draw37.js?v=73"></script><script defer src="js/online/extra.js?v=44"></script><script defer src="js/minigames/party.js?v=40"></script><script defer src="js/app.js?v=75"></script><script defer src="js/minigames/fun.js?v=46"></script><script defer src="js/online/online.js?v=75"></script>
 <link rel="stylesheet" href="css/arcade.css?v=20"><link rel="stylesheet" href="css/flash.css?v=20"><link rel="stylesheet" href="css/extra.css?v=20"><link rel="stylesheet" href="css/menus.css?v=20"><script defer src="js/perfil/studio.js?v=71.1"></script><link rel="stylesheet" href="css/animacoes.css?v=20"><script defer src="js/configuracoes/motion.js?v=61"></script><link rel="stylesheet" href="css/fun.css?v=40"><link rel="stylesheet" href="css/comic26.css?v=27"><link rel="stylesheet" href="css/party28.css?v=32"><link rel="stylesheet" href="css/rounds34.css?v=40"><style>
 /* Só o conteúdo entre as barras pode rolar. */
 html,body{overflow:hidden;overscroll-behavior:none}
@@ -159,6 +159,67 @@ html.economy60 .game-card,html.economy60 .card-art,html.economy60 .art,html.econ
  },true);
 })();
 </script>
+<style>
+#modalBody:has(.cover75){padding:10px;overflow-y:auto;overscroll-behavior:contain}
+#modal:has(.cover75) .modal-head{min-height:50px;padding-block:3px}
+#modal:has(.cover75) #modalIcon .art{display:none}
+#modal:has(.cover75) #modalIcon{background:url(assets/icones/logo28.webp) center/contain no-repeat}
+#modalBody .cover75{display:flex;position:relative;isolation:isolate;overflow:hidden;align-items:center;justify-content:center;height:clamp(96px,18dvh,160px);background:repeating-conic-gradient(from 6deg at 23% 55%,#fff2 0 10deg,transparent 10deg 22deg),radial-gradient(circle at 23% 52%,white,var(--tone75) 32%,var(--shade75) 90%);border:3px solid #080d2a;border-radius:14px;box-shadow:inset 0 4px #fff6,0 4px #07102c;margin-bottom:12px}
+.cover75 .art{width:43%;height:96%;transform:rotate(-5deg);flex:none}
+.cover75>div{width:56%;text-align:center;transform:rotate(-4deg);font:clamp(18px,5.7vw,29px)/1.12 var(--face);color:white;text-transform:uppercase;-webkit-text-stroke:3px #080822;paint-order:stroke fill;text-shadow:0 3px #080822}
+.cover75 strong{display:block;color:#ffed45;font:inherit;paint-order:stroke fill}
+.cover75 small{display:inline-block;background:#101137eb;font:14px var(--face);-webkit-text-stroke:0;text-transform:none;padding:3px 10px;border-radius:9px;margin-top:9px;text-shadow:none}
+#modalBody .rules75,#modalBody .tweaks75,#modalBody .team75{background:linear-gradient(#287ded,#1543a2);border:2px solid #080f35;box-shadow:inset 0 3px #87d4ff,0 3px #080f35;border-radius:11px;margin:9px 0;color:white;padding:0}
+#modalBody :is(.rules75,.tweaks75) summary{display:block;cursor:pointer;padding:10px 13px;font:17px/1.25 var(--face);text-shadow:0 2px #071335}
+#modalBody :is(.rules75,.tweaks75) summary::-webkit-details-marker{display:none}
+#modalBody :is(.rules75,.tweaks75) summary:after{content:'+';float:right;color:#ffe852;font:21px/1 var(--face)}
+#modalBody :is(.rules75,.tweaks75)[open] summary:after{content:'−'}
+#modalBody .rules75 p,#modalBody .tweaks75 .setup{padding:0 12px 12px;margin:0}
+#modalBody .team75{display:flex;gap:8px;align-items:center;padding:5px 7px 8px 12px;font:17px var(--face)}
+#modalBody .team75 button{margin-left:auto;min-height:35px;padding:4px 12px;font-size:14px}
+#modalBody .dock75{position:sticky;bottom:-10px;z-index:3;display:flex;gap:6px;padding:7px 0 12px;margin:0;background:linear-gradient(transparent,#122765 25%)}
+#modalBody .dock75 button{flex:1;min-width:0;min-height:46px;font-size:17px;padding:6px}
+#modalBody .dock75 button:disabled{filter:grayscale(.85);opacity:.7}
+#modalBody .dock75 #startGame{font-size:21px}
+#modalBody .roster75 .page-card{padding:0;background:none;border:0;box-shadow:none;margin:0}
+#modalBody .roster75 h2{font-size:18px;margin:12px 0 7px}
+#modalBody .roster75 .add-row{margin:0;display:flex;gap:6px}
+#modalBody .roster75 .add-row input{min-width:0;flex:1;font-size:16px;padding:7px}
+#modalBody .roster75 .add-row button{padding:6px;font-size:14px;min-height:42px}
+#modalBody .roster75 .player-list{max-height:clamp(92px,22dvh,210px);overflow:auto;margin:10px 0 0;gap:5px}
+#modalBody .roster75 .player-row{padding:3px 8px;min-height:44px}
+#modalBody .roster75 .player-list:empty{display:none}
+#modalBody .routes75{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:13px 0}
+#modalBody .route75{display:flex;flex-direction:column;min-width:0;gap:3px;padding:8px 0;align-items:center;justify-content:center;background:linear-gradient(169deg,#abff63,#63dc29 55%,#36b424 56%);font:clamp(16px,4.7vw,22px)/1.2 var(--face);text-transform:uppercase;color:white;text-shadow:0 2px #081134;-webkit-text-stroke:3px #080e30;paint-order:stroke fill}
+#modalBody .far75{background:linear-gradient(169deg,#7fffff,#2bdfff 55%,#00a4f8 56%)}
+#modalBody .route75 .glyph{width:48px;height:43px}
+#modalBody .route75 small{display:block;text-transform:none;font:14px var(--face);-webkit-text-stroke:0;text-shadow:none;color:#071537}
+#modalBody .note75{text-align:center;font:15px var(--face)}
+@media(max-height:650px){#modalBody .cover75{height:87px}.cover75>div{font-size:17px}.cover75 small{margin-top:5px;font-size:12px}}
+#modalBody .routes75 button.route75:before{display:none!important}
+#modalBody .routes75 button.route75{border:3px solid #080d2a;border-radius:13px;box-shadow:inset 0 4px #ffffff80,inset 0 -5px #00153735,0 4px #080d2a;padding:10px 0 14px}
+#modalBody .routes75 .route75 .glyph{height:49px;width:54px}
+#modalBody :is(#members75,#match75,#play75)[hidden]{display:none!important}
+#modalBody:has(.tabs75){padding:8px 10px}
+#modal:has(.tabs75) .modal-head{min-height:48px;padding-block:2px}
+#modalBody:has(.tabs75) .room-header{min-height:0;padding:2px 6px 5px;margin:0;gap:3px}
+#modalBody:has(.tabs75) #leaveRoom{min-height:32px;height:32px;padding:2px 9px}
+#modalBody:has(.tabs75) .netrow60{margin:4px 0;font-size:12px}
+#modalBody .tabs75{display:flex;gap:7px;margin-bottom:9px;position:sticky;top:-8px;z-index:4;background:#133882;padding:4px 0 7px}
+#modalBody .tabs75 button{flex:1;border:2px solid #090c2e;border-radius:10px;background:linear-gradient(#428ef2,#17439c);box-shadow:inset 0 3px #fff7,0 3px #070d2d;color:white;text-shadow:0 2px #07102b;font:17px var(--face);min-height:38px}
+#modalBody .tabs75 button.selected75{background:linear-gradient(#fff56e,#ffad00);color:#181331;text-shadow:none}
+#modalBody #match75{display:grid;gap:6px;margin:0;padding:0;border:none;background:none;box-shadow:none}
+#modalBody #mini75 .cover75{height:clamp(80px,13dvh,115px);margin:0 0 4px}
+#modalBody #mini75 .cover75>div{font-size:19px}
+#modalBody #mini75 small{margin-top:4px}
+#modalBody #match75 .field{min-width:0;margin:0;gap:2px;font-size:14px}
+#modalBody #match75 select{font-size:16px;padding:4px 6px;min-height:38px;height:38px;margin:0;width:100%;min-width:0}
+#modalBody #match75 .setup37{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#modalBody #match75 .setup37 label:last-child{grid-column:1/-1}
+#modalBody #play75{bottom:-8px}
+@media(max-height:710px){#modalBody #mini75{display:none}}
+#modalBody:has(.tabs75) #leaveRoom{flex:0 0 58px;white-space:nowrap;font-size:15px;padding-inline:4px}
+</style>
 </head>
 <body>
 <a class="skip60" href="#main">Pular para os jogos</a>
