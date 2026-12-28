@@ -107,7 +107,55 @@ const timerHTML='<div class="timer" id="time">–</div><div class="timerbar"><di
 function points(p,n){if(!p||!n)return;playCue('point');score[p.id]=(Number(score[p.id])||0)+n;persist()}
 function recordRound(){localRounds++;persist()}
 function addPlayer(name){name=name.trim();if(!name||name.length>25){toast('Digite um nome de até 25 caracteres.');return false}if(group.length>=20){toast('O grupo pode ter até 20 pessoas.');return false}if(group.some(p=>p.name.toLowerCase()===name.toLowerCase())){toast('Esse nome já está no grupo.');return false}const id=globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);group.push({id,name,avatar:group.length,color:group.length%colors.length});persist();return true}
-function playerManager(htmlId='otherPage',resume=null){const target=$('#'+htmlId);target.innerHTML='<div class="page-card"><h2><i class="glyph users"></i>Seu grupo</h2><p>Toque no avatar para trocar. Adicione quem vai jogar neste celular.</p><form id="addPlayer" class="add-row"><input class="textinput" id="newPlayer" placeholder="Nome do jogador" maxlength="25" required><button class="primary" type="submit">Adicionar</button></form><div class="player-list">'+(group.length?group.map(p=>'<div class="player-row"><span class="player-name"><button class="chooseFace" data-avatar="'+esc(p.id)+'" aria-label="Avatar de '+esc(p.name)+'">'+portrait(p.avatar??group.indexOf(p))+'</button><b>'+esc(p.name)+'</b></span><button class="icon-btn" data-remove="'+esc(p.id)+'" aria-label="Remover '+esc(p.name)+'">×</button></div>').join(''):'<div class="notice">Nenhum jogador adicionado. Monte um grupo ou use nomes rápidos.</div>')+'</div>'+controls(btn('quickPlayers','Criar 4 jogadores','secondary'),resume?btn('resumeGame','Continuar'):btn('goGames','Escolher jogo'))+'</div>';
+function banner76(kind,top,bottom){
+ const art={online:'<img src="assets/mascotes/fox28.webp" alt="">',team:'<i class="art" data-art="friends"></i>',stats:'<i class="glyph cup"></i>',gear:'<i class="art" data-art="draw"></i>',sound:'<i class="art" data-art="bomb"></i>',system:'<i class="art" data-art="memory"></i>',near:'<i class="glyph users"></i>',remote:'<i class="glyph globe"></i>'};
+ return '<div class="banner76 '+kind+'76"><div aria-hidden="true">'+art[kind]+'</div><b>'+esc(top)+'<strong>'+esc(bottom)+'</strong></b></div>'
+}
+function pages76(root,groups,change){
+ const nav=document.createElement('div');nav.className='nav76';
+ root.prepend(nav);
+ const buttons=groups.map(([name],index)=>{
+  const b=document.createElement('button');b.type='button';b.textContent=name;
+  b.onclick=()=>selectPage(index);nav.append(b);return b
+ });
+ function selectPage(index){
+  groups.forEach(([,nodes],i)=>{
+   buttons[i].setAttribute('aria-pressed',String(i===index));
+   for(const node of nodes)if(node)node.classList.toggle('off76',index!==i)
+  });
+  change?.(index);body.scrollTop=0
+ }
+ selectPage(0)
+}
+function paged76(list,size,initial=0){
+ const rows=[...list.children].filter(row=>!row.hidden),total=Math.ceil(rows.length/size);
+ if(total<2)return;
+ const nav=document.createElement('div');nav.className='pager76';
+ nav.innerHTML='<button type="button" aria-label="Anterior">‹</button><span aria-live="polite"></span><button type="button" aria-label="Próxima">›</button>';
+ list.after(nav);
+ let page=Math.min(total-1,initial);
+ function update(){
+  rows.forEach((row,i)=>row.classList.toggle('off76',Math.floor(i/size)!==page));
+  nav.querySelector('span').textContent=(page+1)+' / '+total
+ }
+ nav.firstChild.onclick=()=>{page=(page+total-1)%total;update()};
+ nav.lastChild.onclick=()=>{page=(page+1)%total;update()};update()
+}
+function playerManager(htmlId='otherPage',resume=null,offset76=0){const target=$('#'+htmlId);target.innerHTML='<div class="page-card"><h2><i class="glyph users"></i>Seu grupo</h2><p>Toque no avatar para trocar. Adicione quem vai jogar neste celular.</p><form id="addPlayer" class="add-row"><input class="textinput" id="newPlayer" placeholder="Nome do jogador" maxlength="25" required><button class="primary" type="submit">Adicionar</button></form><div class="player-list">'+(group.length?group.map(p=>'<div class="player-row"><span class="player-name"><button class="chooseFace" data-avatar="'+esc(p.id)+'" aria-label="Avatar de '+esc(p.name)+'">'+portrait(p.avatar??group.indexOf(p))+'</button><b>'+esc(p.name)+'</b></span><button class="icon-btn" data-remove="'+esc(p.id)+'" aria-label="Remover '+esc(p.name)+'">×</button></div>').join(''):'<div class="notice">Nenhum jogador adicionado. Monte um grupo ou use nomes rápidos.</div>')+'</div>'+controls(btn('quickPlayers','Criar 4 jogadores','secondary'),resume?btn('resumeGame','Continuar'):btn('goGames','Escolher jogo'))+'</div>';
+if(htmlId==='otherPage'){
+ const card=target.querySelector('.page-card');
+ card.classList.add('squad76');
+ card.querySelector('h2').outerHTML=banner76('team','Seu grupo',group.length+' / 20');
+ card.querySelector('p').textContent=group.length?'Toque no avatar para trocar.':'Adicione nomes ou crie jogadores rápidos.';
+ const list=card.querySelector('.player-list');
+ if(!group.length)list.innerHTML='';
+ const quick=card.querySelector('#quickPlayers');
+ quick.textContent=group.length?'+4 rápidos':'Criar 4';
+ quick.disabled=group.length>=20;
+ card.querySelector('#goGames').textContent='Jogar';
+ const size=innerHeight<760?2:4;
+ paged76(list,size,Math.floor(offset76/size))
+}
 if(target.classList.contains('roster75')){
  const need=Math.max(0,activeGame.min-group.length);
  target.querySelector('h2').textContent=need?'Falta'+(need===1?' ':'m ')+need+(need===1?' jogador':' jogadores'):'Grupo · '+group.length;
@@ -121,7 +169,7 @@ if(target.classList.contains('roster75')){
  quick.hidden=group.length>=20;
  quick.parentElement.classList.add('dock75');
 }
-$$('[data-avatar]').forEach(b=>b.onclick=()=>{const p=group.find(x=>x.id===b.dataset.avatar);pickIcon(p.avatar??group.indexOf(p),i=>{p.avatar=i;persist();b.innerHTML=portrait(i)})});$('#addPlayer').onsubmit=e=>{e.preventDefault();if(addPlayer(val('newPlayer'))){playerManager(htmlId,resume);$('#newPlayer').focus()}};$$('[data-remove]').forEach(b=>b.onclick=()=>{group=group.filter(p=>p.id!==b.dataset.remove);persist();playerManager(htmlId,resume)});on('quickPlayers',()=>{for(let i=1;i<=4;i++){if(group.length>=20)break;if(!group.some(p=>p.name==='Jogador '+i))addPlayer('Jogador '+i)}playerManager(htmlId,resume)});if(resume)on('resumeGame',resume);else on('goGames',()=>navigate('games'))}
+$$('[data-avatar]').forEach(b=>b.onclick=()=>{const p=group.find(x=>x.id===b.dataset.avatar);pickIcon(p.avatar??group.indexOf(p),i=>{p.avatar=i;persist();b.innerHTML=portrait(i)})});$('#addPlayer').onsubmit=e=>{e.preventDefault();if(addPlayer(val('newPlayer'))){playerManager(htmlId,resume,group.length-1);$('#newPlayer').focus()}};$$('[data-remove]').forEach(b=>b.onclick=()=>{group=group.filter(p=>p.id!==b.dataset.remove);persist();playerManager(htmlId,resume)});on('quickPlayers',()=>{const before=group.length;for(let i=1;group.length<Math.min(20,before+4)&&i<=24;i++){if(!group.some(p=>p.name==='Jogador '+i))addPlayer('Jogador '+i)}playerManager(htmlId,resume,Math.max(0,group.length-1))});if(resume)on('resumeGame',resume);else on('goGames',()=>navigate('games'))}
 // Classificação de competição. Pontuações iguais compartilham a mesma posição.
 function classify65(players,points){
  const entries=players.map((p,index)=>({...p,avatar:p.avatar??index,total:Number(points?.[p.id])||0})).sort((a,b)=>b.total-a.total);
@@ -132,7 +180,20 @@ function classify65(players,points){
  });
  return entries
 }
-function scoreboard(){const ranked=classify65(group,score);$('#otherPage').innerHTML='<div class="page-card"><h2><i class="glyph cup"></i> Placar da festa</h2>'+ (window.arena62?.podium(group,score)||'')+'<p>'+localRounds+' rodada(s) finalizada(s). Pontos acumulados neste dispositivo.</p><div class="score-list">'+(ranked.length?ranked.map(p=>'<div class="score-row"><span class="player-name"><b>'+(p.place<=3?'<i class="place26 place'+(p.place-1)+'">'+p.place+'</i>':String(p.place)+'.')+'</b>'+playerLabel(p)+'</span><span class="score-value">'+(Number(score[p.id])||0)+' pts</span></div>').join(''):'<div class="notice">Crie um grupo e jogue para preencher o placar.</div>')+'</div>'+controls(btn('resetScore','Zerar placar','ghost'),btn('playMore','Jogar'))+'</div>';
+function scoreboard(){const ranked=classify65(group,score);$('#otherPage').innerHTML='<div class="page-card rank76">'+banner76('stats','Placar','da festa')+''+ (window.arena62?.podium(group,score)||'')+'<p>'+localRounds+' rodada(s) finalizada(s). Pontos acumulados neste dispositivo.</p><div class="score-list">'+(ranked.length?ranked.map(p=>'<div class="score-row"><span class="player-name"><b>'+(p.place<=3?'<i class="place26 place'+(p.place-1)+'">'+p.place+'</i>':String(p.place)+'.')+'</b>'+playerLabel(p)+'</span><span class="score-value">'+(Number(score[p.id])||0)+' pts</span></div>').join(''):'<div class="notice">Crie um grupo e jogue para preencher o placar.</div>')+'</div>'+controls(btn('resetScore','Zerar placar','ghost'),btn('playMore','Jogar'))+'</div>';
+const rank76=$('#otherPage .rank76'),pod76=rank76.querySelector('.podium62');
+const list76=rank76.querySelector('.score-list');
+paged76(list76,innerHeight<690?2:4);
+if(pod76){
+ const header=rank76.querySelector('.banner76');
+ const navList76=list76.nextElementSibling?.classList.contains('pager76')?list76.nextElementSibling:null;
+ let navPod76=null;
+ if(pod76.children.length>3){
+  paged76(pod76,3);navPod76=pod76.nextElementSibling
+ }
+ pages76(rank76,[['Pódio',[pod76,navPod76]],['Todos',[list76,navList76]]]);
+ rank76.prepend(header)
+}
 on('resetScore',()=>{showModal('Zerar placar','🏆','<p>Deseja zerar todos os pontos e rodadas deste dispositivo?</p>'+controls(btn('cancelReset','Cancelar','ghost'),btn('confirmReset','Zerar','danger')));on('cancelReset',closeModal);on('confirmReset',()=>{if((Object.keys(score).length||localRounds)&&!save('jt-before-reset',{score,localRounds,ids:group.map(p=>p.id)}))return;score={};localRounds=0;persist();closeModal();scoreboard()})});on('playMore',()=>navigate('games'));
  const backup=load('jt-before-reset',null);
  if(backup&&!localRounds&&!Object.keys(score).length&&JSON.stringify(backup.ids)===JSON.stringify(group.map(p=>p.id))){
