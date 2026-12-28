@@ -92,3 +92,26 @@ html:not(.calm) .pop37{animation:pop24 .25s ease-out}
  #modalBody .large37 :is(.rule37,#clue37){padding:3px;font-size:15px;align-content:center}
  #modalBody .large37:has(.rule37):has(#clue37){grid-template-columns:43% 28% minmax(0,1fr)}
 }
+
+/* Desenho Maluco — atlas 3 × 3. As legendas acessíveis continuam nos botões. */
+#modalBody .toolsRow37 button:is([id^=art],#erase37,#undo37,#redo37,#clear37){
+ display:flex;align-items:center;justify-content:center;padding:1px;min-height:40px;font-size:0;gap:0
+}
+#modalBody .toolsRow37 button:is([id^=art],#erase37) svg{display:none}
+#modalBody .toolsRow37 button:is([id^=art],#erase37,#undo37,#redo37,#clear37)::before{
+ content:"";display:block;position:static;inset:auto;opacity:1;width:34px;height:34px;max-width:100%;border:0;border-radius:0;transform:none;
+ background:transparent url(desenho72.webp) var(--tile72) / 300% 300% no-repeat;
+ filter:drop-shadow(0 1px 0 #051139);pointer-events:none
+}
+#art037{--tile72:0% 0%}
+#art137{--tile72:50% 0%}
+#art237{--tile72:100% 0%}
+#art337{--tile72:0% 50%}
+#art437{--tile72:50% 50%}
+#erase37{--tile72:100% 50%}
+#undo37{--tile72:0% 100%}
+#redo37{--tile72:50% 100%}
+#clear37{--tile72:100% 100%}
+@media(max-height:430px),(max-width:340px){
+ #modalBody .toolsRow37 button:is([id^=art],#erase37,#undo37,#redo37,#clear37)::before{width:29px;height:29px}
+}
