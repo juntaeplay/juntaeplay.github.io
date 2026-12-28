@@ -51,8 +51,8 @@ function modeInfo(mode){return mode==='near'?'14 jogos para quem está no mesmo 
 let requested74=null;
 function chooseOnline(mode,game=null){preferredMode=mode;requested74=game;return openOnline()}
 window.multiplayer74=g=>{
- const option=(mode,id,desc)=>available53(mode,g.id)?'<div class="round-card">'+btn(id,modeTitle(mode),mode==='near'?'primary':'secondary')+'<p>'+desc+'</p></div>':'';
- showModal(g.name,g.emoji,'<p>Cada jogador usa seu próprio celular.</p>'+option('near','nearRoom','Todos no mesmo lugar.')+option('remote','farRoom','Cada um joga de onde estiver.'));
+ const option=(mode,id,desc)=>available53(mode,g.id)?'<button id="'+id+'" class="route75 '+(mode==='near'?'near75':'far75')+'"><i class="glyph '+(mode==='near'?'users':'globe')+'"></i><span>'+modeTitle(mode)+'<small>'+desc+'</small></span></button>':'';
+ showModal(g.name,g.emoji,cover75(g)+'<div class="routes75">'+option('near','nearRoom','No mesmo lugar')+option('remote','farRoom','De onde estiver')+'</div><div class="note75">Cada um joga no próprio celular.</div>');
  on('nearRoom',()=>chooseOnline('near',g.id));
  on('farRoom',()=>chooseOnline('remote',g.id))
 };
@@ -587,13 +587,33 @@ const options=recover?{...prev.recover60,mode:prev.mode,admin:snapshot.members.s
 async function lobby(){if(!host()||sending)return;sending=true;try{await updateState({phase:'lobby',played46:snapshot.state.played46||{},gallery:snapshot.state.gallery||[],mode:snapshot.state.mode||'remote',jokers:snapshot.state.game==='truth'?snapshot.state.jokers:[],lastAdmin:snapshot.state.admin||'',lastGame:roomChoice57(snapshot.state.mode,snapshot.state.game),scores:snapshot.state.scores||{},roundNumber:snapshot.state.roundNumber||0,lastAction:snapshot.state.lastAction||0},{});}catch(e){toast(e.message)}finally{sending=false}}
 function lobbyUI(){
  const savedOptions = new Map();
+ const people75=!!$('#people75')?.classList.contains('selected75');
  if (fairRoom58===roomId) {
    for (const id of ['roomLevel','roomDuration','roomDeckSize']) {
      const value=val(id);
      if(value!=null) savedOptions.set(id,value);
    }
  }
- if(fairRoom58!==roomId){fairRoom58=roomId;pref58=''}let s=snapshot.state;const priorStop=readStop41(),priorGoal=readGoal38(),prior37=prefs37(),priorGame=val('roomGame'),priorSeconds=val('roomDuration'),priorAdmin=val('fixedAdmin');setBody(onlineHeader()+(s.handoff?'<p class="notice">Novo anfitrião. A rodada foi interrompida. O placar anterior foi mantido.</p>'+(host()&&s.recover60?btn('recover60','Reiniciar · '+esc(D.games.find(g=>g.id===s.lastGame)?.name||'último jogo'),'secondary'):''):'')+'<div class="round-card"><span class="overline">CÓDIGO DA SALA</span><div class="room-code">'+esc(snapshot.code)+'</div><p>'+modeInfo(s.mode)+'</p>'+btn('copyCode','Copiar código','secondary')+invite(snapshot.code,snapshot.screen)+(typeof demo==='undefined'||demo?'':'<details id="invite62"><summary>Convidar amigos</summary><div></div></details>')+'</div>'+memberRows()+(host()?'<div class="setup">'+select('roomGame','Escolher jogo online',catalog53(s.mode),roomChoice57(s.mode,priorGame,s.lastGame))+'<div id="roomOptions"></div>'+controls(btn('roomStart','INICIAR PARTIDA'))+'</div>':'<div class="room-wait">Aguardando o anfitrião escolher o jogo…</div>')+((s.scores&&Object.keys(s.scores).length)?'<h3>Placar da sala</h3>'+scoreHTML(s):'')+'<div class="hint">Mantenham a sala aberta durante a partida. O modo escolhido pelo anfitrião vale para todos.</div>');bindLeave();$$('[data-away]').forEach(b=>b.onclick=async()=>{const id=b.dataset.away;if(!await ask26('Retirar jogador?', 'Retirar','Retirar '+name(id)+' da sala?'))return;try{if(!await rpc('junta_remove_away',{p_room:roomId,p_member:id}))toast('O participante já voltou.');await poll()}catch(e){toast(e.message)}});on('copyCode',async()=>{try{await navigator.clipboard.writeText(snapshot.code);toast('Código copiado!')}catch{toast('Código: '+snapshot.code)}});if(host()){function opts(){const id=val('roomGame');let h='';if(id==='draw')h=setup37(prior37);else if(id==='truth')h=select('roomLevel','Nível',[['leve','Leve'],['medio','Médio'],['intenso','Intenso']],'leve');else if(id==='who'||id==='mime')h=select('roomDuration','Tempo',[30,60,90].map(x=>[x,x+' segundos']),60);else if(id==='stop')h=select('roomDuration','Tempo',[[60,'1 minuto'],[90,'1m30s'],[120,'2 minutos']],priorGame===id?priorSeconds:90)+picker41(priorStop);else if(id==='bomb')h=select('roomDuration','Tempo máximo',[[20,'Curto'],[40,'Normal'],[60,'Longo']],40);else if(id==='lightning')h=lightningPicker('roomDuration',priorGame===id?priorSeconds:5);else if(id==='cards')h=deckPicker('roomDeckSize',snapshot.members.length);else if(id==='blind')h=blindPicker38(priorGoal);if(['stop','emoji','lightning','friends'].includes(id)){
+ if(fairRoom58!==roomId){fairRoom58=roomId;pref58=''}let s=snapshot.state;const priorStop=readStop41(),priorGoal=readGoal38(),prior37=prefs37(),priorGame=val('roomGame'),priorSeconds=val('roomDuration'),priorAdmin=val('fixedAdmin');setBody(onlineHeader()+(s.handoff?'<p class="notice">Novo anfitrião. A rodada foi interrompida. O placar anterior foi mantido.</p>'+(host()&&s.recover60?btn('recover60','Reiniciar · '+esc(D.games.find(g=>g.id===s.lastGame)?.name||'último jogo'),'secondary'):''):'')+(host()?'<div class="tabs75"><button id="settings75">Partida</button><button id="people75">Sala · '+snapshot.members.length+'</button></div>':'')+'<div id="members75"><div class="round-card"><span class="overline">CÓDIGO DA SALA</span><div class="room-code">'+esc(snapshot.code)+'</div><p>'+modeInfo(s.mode)+'</p>'+btn('copyCode','Copiar código','secondary')+invite(snapshot.code,snapshot.screen)+(typeof demo==='undefined'||demo?'':'<details id="invite62"><summary>Convidar amigos</summary><div></div></details>')+'</div>'+memberRows()+'</div>'+(host()?'<div class="setup" id="match75"><div id="mini75"></div>'+select('roomGame','Minigame',catalog53(s.mode),roomChoice57(s.mode,priorGame,s.lastGame))+'<div id="roomOptions"></div>'+'</div><div class="dock75" id="play75">'+btn('roomStart','Iniciar partida')+'</div>':'<div class="room-wait">Aguardando o anfitrião escolher o jogo…</div>')+((s.scores&&Object.keys(s.scores).length)?'<h3>Placar da sala</h3>'+scoreHTML(s):'')+'<div class="hint" id="reminder75">Mantenham a sala aberta durante a partida. O modo escolhido pelo anfitrião vale para todos.</div>');bindLeave();$$('[data-away]').forEach(b=>b.onclick=async()=>{const id=b.dataset.away;if(!await ask26('Retirar jogador?', 'Retirar','Retirar '+name(id)+' da sala?'))return;try{if(!await rpc('junta_remove_away',{p_room:roomId,p_member:id}))toast('O participante já voltou.');await poll()}catch(e){toast(e.message)}});on('copyCode',async()=>{try{await navigator.clipboard.writeText(snapshot.code);toast('Código copiado!')}catch{toast('Código: '+snapshot.code)}});if(host()){
+ function tab75(people){
+  if(!$('#settings75'))return;
+  for(const [key,isPeople] of [['settings75',false],['people75',true]]){
+   const el=$('#'+key);
+   el.classList.toggle('selected75',people===isPeople);
+   el.setAttribute('aria-pressed',String(people===isPeople))
+  }
+  $('#members75').hidden=!people;
+  $('#match75').hidden=people;
+  $('#play75').hidden=people;
+  $('#reminder75').hidden=!people;
+ }
+ tab75(people75);
+ on('settings75',()=>{tab75(false);body.scrollTop=0});
+ on('people75',()=>{tab75(true);body.scrollTop=0});
+ function opts(){const id=val('roomGame');
+ const game75=D.games.find(g=>g.id===id);
+ if($('#mini75')&&game75)$('#mini75').innerHTML=cover75(game75).split('<details')[0];
+ let h='';if(id==='draw')h=setup37(prior37);else if(id==='truth')h=select('roomLevel','Nível',[['leve','Leve'],['medio','Médio'],['intenso','Intenso']],'leve');else if(id==='who'||id==='mime')h=select('roomDuration','Tempo',[30,60,90].map(x=>[x,x+' segundos']),60);else if(id==='stop')h=select('roomDuration','Tempo',[[60,'1 minuto'],[90,'1m30s'],[120,'2 minutos']],priorGame===id?priorSeconds:90)+picker41(priorStop);else if(id==='bomb')h=select('roomDuration','Tempo máximo',[[20,'Curto'],[40,'Normal'],[60,'Longo']],40);else if(id==='lightning')h=lightningPicker('roomDuration',priorGame===id?priorSeconds:5);else if(id==='cards')h=deckPicker('roomDeckSize',snapshot.members.length);else if(id==='blind')h=blindPicker38(priorGoal);if(['stop','emoji','lightning','friends'].includes(id)){
  h+=select('guardChoice58','Antitrapaça',[['on','Ligado'],['off','Desligado']],pref58||(s.mode==='near'?'off':'on'))+'<div class="hint">Quando ligado, sair por 3 s ao responder ou votar gera aviso, depois bloqueio e, na terceira vez, desclassificação. Colar fica desativado.</div>'
 }
 $('#roomOptions').innerHTML=h+adminPicker(D.games.find(g=>g.id===id),snapshot.members,priorAdmin??s.lastAdmin)}$('#roomGame').onchange=opts;
