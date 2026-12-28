@@ -144,17 +144,9 @@ function paged76(list,size,initial=0){
 function playerManager(htmlId='otherPage',resume=null,offset76=0){const target=$('#'+htmlId);target.innerHTML='<div class="page-card"><h2><i class="glyph users"></i>Seu grupo</h2><p>Toque no avatar para trocar. Adicione quem vai jogar neste celular.</p><form id="addPlayer" class="add-row"><input class="textinput" id="newPlayer" placeholder="Nome do jogador" maxlength="25" required><button class="primary" type="submit">Adicionar</button></form><div class="player-list">'+(group.length?group.map(p=>'<div class="player-row"><span class="player-name"><button class="chooseFace" data-avatar="'+esc(p.id)+'" aria-label="Avatar de '+esc(p.name)+'">'+portrait(p.avatar??group.indexOf(p))+'</button><b>'+esc(p.name)+'</b></span><button class="icon-btn" data-remove="'+esc(p.id)+'" aria-label="Remover '+esc(p.name)+'">×</button></div>').join(''):'<div class="notice">Nenhum jogador adicionado. Monte um grupo ou use nomes rápidos.</div>')+'</div>'+controls(btn('quickPlayers','Criar 4 jogadores','secondary'),resume?btn('resumeGame','Continuar'):btn('goGames','Escolher jogo'))+'</div>';
 if(htmlId==='otherPage'){
  const card=target.querySelector('.page-card');
- card.classList.add('squad76');
- card.querySelector('h2').outerHTML=banner76('team','Seu grupo',group.length+' / 20');
- card.querySelector('p').textContent=group.length?'Toque no avatar para trocar.':'Adicione nomes ou crie jogadores rápidos.';
- const list=card.querySelector('.player-list');
- if(!group.length)list.innerHTML='';
- const quick=card.querySelector('#quickPlayers');
- quick.textContent=group.length?'+4 rápidos':'Criar 4';
- quick.disabled=group.length>=20;
- card.querySelector('#goGames').textContent='Jogar';
- const size=innerHeight<760?2:4;
- paged76(list,size,Math.floor(offset76/size))
+ card.classList.add('classic77');
+ card.querySelector('h2').innerHTML='<i class="glyph users"></i>'+lettering77(['Seu grupo']);
+ card.querySelector('#quickPlayers').disabled=group.length>=20;
 }
 if(target.classList.contains('roster75')){
  const need=Math.max(0,activeGame.min-group.length);
@@ -180,20 +172,7 @@ function classify65(players,points){
  });
  return entries
 }
-function scoreboard(){const ranked=classify65(group,score);$('#otherPage').innerHTML='<div class="page-card rank76">'+banner76('stats','Placar','da festa')+''+ (window.arena62?.podium(group,score)||'')+'<p>'+localRounds+' rodada(s) finalizada(s). Pontos acumulados neste dispositivo.</p><div class="score-list">'+(ranked.length?ranked.map(p=>'<div class="score-row"><span class="player-name"><b>'+(p.place<=3?'<i class="place26 place'+(p.place-1)+'">'+p.place+'</i>':String(p.place)+'.')+'</b>'+playerLabel(p)+'</span><span class="score-value">'+(Number(score[p.id])||0)+' pts</span></div>').join(''):'<div class="notice">Crie um grupo e jogue para preencher o placar.</div>')+'</div>'+controls(btn('resetScore','Zerar placar','ghost'),btn('playMore','Jogar'))+'</div>';
-const rank76=$('#otherPage .rank76'),pod76=rank76.querySelector('.podium62');
-const list76=rank76.querySelector('.score-list');
-paged76(list76,innerHeight<690?2:4);
-if(pod76){
- const header=rank76.querySelector('.banner76');
- const navList76=list76.nextElementSibling?.classList.contains('pager76')?list76.nextElementSibling:null;
- let navPod76=null;
- if(pod76.children.length>3){
-  paged76(pod76,3);navPod76=pod76.nextElementSibling
- }
- pages76(rank76,[['Pódio',[pod76,navPod76]],['Todos',[list76,navList76]]]);
- rank76.prepend(header)
-}
+function scoreboard(){const ranked=classify65(group,score);$('#otherPage').innerHTML='<div class="page-card classic77"><h2><i class="glyph cup"></i> Placar da festa</h2>'+ (window.arena62?.podium(group,score)||'')+'<p>'+localRounds+' rodada(s) finalizada(s). Pontos acumulados neste dispositivo.</p><div class="score-list">'+(ranked.length?ranked.map(p=>'<div class="score-row"><span class="player-name"><b>'+(p.place<=3?'<i class="place26 place'+(p.place-1)+'">'+p.place+'</i>':String(p.place)+'.')+'</b>'+playerLabel(p)+'</span><span class="score-value">'+(Number(score[p.id])||0)+' pts</span></div>').join(''):'<div class="notice">Crie um grupo e jogue para preencher o placar.</div>')+'</div>'+controls(btn('resetScore','Zerar placar','ghost'),btn('playMore','Jogar'))+'</div>';
 on('resetScore',()=>{showModal('Zerar placar','🏆','<p>Deseja zerar todos os pontos e rodadas deste dispositivo?</p>'+controls(btn('cancelReset','Cancelar','ghost'),btn('confirmReset','Zerar','danger')));on('cancelReset',closeModal);on('confirmReset',()=>{if((Object.keys(score).length||localRounds)&&!save('jt-before-reset',{score,localRounds,ids:group.map(p=>p.id)}))return;score={};localRounds=0;persist();closeModal();scoreboard()})});on('playMore',()=>navigate('games'));
  const backup=load('jt-before-reset',null);
  if(backup&&!localRounds&&!Object.keys(score).length&&JSON.stringify(backup.ids)===JSON.stringify(group.map(p=>p.id))){
@@ -210,12 +189,60 @@ function visibleGames74(){
 function renderGames(){const list=visibleGames74();$('#gameGrid').innerHTML=list.map(g=>{return '<button class="game-card" data-game="'+g.id+'" style="--card:'+g.color+';--carddark:'+g.dark+'"><div class="card-art"><span class="player-badge"><i class="glyph users"></i>'+g.min+'+</span><i class="art" data-art="'+g.id+'"></i></div><div class="card-body"><h3>'+esc(g.name)+'</h3><i class="start-icon"></i></div></button>'}).join('');$$('[data-game]').forEach(b=>b.onclick=()=>setupGame(b.dataset.game));$$('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter))}
 function navigate(p){page=p;$$('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===p));let gamePages=['home','games','party','quick'].includes(p);$('#homeTop').classList.toggle('hidden',p!=='home');$('#gameSection').classList.toggle('hidden',!gamePages);$('#otherPage').classList.toggle('hidden',gamePages);$('#categoryHeader').classList.toggle('hidden',p==='home');if(gamePages){filter=p==='party'?'party':p==='quick'?'quick':'all';$('#categoryTitle').textContent=({games:'9 jogos em um celular',party:'Jogos para beber',quick:'Rodadas rápidas'})[p]||'';renderGames()}else if(p==='players')playerManager();else if(p==='scores')scoreboard();$('.shell').scrollTo({top:0,behavior:'auto'})}
 $$('[data-page]').forEach(b=>b.onclick=()=>navigate(b.dataset.page));$('#showAll').onclick=()=>setupGame(rand(visibleGames74()).id);$('#brand').onclick=()=>navigate('home');$('#playerBtn').onclick=()=>navigate('players');$('#randomBtn').onclick=()=>navigate('games');$$('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;renderGames()});
+// Letras de exposição do Juntaê. Uma malha de 30 × 42 por glifo.
+const faces77={
+ A:'M-1 42L7 2L23 0L32 41L21 43L20 35L11 36L10 42ZM12 26L18 25L15 11Z',
+ B:'M1 2L22 0L29 6V16L24 20L30 24V35L23 41L0 43ZM11 10V17L18 16L19 12L17 9ZM11 25V33L19 32L20 27L18 24Z',
+ C:'M0 10L9 1L23 0L30 7L28 16L19 17L18 11L13 10L10 14V30L15 33L20 30V25L30 24L29 35L20 42L7 41L0 34Z',
+ D:'M1 2L19 0L29 9L30 32L21 41L0 43ZM11 11V32L17 31L20 27L19 15L16 10Z',
+ E:'M1 2L29 0L28 10L12 11L11 17L25 16L24 25L11 26V32L30 30L28 41L0 43Z',
+ F:'M1 2L30 0L28 11L12 12L11 19L26 17L25 28L11 29V42L0 43Z',
+ G:'M0 10L10 1L24 0L30 7L29 14L19 15L18 10H13L10 14V30L14 33L20 31V26L15 27L16 19L30 18V36L21 42L7 41L0 33Z',
+ H:'M1 1L12 0L11 16L19 15L20 2L30 0L29 41L18 42L19 26L11 27L10 42L0 43Z',
+ I:'M1 2L12 0L11 41L0 43Z',
+ J:'M4 2L31 0L30 10L26 11V33L16 42L6 41L0 34V26L10 24L11 32L15 30L16 12L3 13Z',
+ L:'M1 2L13 0L11 32L28 29L26 41L0 43Z',
+ M:'M0 42L1 2L12 0L18 17L25 1L35 0L36 41L26 43V22L19 36H16L10 23V41Z',
+ N:'M0 43L1 2L11 0L21 21L20 2L30 0L31 41L21 43L10 22L11 41Z',
+ O:'M0 10L9 1L22 0L30 8V33L21 42L8 41L0 34ZM10 14V29L14 33L20 29V13L16 9Z',
+ P:'M1 2L22 0L30 7V21L21 30L11 31V41L0 43ZM11 11V21L17 20L20 17L19 11L16 10Z',
+ Q:'M0 10L9 1L22 0L30 8V31L27 35L33 41L24 46L20 41L8 42L0 34ZM10 14V30L14 33L17 31L13 26L20 22V13L16 9Z',
+ R:'M1 2L22 0L30 7V20L23 26L32 40L21 44L12 29H11V41L0 43ZM11 10V20L18 19L20 15L18 10Z',
+ S:'M0 8L9 1L23 0L30 6L27 14L19 15L17 10H11V15L26 22L30 27L28 36L20 42H6L0 36L2 28L11 27L12 33L19 32V28L3 21L0 17Z',
+ T:'M0 2L32 0L31 11L21 12L20 42L9 43L10 12L0 13Z',
+ U:'M0 2L11 0L10 29L15 33L20 29V2L30 0V34L21 42L8 41L0 34Z',
+ V:'M-1 2L11 0L16 28L21 2L32 0L23 41L8 43Z',
+ X:'M0 3L11 0L16 12L22 1L33 0L22 21L32 40L21 43L15 30L10 41L-1 43L9 21Z',
+ '5':'M2 2L30 0L28 10L12 11L11 17L23 16L30 22V34L22 42H7L0 36L2 28L11 27L12 33L19 32V25L1 26Z',
+ '!':'M0 2L14 0L11 28L2 30ZM1 34L12 33L11 42L1 43Z',
+ '?':'M0 8L8 1L22 0L29 6V17L18 26V29L8 30V22L18 13L16 9L11 10L10 15L0 16ZM8 34L19 33L18 42L8 43Z',
+ ',':'M1 34L11 33L9 44L2 49L4 42H0Z'
+};
+let stamp77=0;
+function lettering77(lines){
+ const id='jtMark'+(++stamp77);
+ const row=(text,i)=>{
+  let x=0;
+  const paths=[...text.toUpperCase()].map((ch,j)=>{
+   if(ch===' '){x+=13;return ''}
+   const [key,mark]=ch.normalize('NFD');
+   const accent=mark==='\u0301'?'M10 -3L17 -12L29 -11L19 -3Z':mark==='\u0302'?'M3 -3L14 -13L26 -5L23 -2L15 -6L9 -2Z':'';
+   const tx=x;x+=({I:12,M:36,'!':14,',':11}[key]||30)+3;
+   return '<path transform="translate('+tx+' '+[0,-1,1,-2,0,1][j%6]+') rotate('+[-3,1,-2,3,0][j%5]+' 15 21)" d="'+faces77[key]+accent+'"/>'
+  }).join('');
+  const w=Math.min(386,x*1.38),k=id+i;
+  return '<g transform="translate('+((420-w)/2+6)+' '+(i*73+18)+') skewX(-9) scale('+w/x+' 1.49)">'+
+   '<defs><g id="'+k+'" fill-rule="evenodd">'+paths+'</g><linearGradient id="'+k+'c" x2=".2" y2="1"><stop stop-color="'+(i?'#fff984':'#fff')+'"/><stop offset=".67" stop-color="'+(i?'#ffe500':'#fff')+'"/><stop offset=".69" stop-color="'+(i?'#ffc400':'#d9f9ff')+'"/><stop offset="1" stop-color="'+(i?'#ff9d00':'#7adaff')+'"/></linearGradient></defs>'+
+   '<use href="#'+k+'" y="7" stroke="#0e0722" stroke-width="7" fill="#0e0722"/><use href="#'+k+'" y="5" stroke="'+(i?'#aa2446':'#51208e')+'" stroke-width="3"/><use href="#'+k+'" stroke="#080620" stroke-width="6"/><use href="#'+k+'" fill="url(#'+k+'c)"/></g>'
+ };
+ return '<svg class="title77" viewBox="0 0 420 '+(lines.length===2?180:107)+'" role="img" aria-label="'+esc(lines.join(' '))+'" stroke-linejoin="round">'+lines.map(row).join('')+'</svg>'
+}
 function cover75(g){
  const copy={
  truth:['Vai encarar','ou passar?'],who:['Quem está','na testa?'],impostor:['Descubra o','infiltrado!'],five:['Três itens','em 5 segundos!'],mime:['Mostre','sem falar!'],bomb:['Passe antes','que exploda!'],cards:['Fuja da','carta bomba!'],blind:['Pare na','hora certa!'],lightning:['Responda','sem repetir!'],friends:['De quem é','o segredo?'],draw:['Desenhe e','adivinhe!'],emoji:['Decifre os','emojis!'],stop:['Uma letra,','mil ideias!'],memory:['Repita a','sequência!']
  }[g.id];
  const rules=g.rules.split(' Em um celular,')[0];
- return '<div class="cover75" style="--tone75:'+g.color+';--shade75:'+g.dark+'"><i class="art" data-art="'+g.id+'"></i><div>'+copy[0]+'<strong>'+copy[1]+'</strong><small>'+g.min+'+ jogadores</small></div></div><details class="rules75"><summary>Como jogar</summary><p>'+esc(rules)+'</p></details>'
+ return '<div class="cover75" style="--tone75:'+g.color+';--shade75:'+g.dark+'"><i class="art" data-art="'+g.id+'"></i><div>'+lettering77(copy)+'<small>'+g.min+'+ jogadores</small></div></div><details class="rules75"><summary>Como jogar</summary><p>'+esc(rules)+'</p></details>'
 }
 function roster75(g){
  showModal(g.name,g.emoji,cover75(g)+'<div id="groupSetup" class="roster75"></div>');
