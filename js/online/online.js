@@ -457,7 +457,7 @@ function judgedAction(s,m,a,text){
 function prepare37(s,secrets){
  const i=s.gallery.length;
  s.challenge=stunt37(s.options,s.challenge);
- s.drawStep='paint';s.lines=[];s.chat=[];s.picking=true;s.clue='';s.prompt=stunts37[s.challenge];s.label='ARTISTA · '+name(s.turn)+' · '+(i+1)+'/'+s.total37;
+ s.drawStep='paint';s.hits37=[];s.submitted=[];s.lines=[];s.chat=[];s.picking=true;s.clue='';s.prompt=stunts37[s.challenge];s.label='ARTISTA · '+name(s.turn)+' · '+(i+1)+'/'+s.total37;
  secrets[s.turn]??={};secrets[s.turn].choices=picks37(s.options)
 }
 function end37(s,m,title){
@@ -483,6 +483,7 @@ function display37(s){
  const draft=Array.from({length:5},(_,i)=>val('prize37'+i));
  const seat=body.querySelector('.vote37')?.dataset.owner;
  let h=onlineHeader()+round(s.prompt,s.detail,'',true);
+ if(s.hits37?.length)h+='<div class="hits37">'+badges37(s.players,s.turn,s.hits37.filter(Boolean))+'<span class="badge37">'+esc(name(s.turn))+' · Artista +'+artist37(s.hits37.length,s.players.length-1)+'</span></div>';
  if(voting)h+=album37(s.gallery,null,eligible?name(me()):'',s.submitted.length+' de '+s.players.length+' votaram');
  else h+=host()?controls(btn('advance37','Próximo artista')):'<p>Aguarde o anfitrião avançar.</p>';
  if(host()&&!demo)h+=controls(btn('abortRound','Voltar ao lobby','ghost'));
@@ -746,8 +747,9 @@ case'draw':case'emoji':{
   else {h+='<div class="hint">Uma tentativa por pessoa.</div>';s.choices.forEach((x,i)=>add('pick'+i,esc(x),()=>pickOnce43(s,'guess',{text:x}),'secondary'))}
   break
  }
- if(s.game==='draw'){h=onlineHeader()+board(artist,s.challenge,(s.gallery.length+1)+'/'+s.total37+' · '+(artist?secret:name(s.turn)),onlineTimer(s),!!s.clue);binds.push(()=>{const c=$('.sketch');c.dataset.owner=me();c.dataset.round=s.round;drawBoard(clone(s.lines),artist?lines=>queueDrawing(s.round,lines):null,s.challenge)})}
- if(!artist){h+=formText('jtGuess','Seu palpite','Enviar palpite');binds.push(()=>bindForm('jtGuess','guess'))}
+ if(s.game==='draw'){h=onlineHeader()+board(artist,s.challenge,(s.gallery.length+1)+'/'+s.total37+' · '+(artist?secret:name(s.turn)),onlineTimer(s),!!s.clue)+'<div id="hits37" class="hits37" aria-live="polite">'+badges37(s.players,s.turn,s.hits37||[])+'</div>';binds.push(()=>{const c=$('.sketch');c.dataset.owner=me();c.dataset.round=s.round;drawBoard(clone(s.lines),artist?lines=>queueDrawing(s.round,lines):null,s.challenge)})}
+ if(!artist&&s.game==='draw'&&s.submitted.includes(me()))h+='<p>Você acertou! Aguarde os outros.</p>';
+ else if(!artist){h+=formText('jtGuess','Seu palpite','Enviar palpite');binds.push(()=>bindForm('jtGuess','guess'))}
  else h+='<p>Os outros jogadores tentam adivinhar no celular.</p>';
  h+='<div id="guessFeed" class="hint">'+guessFeed(s)+'</div>';break;
 }
@@ -857,7 +859,16 @@ if(snapshot.closed){setBody(round('SALA ENCERRADA','Até a próxima!')+controls(
 if(s.game==='draw'&&s.phase==='play'&&['pause','vote'].includes(s.drawStep))return display37(s);
 const canvas=body.querySelector('.sketch');
 if(s.phase==='play'&&s.game==='draw'&&canvas?.dataset.round===s.round&&canvas.dataset.owner===me()){
- if(s.turn!==me()){canvas.lines=s.lines;paint(canvas,s.lines,canvas.fade)}tick37(canvas,(s.deadline-now())/1000,s.duration,s.clue);$('#guessFeed').innerHTML=guessFeed(s);return;
+ if(s.turn!==me()){canvas.lines=s.lines;paint(canvas,s.lines,canvas.fade)}tick37(canvas,(s.deadline-now())/1000,s.duration,s.clue);$('#guessFeed').innerHTML=guessFeed(s);
+ const hits=s.hits37||[],row=$('#hits37');
+ if(row&&row.dataset.count!==String(hits.length)){
+  row.innerHTML=badges37(s.players,s.turn,hits);row.dataset.count=String(hits.length);
+  if(hits.length){
+   const last=hits.at(-1);toast(name(last.id)+' acertou! +'+value37(hits.length-1,last.clean));
+   if(s.submitted.includes(me())&&$('#jtGuess'))$('#jtGuess').replaceWith('Você acertou! Aguarde os outros.')
+  }
+ }
+ return;
 }
 if(s.game==='draw'&&s.phase!=='lobby')modal.scrollTop=0;
 if(s.phase==='lobby')lobbyUI();else if(s.phase==='play')renderPlay(s);else if(s.phase==='result'){if(lastWin!==s.round){lastWin=s.round;if(s.game==='cards'){playCue('snap');playCue('blast')}else playCue(/BOOM/.test(s.prompt)?'boom':verdict(s)==='DERROTA'?'miss':s.prompt==='Tempo esgotado'?'time':'win')}clearInterval(localTimer);setBody(onlineHeader()+info58(s)+round(verdict(s),s.prompt,(s.game==='cards'?'<div class="final-card">'+playingCard(s.revealed.at(-1),'exploded',true,true,true)+'</div>':'')+(s.finalTimes?'':'<p>'+esc(s.detail||'')+'</p>'),true)+(s.finalTimes?watchResults24(s.finalTimes.map(r=>({p:{name:name(r.id)},t:r.t})),s.target,Math.max(0,s.finalTimes.findIndex(r=>r.id===me()))):'')+(s.admin?adminPanel(s):'')+scoreHTML(s)+(demo||host()?(!Object.values(s.guard58||{}).some(g=>g.n>=3)&&available53(s.mode,s.game)?controls(btn(demo?'practiceAgain':'roomAgain','Jogar novamente')):'')+controls(btn('returnLobby','Voltar à sala','ghost')):'<div class="room-wait">Aguardando o anfitrião iniciar a próxima partida.</div>'));bindLeave();if(s.admin)bindElection(s);on('returnLobby',demo?practiceLobby:lobby);
@@ -955,7 +966,7 @@ if(['draw','emoji'].includes(s.game)){
  if(s.game==='draw'&&own){
   if(p.type==='ink'){
    const lines=unpackInk(p.data);
-   if(s.challenge===1&&lines.length>1)return;
+   if(s.challenge===1&&(lines.length>1||lines.some(l=>l[0]>=39&&l[0]<52)))return;
    if(s.challenge===2&&lines.some(l=>l[0]%13!==6&&l[0]%13!==lines[0][0]%13))return;
    s.lines=lines
   }
@@ -967,8 +978,20 @@ if(['draw','emoji'].includes(s.game)){
   s.submitted.push(u);
   if(!correct(m.word,text)){if(s.submitted.length===s.players.length)result(s,'Ninguém acertou!',m.word.split('|')[0]);return}
  }
- if(correct(m.word,text)){award(s,u,s.game==='emoji'?2:1);if(s.game==='draw'){award(s,s.turn);end37(s,m,name(u)+' acertou!');return}result(s,name(u)+' acertou!',m.word.split('|')[0]+(s.game==='draw'?' · Artista e vencedor ganharam um ponto.':' · +2 pontos'))}
- else{s.chat.push({user:u,text});s.chat=s.chat.slice(-5)}
+ if(s.game==='emoji'){award(s,u,2);result(s,name(u)+' acertou!',m.word.split('|')[0]+' · +2 pontos');return}
+ if(s.submitted.includes(u))return;
+ const match=match37(m.word,text);
+ if(match==='hit'){
+  const hits=s.hits37??=[],left=(s.deadline-Date.parse(a.created_at))/1000;
+  const clean=s.options.hints37!=='on'||stage37(left,s.duration)===0;
+  const gain=value37(hits.length,clean);
+  hits.push({id:u,clean});s.submitted.push(u);award(s,u,gain);
+  const all=hits.length===s.players.length-1;
+  award(s,s.turn,all?70:20);
+  s.chat.push({user:u,text:'Acertou! +'+gain});
+  if(all)end37(s,m,'Todos acertaram!')
+ }else s.chat.push({user:u,text:match==='near'?'Quase! Confira a escrita.':text});
+ s.chat=s.chat.slice(-5);
  return
 }
 if(p.type==='chat'&&['who','mime','impostor'].includes(s.game)&&(s.game!=='impostor'||s.step==='clues')&&text){s.chat.push({user:u,text:text.slice(0,100)});s.chat=s.chat.slice(-20);return}

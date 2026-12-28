@@ -38,27 +38,96 @@ function board(writable,k=0,tag='',clock='',hints=false){
  const canvas='<canvas class="sketch" width="800" height="560" aria-label="Desenho da rodada"></canvas>';
  if(!tag)return canvas;
  const tool=(id,label,icon)=>'<button type="button" id="'+id+'37" title="'+label+'" aria-label="'+label+'">'+icon+'</button>';
- return '<section class="easel37"><div class="caption37"><strong>'+esc(tag)+'</strong>'+clock+'</div>'+(k?'<div class="rule37">'+esc(stunts37[k])+'</div>':'')+(hints?'<div id="clue37"></div>':'')+'<div class="desk37">'+canvas+(writable?'<div class="tools37"><div class="palette">'+colors37.map((x,i)=>i===6?'':'<button aria-label="'+names37[i]+'" data-color="'+i+'" style="background:'+x+'" aria-pressed="'+(!i)+'"></button>').join('')+'</div><div class="toolsRow37">'+tool('erase','Borracha','⌫')+['Fino','Médio','Grosso'].map((n,i)=>'<button data-size="'+i+'" aria-label="'+n+'" aria-pressed="'+(i===1)+'"><i style="width:'+(5+6*i)+'px"></i></button>').join('')+'</div><div class="toolsRow37">'+tool('undo','Desfazer','↶')+tool('redo','Refazer','↷')+tool('clear','Limpar desenho','Limpar')+'</div></div>':'')+'</div><div class="quip37" aria-live="polite"></div><details class="react37"><summary>Reações rápidas</summary><div>'+quips37.map((x,i)=>'<button data-quip="'+i+'">'+pin24([0,9,2,8,16,7][i])+esc(x)+'</button>').join('')+'</div></details></section>'
+ return '<section class="easel37"><div class="caption37"><strong>'+esc(tag)+'</strong>'+tool('zoom','Ampliar quadro',artIcon37('M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15'))+clock+'</div>'+(k?'<div class="rule37">'+esc(stunts37[k])+'</div>':'')+(hints?'<div id="clue37"></div>':'')+'<div class="desk37">'+canvas+(writable?'<div class="tools37"><div class="palette">'+colors37.map((x,i)=>i===6?'':'<button aria-label="'+names37[i]+'" data-color="'+i+'" style="background:'+x+'" aria-pressed="'+(!i)+'"></button>').join('')+'</div><div class="toolsRow37">'+artTools37.map(([label,path],i)=>tool('art'+i,label,artIcon37(path))).join('')+'</div><div class="toolsRow37">'+tool('erase','Borracha',artIcon37('M3 14 14 3 22 11 12 21H10Z M8 9 16 17 M11 21H22'))+['Fino','Médio','Grosso'].map((n,i)=>'<button data-size="'+i+'" aria-label="'+n+'" aria-pressed="'+(i===1)+'"><i style="width:'+(5+6*i)+'px"></i></button>').join('')+'</div><div class="toolsRow37">'+tool('undo','Desfazer','↶')+tool('redo','Refazer','↷')+tool('clear','Limpar desenho','Limpar')+'</div></div>':'')+'</div><div class="quip37" aria-live="polite"></div><details class="react37"><summary>Reações rápidas</summary><div>'+quips37.map((x,i)=>'<button data-quip="'+i+'">'+pin24([0,9,2,8,16,7][i])+esc(x)+'</button>').join('')+'</div></details></section>'
+}
+// Legacy ink 0..38, bucket 39..51, then 39 color/width combinations per shape.
+const artTools37=[
+ ['Pincel','M5 15 16 4Q20 0 21 5L10 17M5 15Q2 15 3 21Q10 22 10 17Z'],
+ ['Balde de tinta','M4 12 13 3 22 12 13 21Z M5 12H21 M4 2 12 10 M3 17Q0 22 4 22Q7 22 3 17'],
+ ['Linha reta','M4 20 20 4 M3 18V21H6 M18 3H21V6'],
+ ['Quadrado','M4 4H20V20H4Z'],
+ ['Círculo','M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0']
+];
+function artIcon37(path){
+ return '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
+}
+function fill37(g,x,y,color){
+ // Iterative 4-connected flood fill, marking pixels before queuing them.
+ const image=g.getImageData(0,0,800,560),pixels=new Uint32Array(image.data.buffer);
+ const start=Math.min(559,y)*800+Math.min(799,x),target=pixels[start];
+ const rgb=parseInt(colors37[color].slice(1),16);
+ const value=new Uint32Array(new Uint8Array([rgb>>16,rgb>>8,rgb,255]).buffer)[0];
+ if(value===target)return;
+ const stack=new Int32Array(pixels.length);let count=0;
+ function add(i){if(pixels[i]===target){pixels[i]=value;stack[count++]=i}}
+ add(start);
+ while(count){
+  const i=stack[--count];
+  if(i%800)add(i-1);
+  if(i%800!==799)add(i+1);
+  add(i-800);add(i+800)
+ }
+ g.putImageData(image,0,0)
 }
 function paint(c,lines,fade=1){
  const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,800,560);g.lineCap=g.lineJoin='round';
- for(const l of lines){
-  if(!l||l.length<3)continue;
-  const color=l[0]%13,size=[1,0,2][Math.floor(l[0]/13)]??1;
+ // Keep a single checkpoint per board so live strokes do not replay every fill.
+ const mark=c.fillCheckpoint;
+ let start=0;
+ if(mark&&mark.n<=lines.length&&packInk(lines.slice(0,mark.n))===mark.key){
+  g.putImageData(mark.image,0,0);start=mark.n
+ }else c.fillCheckpoint=null;
+ let last=-1;
+ for(let i=lines.length-1;i>=start;i--)if(lines[i][0]>=39&&lines[i][0]<52){last=i;break}
+ for(let i=start;i<lines.length;i++){
+  const l=lines[i];if(!l||l.length<3)continue;
+  const [code,x,y,u=x,v=y]=l,color=code%13;
+  if(code>=39&&code<52){
+   fill37(g,x,y,color);
+   if(i===last)c.fillCheckpoint={n:i+1,key:packInk(lines.slice(0,i+1)),image:g.getImageData(0,0,800,560)};
+   continue
+  }
+  const style=code<39?code:(code-52)%39,size=[1,0,2][Math.floor(style/13)];
   g.strokeStyle=colors37[color];g.lineWidth=(color===6?[18,42,82]:[4,10,23])[size];
-  g.beginPath();g.moveTo(l[1],l[2]);g.lineTo(l[1]+.1,l[2]);for(let j=3;j+1<l.length;j+=2)g.lineTo(l[j],l[j+1]);g.stroke()
+  g.beginPath();
+  if(code>=130)g.arc(x,y,Math.hypot(u-x,v-y),0,2*Math.PI);
+  else if(code>=91){
+   const side=Math.min(Math.abs(u-x),Math.abs(v-y));
+   g.rect(x,y,Math.sign(u-x)*side,Math.sign(v-y)*side)
+  }else{
+   g.moveTo(x,y);g.lineTo(x+.1,y);
+   for(let j=3;j+1<l.length;j+=2){
+    if(j+3<l.length)g.quadraticCurveTo(l[j],l[j+1],(l[j]+l[j+2])/2,(l[j+1]+l[j+3])/2);
+    else g.lineTo(l[j],l[j+1])
+   }
+  }
+  g.stroke()
  }
  if(fade<1){g.fillStyle='rgba(255,255,255,'+(1-fade)+')';g.fillRect(0,0,800,560)}
 }
 function tick37(c,left,total,hint){
  if(!c?.isConnected)return;
+ c.closest('.easel37')?.classList.toggle('urgent37',left<=10);
  const label=$('#clue37');if(label&&label.textContent!==hint)label.textContent=hint||'';
  if(c.stunt===5){let f=Math.max(0,Math.min(1,left/total));if(f!==c.fade){c.fade=f;paint(c,c.lines,f)}}
 }
 function drawBoard(lines,sendLines,k=0){
  const c=body.querySelector('.sketch');if(!c)return;c.lines=lines;c.stunt=k;paint(c,lines);
  $$('[data-quip]').forEach(b=>b.onclick=()=>{const q=Number(b.dataset.quip);b.closest('details').open=false;if(Date.now()-last23<450)return;last23=Date.now();bubble37(q);channel23?.send({type:'broadcast',event:'cheer',payload:{q}})});
+ const panel=c.closest('.easel37');
+ on('zoom37',()=>{
+  const big=panel.classList.toggle('large37');
+  const label=big?'Reduzir quadro':'Ampliar quadro';
+  $('#zoom37').title=label;$('#zoom37').setAttribute('aria-label',label);
+  $('#zoom37').setAttribute('aria-pressed',big);modal.scrollTop=0;body.scrollTop=0
+ });
  if(!body.querySelector('.tools37'))return;
+ let mode=0,ink=0;
+ const modes=artTools37.map((_,i)=>$('#art'+i+'37'));
+ modes.forEach((b,i)=>{
+  b.disabled=k===1&&i===1;
+  b.onclick=()=>{mode=i;choose(ink)}
+ });
  let color=0,sizes=[1,1],current,pointer,job,redo=[];
  function sync(){
   paint(c,lines,c.fade);if(!sendLines)return;
@@ -67,7 +136,9 @@ function drawBoard(lines,sendLines,k=0){
  }
  const palette=$$('[data-color]');
  function choose(n){
-  if(k===2&&lines.length&&n!==6&&n!==lines[0][0]%13)return;
+  if(k===2&&lines.length&&n!==6)n=lines[0][0]%13;
+  if(n===6)mode=0;else ink=n;
+  modes.forEach((b,i)=>b.setAttribute('aria-pressed',i===mode&&n!==6));
   color=n;palette.forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.color===n);b.disabled=k===2&&!!lines.length&&+b.dataset.color!==lines[0][0]%13});
   $('#erase37').setAttribute('aria-pressed',n===6);$$('[data-size]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.size===sizes[+(color===6)]));
   $('#undo37').disabled=!lines.length;$('#redo37').disabled=!redo.length;$('#clear37').disabled=!lines.length
@@ -82,16 +153,23 @@ function drawBoard(lines,sendLines,k=0){
   if(!current||e.pointerId!==pointer)return;
   const b=c.getBoundingClientRect(),x=Math.max(0,Math.min(800,Math.round(800*(e.clientX-b.left)/b.width))),y=Math.max(0,Math.min(560,Math.round(560*(e.clientY-b.top)/b.height)));
   if(current.length>1&&Math.hypot(x-current.at(-2),y-current.at(-1))<5)return;
+  if(current[0]>=52&&current.length>=5)current.length=3;
   if(lines.reduce((n,l)=>n+l.length,0)>3500){current=null;toast('Quadro cheio. Desfaça um traço.');return}
   current.push(x,y);sync()
  }
  c.onpointerdown=e=>{
   if(current||!e.isPrimary)return;
+  if(k===2&&!lines.length&&color===6)return;
   if(k===1&&lines.length){toast('Um traço só! Desfaça para tentar de novo.');return}
   if(lines.length>=180||lines.reduce((n,l)=>n+l.length,0)>3499){toast('Quadro cheio. Desfaça um traço.');return}
-  pointer=e.pointerId;c.setPointerCapture(pointer);redo=[];current=[color+13*[1,0,2][sizes[+(color===6)]]];lines.push(current);dot(e);choose(color)
+  if(mode===1&&lines.filter(l=>l[0]>=39&&l[0]<52).length>=20)return toast('Limite de 20 preenchimentos. Desfaça um para continuar.');
+  pointer=e.pointerId;c.setPointerCapture(pointer);redo=[];
+  const pen=color+13*[1,0,2][sizes[+(color===6)]];
+  current=[mode===1?39+color:mode>=2?52+39*(mode-2)+pen:pen];
+  lines.push(current);dot(e);choose(color);
+  if(mode===1)current=null
  };
- c.onpointermove=dot;c.onlostpointercapture=c.onpointercancel=c.onpointerup=e=>{if(e.pointerId===pointer&&current){current=null;if(job&&sendLines){clearTimeout(job);job=null;sendLines(lines)}}};choose(0)
+ c.onpointermove=dot;c.onlostpointercapture=c.onpointercancel=c.onpointerup=e=>{if(e.pointerId===pointer&&current){if(e.type==='pointerup')dot(e);current=null;if(job&&sendLines){clearTimeout(job);job=null;sendLines(lines)}}};choose(k===2&&lines.length?lines[0][0]%13:0)
 }
 // Preserve every entry; thin older paths only when the room payload grows.
 function trim37(items){
@@ -155,6 +233,37 @@ function localAwards37(s){
  }
  pass()
 }
+const aliases37={
+ cachorro:['cão','cachorra'],gato:['gata'],cobra:['serpente'],carro:['automóvel'],bicicleta:['bike','bici'],
+ camera:['máquina fotográfica','câmera fotográfica'],telefone:['telefone fixo'],boladefutebol:['bola'],hamburguer:['hamburger'],
+ medico:['médica','doutor','doutora'],professor:['professora'],cozinheiro:['cozinheira','chef'],bombeiro:['bombeira'],
+ cantor:['cantora'],palhaco:['palhaça'],pintor:['pintora'],fotografo:['fotógrafa'],padeiro:['padeira'],
+ juiz:['juíza'],jardineiro:['jardineira'],magico:['mágica'],pescador:['pescadora'],jurassicpark:['Parque dos Dinossauros']
+};
+// Only the host compares the secret. No candidate or secret travels in a hit message.
+function match37(word,text){
+ const key=guessKey(text),words=[guessKey(word),...(aliases37[guessKey(word)]||[]).map(guessKey)];
+ if(words.includes(key))return 'hit';
+ for(const w of words){
+  if(w.length<4||Math.abs(key.length-w.length)>1)continue;
+  let i=0;while(i<w.length&&w[i]===key[i])i++;
+  if(key.length!==w.length){
+   if(key.slice(i+Number(key.length>w.length))===w.slice(i+Number(w.length>key.length)))return 'near'
+  }else if(key.slice(i+1)===w.slice(i+1)||(key[i]===w[i+1]&&key[i+1]===w[i]&&key.slice(i+2)===w.slice(i+2)))return 'near'
+ }
+ return 'miss'
+}
+function value37(rank,noHint){return Math.max(40,100-20*rank)+(noHint?25:0)}
+function artist37(count,total){return 20*count+(count===total&&count?50:0)}
+function badges37(players,artist,hits,interactive=false){
+ return players.map((p,i)=>{
+  if(p.id===artist)return '';
+  const rank=hits.findIndex(h=>h.id===p.id),hit=hits[rank];
+  const tag=interactive?'button':'span';
+  return '<'+tag+' class="badge37'+(hit?' hit37':'')+'" '+(interactive?'type="button" id="correct'+i+'" aria-pressed="'+!!hit+'"':'')+'>'+
+   portrait(p.avatar)+' '+esc(p.name)+(hit?' ✓ +'+value37(rank,hit.clean):'')+'</'+tag+'>'
+ }).join('')
+}
 function local37(){
  const s=gameState,o=s.settings,p=current(),lines=[],total=(o.laps37||1)*s.players.length;
  s.gallery??=[];const index=s.gallery.length,k=s.challenge=stunt37(o,s.challenge),secs=secs37(o,k);
@@ -167,23 +276,45 @@ function local37(){
   picks.forEach((w,i)=>on('topic'+i,()=>go(w)))
  });
  function go(w){
-  setBody(board(true,k,label,timerHTML,o.hints37==='on')+controls(btn('revealIt','Revelar resposta')));
-  drawBoard(lines,null,k);modal.scrollTop=0;
-  const c=$('.sketch'),end=performance.now()+secs*1000;
+  const hits=[],end=performance.now()+secs*1000;
+  let revealed=false,done=false;
+  const marks=()=>'<div class="hits37" id="marks37">'+badges37(s.players,p.id,hits,true)+'</div>';
+  function bindMarks(){
+   s.players.forEach((x,i)=>on('correct'+i,()=>{
+    if(x===p||done)return;
+    const pos=hits.findIndex(h=>h.id===x.id);
+    if(pos>=0)hits.splice(pos,1);
+    else{
+     const clean=o.hints37!=='on'||stage37((end-performance.now())/1000,secs)===0;
+     hits.push({id:x.id,clean});playCue('point')
+    }
+    $('#marks37').innerHTML=badges37(s.players,p.id,hits,true);bindMarks()
+   }))
+  }
+  setBody(board(true,k,label,timerHTML,o.hints37==='on')+'<p>Toque nos nomes na ordem dos acertos.</p>'+marks()+controls(btn('revealIt','Revelar resposta')));
+  drawBoard(lines,null,k);bindMarks();modal.scrollTop=0;
+  const c=$('.sketch');
   const tick=()=>{const left=(end-performance.now())/1000;tick37(c,left,secs,clue37(w,stage37(left,secs)))};
   tick();clockJobs.push(setInterval(tick,250));
   on('revealIt',reveal);countdown(secs,reveal);
   function reveal(){
+   if(revealed)return;revealed=true;
    cleanTimers();modal.scrollTop=0;
    s.gallery.push({artist:p.name,topic:w,ink:packInk(lines)});
-   setBody(round('RESPOSTA',w)+'<p>Quem acertou primeiro?</p>'+controls(...s.players.flatMap((x,i)=>x===p?[]:[btn('correct'+i,esc(x.name),'secondary')]),btn('nobody','Ninguém','ghost')));
-   s.players.forEach((x,i)=>on('correct'+i,()=>endTurn(x)));on('nobody',()=>endTurn(null))
+   setBody(round('RESPOSTA',w)+'<p>Confira os acertos em ordem. Toque de novo para desmarcar.</p>'+marks()+controls(btn('confirm37','Confirmar acertos'),btn('nobody','Ninguém','ghost')));
+   bindMarks();on('confirm37',()=>{if(hits.length)endTurn();else toast('Marque quem acertou ou escolha Ninguém.')});
+   on('nobody',()=>{hits.length=0;endTurn()})
   }
-  function endTurn(x){
-   if(x){points(x,1);points(p,1)}recordRound();nextPlayer();
-   const done=s.gallery.length>=total;
-   finish(x?'Acertou!':'Fim da vez',x?x.name+' e '+p.name+' ganharam 1 ponto cada.':'Ninguém pontuou.',()=>done?localAwards37(s):local37());
-   $('#againGame').textContent=done?'Votar nos desenhos':'Próximo artista';
+  function endTurn(){
+   if(done)return;done=true;
+   const bonus=artist37(hits.length,s.players.length-1);
+   hits.forEach((h,i)=>points(s.players.find(x=>x.id===h.id),value37(i,h.clean)));
+   if(bonus)points(p,bonus);
+   recordRound();nextPlayer();
+   const final=s.gallery.length>=total;
+   const list=hits.map((h,i)=>s.players.find(x=>x.id===h.id).name+' +'+value37(i,h.clean));
+   finish(hits.length?'Acertou!':'Fim da vez',hits.length?[...list,p.name+' (artista) +'+bonus].join(' · '):'Ninguém pontuou.',()=>final?localAwards37(s):local37());
+   $('#againGame').textContent=final?'Votar nos desenhos':'Próximo artista';
    gallery34(s.gallery.slice(-1))
   }
  }

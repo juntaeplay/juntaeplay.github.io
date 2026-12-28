@@ -89,6 +89,15 @@ let letter,localJudge=()=>'',localDecision=()=>'',bindDeck=()=>{};
 const body={querySelector:()=>null};eval(["'use strict';",a.slice(a.indexOf('const blindRange38'),a.indexOf("body.addEventListener('change'")),read('draw37'),read('rounds34'),ex.slice(ex.indexOf('function packInk'),ex.indexOf('function homeExtras')),fun.slice(fun.indexOf('function watch24'),fun.indexOf('function wind24')),read('data'),a.slice(a.indexOf('const D='),a.indexOf('const colors=' )).replace(/, \$=s=>.*$/m,';'),a.slice(a.indexOf('const topics41='),a.indexOf("body.addEventListener('click',e=>{\n const b=e.target.closest('[data-stop41]")),ex.slice(0,ex.indexOf('function drawBoard')),ex.slice(ex.indexOf('function couchGame'),ex.indexOf('function tvPair')),read('party').replace('function bindDeck','function bindDeck2').replace('function localJudge','function localJudge2').replace('function localDecision','function localDecision2').replace('function checkpoint','function checkpoint2'),a.split('\n').filter(x=>/^function (select|btn|round|word)\(|^const controls=/.test(x)).join('\n'),a.slice(a.indexOf('function runGame'),a.indexOf('const conf=')),fun.slice(0,fun.indexOf('function avatarVotes')),js.slice(js.indexOf('const now='),js.indexOf('let reconnecting')),js.slice(js.indexOf('const inPerson53'),js.indexOf('function modeInfo')),js.slice(js.indexOf('function fiveLeader'),js.indexOf('async function lobby')),js.slice(js.indexOf('function finishVotes'),js.indexOf('async function poll')),js.slice(js.indexOf('const stop45='),js.indexOf('function practiceBot')),js.slice(js.indexOf('let demo=null'),js.indexOf('function seatBar')), `
 let sending=false;const toast=msg=>assert.fail(msg);let calls=0;updateState=async(s,secs)=>{calls++;snapshot.state=s;snapshot.hostSecrets=secs};let clockJobs=[],offset=0; const pin24=()=>"",setInterval=()=>1;snapshot23();
 function snapshot23(){
+ assert.equal(match37('avião','aviao'),'hit');
+ assert.equal(match37('cachorro','cão'),'hit');
+ assert.equal(match37('cachorro','cachoro'),'near');
+ assert.equal(match37('cachorro','gato'),'miss');
+ assert.deepEqual([0,1,2,3,4].map(i=>value37(i,false)),[100,80,60,40,40]);
+ assert.equal(artist37(2,3),40);assert.equal(artist37(3,3),110);
+ const ink37=[[0,1,2],[40,20,30],[52,0,0,800,560],[91,1,1,10,10],[130,22,22,35,35]];
+ assert.deepEqual(unpackInk(packInk(ink37)),ink37);
+ assert.deepEqual(unpackInk(packInk([[169,1,2],[40,2,567]])),[]);
  for(const list of [riddles,D.categories,D.bomb,D.secret]){
   let n=new Set(list).size;
   assert.equal(new Set(Array.from({length:n},()=>chooseUnique(list))).size,n);
@@ -100,8 +109,8 @@ function snapshot23(){
    if(g.id==='bomb'){cb.armBomb();assert(html.includes('fuse40'));cb.passBomb();assert(html.includes('fuse40'));assert.equal(gameState.i,1)}
    if(g.id==='blind'){for(let j=0;j<4;j++){cb.startBlind();assert(html.includes('covered'));cb.endBlind();assert(!html.includes('data-elapsed'));cb.nextBlind()}assert.equal(html.split('data-replay').length,5)}
    if(g.id==='truth'){cb.truth();let old=html;cb.redrawTruth();assert.notEqual(html,old)}
-   if(g.id==='draw'){cb.seeWord();assert(html.includes('topic2'));cb.topic0();cb.revealIt();cb.correct1();assert.equal(score.lu,1)}
-   if(g.id==='emoji'){assert(html.includes('pick3'));cb.answerKey();cb.correct1();assert.equal(score.lu,3);cb.correct1();assert.equal(score.lu,3);const old=chooseUnique;chooseUnique=x=>x[0];couchGame();const k=[...html.matchAll(/id="pick(\\d)">([^<]+)/g)].find(m=>m[2]!=='O Rei Leão');assert(k);cb['pick'+k[1]]();assert(html.includes('Ninguém pontuou'));const oldHTML=html;cb.pick0();cb.answerKey();assert.equal(html,oldHTML);chooseUnique=old}
+   if(g.id==='draw'){cb.seeWord();assert(html.includes('topic2'));cb.topic0();cb.revealIt();cb.correct1();cb.confirm37();assert.equal(score.lu,125);assert.equal(score.you,20)}
+   if(g.id==='emoji'){assert(html.includes('pick3'));cb.answerKey();cb.correct1();assert.equal(score.lu,127);cb.correct1();assert.equal(score.lu,127);const old=chooseUnique;chooseUnique=x=>x[0];couchGame();const k=[...html.matchAll(/id="pick(\\d)">([^<]+)/g)].find(m=>m[2]!=='O Rei Leão');assert(k);cb['pick'+k[1]]();assert(html.includes('Ninguém pontuou'));const oldHTML=html;cb.pick0();cb.answerKey();assert.equal(html,oldHTML);chooseUnique=old}
    console.log('local',g.id)
  }
 }
@@ -133,10 +142,14 @@ for(let mode of ['near','remote'])for(let admin of ['','you'])for(let g of D.gam
   seats.forEach((p,i)=>{act(p.id,'vote',{id:i?'you':'ma'});if(i<3){assert(!s.spy34);assert(!s.tally34)}});
   assert.equal(s.tally34[0].n,3);assert.equal(s.phase,'result')
  }
- if(g.id==='draw'){assert.equal(secs.you.choices.length,3);assert(!secs.lu?.choices);let w=secs.you.choices[1];act('lu','guess',{text:w});assert(s.picking);act('you','guess',{text:w});assert(!s.picking);act('you','ink',{data:packInk([[0,12,24]])});act('lu','guess',{text:w});assert.equal(s.scores.lu,1);assert.equal(s.gallery[0].topic,w);
+ if(g.id==='draw'){assert.equal(secs.you.choices.length,3);assert(!secs.lu?.choices);let w=secs.you.choices[1];act('lu','guess',{text:w});assert(s.picking);act('you','guess',{text:w});assert(!s.picking);act('you','ink',{data:packInk([[0,12,24]])});act('lu','guess',{text:w});assert.equal(s.scores.lu,125);assert.equal(s.drawStep,'paint');assert(!s.chat.some(x=>x.text===w));
+ act('lu','guess',{text:w});assert.equal(s.scores.lu,125);
+ const rest=seats.filter(x=>!['lu','you'].includes(x.id));
+ rest.forEach((x,i)=>{act(x.id,'guess',{text:w});assert.equal(s.scores[x.id],105-20*i)});
+ assert.equal(s.scores.you,110);assert.equal(s.gallery[0].topic,w);
  for(let i=1;i<4;i++){
   assert.equal(s.drawStep,'pause');act('lu','advance37');assert.equal(s.drawStep,'pause');act('you','advance37');
-  assert.equal(s.turn,seats[i].id);const word=secs[s.turn].choices[0];act(s.turn,'guess',{text:word});act(s.turn,'ink',{data:packInk([[38,100,100]])});act('you','guess',{text:word});
+  assert.equal(s.turn,seats[i].id);const word=secs[s.turn].choices[0];act(s.turn,'guess',{text:word});act(s.turn,'ink',{data:packInk([[38,100,100]])});seats.filter(x=>x.id!==s.turn).forEach(x=>act(x.id,'guess',{text:word}));
  }
  assert.equal(s.drawStep,'vote');assert.equal(s.gallery.length,4);
  for(const x of seats){act(x.id,'vote37',{row:[0,1,2,3,-1]});act(x.id,'vote37',{row:[1,1,1,1,1]})}
