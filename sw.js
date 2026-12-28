@@ -1,4 +1,4 @@
-const cacheName='juntaeplay-v71-draw2';
+const cacheName='juntaeplay-v71-draw3';
 const shell=[
  "grupo70.webp","bora70.webp",
  "emblemas63.webp","arena64.webp",
@@ -29,7 +29,8 @@ const shell=[
  "css/comic26.css?v=27",
  "css/party28.css?v=32",
  "css/rounds34.css?v=40",
- "css/draw37.css?v=2",
+ "css/desenho72.webp",
+ "css/draw37.css?v=3",
  "js/vendor/vendor-supabase.js",
  "assets/icones/app28-512.png",
  "assets/fontes/assets-lilita.ttf"
