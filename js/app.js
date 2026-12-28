@@ -26,7 +26,7 @@ function setBody(html){
   on('voidLocal',()=>{cleanTimers();if(s.before){score={...s.before.scores};s.teamScores=s.before.teams;s.i=s.before.i;persist()}finish('Rodada anulada','Nenhum ponto nesta rodada.',()=>runGame(activeGame.id))});
  }
 }
-function showModal(title,icon,html){cleanTimers();$('#modalTitle').textContent=title;const artIndex=D.games.findIndex(g=>g.name===title);$('#modalIcon').innerHTML=artIndex>=0?'<i class="art" data-art="'+D.games[artIndex].id+'"></i>':'<i class="glyph '+(icon==='🌐'?'globe':icon==='🏆'?'cup':icon==='👥'?'users':'person')+'"></i>';setBody(html);if(!modal.open)modal.showModal();modal.scrollTop=0}
+function showModal(title,icon,html){cleanTimers();$('#modalTitle').textContent=title;const artIndex=D.games.findIndex(g=>g.name===title);$('#modalIcon').innerHTML=artIndex>=0?'<i class="art" data-art="'+D.games[artIndex].id+'"></i>':'<i class="glyph '+(icon==='🌐'?'globe':icon==='🏆'?'cup':icon==='👥'?'users':'person')+'"></i>';setBody(html);if(!modal.open)modal.showModal();modal.scrollTop=0;body.scrollTop=0}
 function closeModal(){cleanTimers();activeGame=null;gameState=null;if(modal.open)modal.close()}
 modal.addEventListener('cancel',e=>{e.preventDefault();closeModal()});modal.addEventListener('close',()=>{cleanTimers();activeGame=null;gameState=null})
 $('#closeModal').onclick=closeModal;
@@ -108,6 +108,19 @@ function points(p,n){if(!p||!n)return;playCue('point');score[p.id]=(Number(score
 function recordRound(){localRounds++;persist()}
 function addPlayer(name){name=name.trim();if(!name||name.length>25){toast('Digite um nome de até 25 caracteres.');return false}if(group.length>=20){toast('O grupo pode ter até 20 pessoas.');return false}if(group.some(p=>p.name.toLowerCase()===name.toLowerCase())){toast('Esse nome já está no grupo.');return false}const id=globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);group.push({id,name,avatar:group.length,color:group.length%colors.length});persist();return true}
 function playerManager(htmlId='otherPage',resume=null){const target=$('#'+htmlId);target.innerHTML='<div class="page-card"><h2><i class="glyph users"></i>Seu grupo</h2><p>Toque no avatar para trocar. Adicione quem vai jogar neste celular.</p><form id="addPlayer" class="add-row"><input class="textinput" id="newPlayer" placeholder="Nome do jogador" maxlength="25" required><button class="primary" type="submit">Adicionar</button></form><div class="player-list">'+(group.length?group.map(p=>'<div class="player-row"><span class="player-name"><button class="chooseFace" data-avatar="'+esc(p.id)+'" aria-label="Avatar de '+esc(p.name)+'">'+portrait(p.avatar??group.indexOf(p))+'</button><b>'+esc(p.name)+'</b></span><button class="icon-btn" data-remove="'+esc(p.id)+'" aria-label="Remover '+esc(p.name)+'">×</button></div>').join(''):'<div class="notice">Nenhum jogador adicionado. Monte um grupo ou use nomes rápidos.</div>')+'</div>'+controls(btn('quickPlayers','Criar 4 jogadores','secondary'),resume?btn('resumeGame','Continuar'):btn('goGames','Escolher jogo'))+'</div>';
+if(target.classList.contains('roster75')){
+ const need=Math.max(0,activeGame.min-group.length);
+ target.querySelector('h2').textContent=need?'Falta'+(need===1?' ':'m ')+need+(need===1?' jogador':' jogadores'):'Grupo · '+group.length;
+ target.querySelector('.page-card>p').remove();
+ target.querySelector('.player-list .notice')?.remove();
+ const next=target.querySelector('#resumeGame');
+ next.disabled=!!need;
+ next.textContent='Continuar';
+ const quick=target.querySelector('#quickPlayers');
+ quick.textContent=group.length?'+4 rápidos':'Criar 4';
+ quick.hidden=group.length>=20;
+ quick.parentElement.classList.add('dock75');
+}
 $$('[data-avatar]').forEach(b=>b.onclick=()=>{const p=group.find(x=>x.id===b.dataset.avatar);pickIcon(p.avatar??group.indexOf(p),i=>{p.avatar=i;persist();b.innerHTML=portrait(i)})});$('#addPlayer').onsubmit=e=>{e.preventDefault();if(addPlayer(val('newPlayer'))){playerManager(htmlId,resume);$('#newPlayer').focus()}};$$('[data-remove]').forEach(b=>b.onclick=()=>{group=group.filter(p=>p.id!==b.dataset.remove);persist();playerManager(htmlId,resume)});on('quickPlayers',()=>{for(let i=1;i<=4;i++){if(group.length>=20)break;if(!group.some(p=>p.name==='Jogador '+i))addPlayer('Jogador '+i)}playerManager(htmlId,resume)});if(resume)on('resumeGame',resume);else on('goGames',()=>navigate('games'))}
 // Classificação de competição. Pontuações iguais compartilham a mesma posição.
 function classify65(players,points){
@@ -136,10 +149,21 @@ function visibleGames74(){
 function renderGames(){const list=visibleGames74();$('#gameGrid').innerHTML=list.map(g=>{return '<button class="game-card" data-game="'+g.id+'" style="--card:'+g.color+';--carddark:'+g.dark+'"><div class="card-art"><span class="player-badge"><i class="glyph users"></i>'+g.min+'+</span><i class="art" data-art="'+g.id+'"></i></div><div class="card-body"><h3>'+esc(g.name)+'</h3><i class="start-icon"></i></div></button>'}).join('');$$('[data-game]').forEach(b=>b.onclick=()=>setupGame(b.dataset.game));$$('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter))}
 function navigate(p){page=p;$$('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===p));let gamePages=['home','games','party','quick'].includes(p);$('#homeTop').classList.toggle('hidden',p!=='home');$('#gameSection').classList.toggle('hidden',!gamePages);$('#otherPage').classList.toggle('hidden',gamePages);$('#categoryHeader').classList.toggle('hidden',p==='home');if(gamePages){filter=p==='party'?'party':p==='quick'?'quick':'all';$('#categoryTitle').textContent=({games:'9 jogos em um celular',party:'Jogos para beber',quick:'Rodadas rápidas'})[p]||'';renderGames()}else if(p==='players')playerManager();else if(p==='scores')scoreboard();$('.shell').scrollTo({top:0,behavior:'auto'})}
 $$('[data-page]').forEach(b=>b.onclick=()=>navigate(b.dataset.page));$('#showAll').onclick=()=>setupGame(rand(visibleGames74()).id);$('#brand').onclick=()=>navigate('home');$('#playerBtn').onclick=()=>navigate('players');$('#randomBtn').onclick=()=>navigate('games');$$('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;renderGames()});
+function cover75(g){
+ const copy={
+ truth:['Vai encarar','ou passar?'],who:['Quem está','na testa?'],impostor:['Descubra o','infiltrado!'],five:['Três itens','em 5 segundos!'],mime:['Mostre','sem falar!'],bomb:['Passe antes','que exploda!'],cards:['Fuja da','carta bomba!'],blind:['Pare na','hora certa!'],lightning:['Responda','sem repetir!'],friends:['De quem é','o segredo?'],draw:['Desenhe e','adivinhe!'],emoji:['Decifre os','emojis!'],stop:['Uma letra,','mil ideias!'],memory:['Repita a','sequência!']
+ }[g.id];
+ const rules=g.rules.split(' Em um celular,')[0];
+ return '<div class="cover75" style="--tone75:'+g.color+';--shade75:'+g.dark+'"><i class="art" data-art="'+g.id+'"></i><div>'+copy[0]+'<strong>'+copy[1]+'</strong><small>'+g.min+'+ jogadores</small></div></div><details class="rules75"><summary>Como jogar</summary><p>'+esc(rules)+'</p></details>'
+}
+function roster75(g){
+ showModal(g.name,g.emoji,cover75(g)+'<div id="groupSetup" class="roster75"></div>');
+ playerManager('groupSetup',()=>setupGame(g.id))
+}
 function setupGame(id){const g=D.games.find(x=>x.id===id);if(!g)return;
 if(!shared74.has(id))return window.multiplayer74(g);
 activeGame=g;gameState=null;
-if(group.length<g.min){showModal(g.name,g.emoji,'<p>'+esc(g.rules)+'</p><div class="notice">Este jogo precisa de pelo menos '+g.min+' jogador(es). Monte seu grupo abaixo.</div><div id="groupSetup"></div>');playerManager('groupSetup',()=>{if(group.length>=g.min)setupGame(id);else toast('Adicione pelo menos '+g.min+' jogadores.')});return}
+if(group.length<g.min)return roster75(g);
 let opts='';if(id==='truth')opts=select('level','Nível',[['leve','Leve'],['medio','Médio'],['intenso','Intenso']], 'leve');
 if(id==='who'||id==='mime'){opts=select('category','Categoria',['Todas',...Object.keys(D.words)],'Todas')+select('duration','Tempo por rodada',[[30,'30 segundos'],[60,'60 segundos'],[90,'90 segundos']],60)}
 if(id==='stop')opts=select('duration','Tempo da rodada',[[60,'1 minuto'],[90,'1 minuto e 30 segundos'],[120,'2 minutos']],90)+picker41();
@@ -148,12 +172,17 @@ if(id==='lightning')opts=lightningPicker('duration');
 if(id==='cards')opts=deckPicker('deckSize',group.length);
 if(id==='bomb')opts=select('duration','Duração máxima (secreta)',[[20,'Curta · até 20s'],[40,'Normal · até 40s'],[60,'Longa · até 60s']],40);
 if(id==='draw')opts=setup37();if(id==='emoji'){const [,label,values,def]=localOptions[id];opts=select('duration',label,values.map(v=>[v,v+' segundos']),def)}
-opts+=adminPicker(g,group);showModal(g.name,g.emoji,guide(g)+(opts?'<details class="adjust" '+(['cards','draw','blind','stop'].includes(id)?'open':'')+'><summary>Ajustes da partida</summary><div class="setup">'+opts+'</div></details>':'')+'<div class="turn"><span><i class="glyph users"></i> '+group.length+' no grupo</span><span>'+esc(g.players)+'</span></div>'+(g.kind==='party'?'<div class="hint">Penalidades são simbólicas: pontos, ou uma brincadeira voluntária. Bebidas nunca são obrigatórias.</div>':'')+controls(btn('editGroup','Editar grupo','ghost'),btn('startGame','COMEÇAR')));
+opts+=adminPicker(g,group);
+showModal(g.name,g.emoji,cover75(g)+
+ '<div class="team75"><i class="glyph users"></i>'+group.length+' no grupo'+btn('editGroup','Editar','ghost')+'</div>'+
+ (opts?'<details class="adjust tweaks75"><summary>Ajustes da partida</summary><div class="setup">'+opts+'</div></details>':'')+
+ (g.kind==='party'?'<div class="hint">Penalidades simbólicas. Bebidas nunca são obrigatórias.</div>':'')+
+ '<div class="dock75">'+btn('startGame','Começar')+'</div>');
 if(localOptions[id]){
  const el=$('#'+localOptions[id][0]),v=load('jt-prefs',{})[id];
  if(el&&Array.from(el.options).some(o=>o.value===String(v)))el.value=v
 }
-on('editGroup',()=>{showModal('Seu grupo','👥','<div id="groupSetup"></div>');playerManager('groupSetup',()=>setupGame(id))});on('startGame',()=>{const settings=id==='draw'?prefs37():{topics41:id==='stop'?readStop41():[],level:val('level'),category:val('category'),duration:Number(val('duration')),target:readGoal38(),deckSize:Number(val('deckSize'))};gameState={admin:group.find(p=>p.id===val('fixedAdmin')),players:[...group],i:0,settings,used:[]};runGame(id)})}
+on('editGroup',()=>roster75(g));on('startGame',()=>{const settings=id==='draw'?prefs37():{topics41:id==='stop'?readStop41():[],level:val('level'),category:val('category'),duration:Number(val('duration')),target:readGoal38(),deckSize:Number(val('deckSize'))};gameState={admin:group.find(p=>p.id===val('fixedAdmin')),players:[...group],i:0,settings,used:[]};runGame(id)})}
 function word(){const c=gameState.settings.category;return chooseUnique(c==='Todas'||!c?Object.values(D.words).flat():D.words[c])}
 function current(){return gameState.players[gameState.i%gameState.players.length]}
 function nextPlayer(){gameState.i=(gameState.i+1)%gameState.players.length}
