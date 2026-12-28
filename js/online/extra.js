@@ -1,7 +1,7 @@
 'use strict';
 window.GAME_DATA.games.splice(0,0,
 {id:'friends',name:'Quiz da Amizade',emoji:'❓',players:'3+ jogadores',min:3,kind:'classic',color:'#ff70cd',dark:'#6c1bc1',rules:'Cada pessoa escreve um fato sobre si. A cada fato, todos votam. O grupo vê quem votou em quem e só então descobre o autor. Cada acerto vale 1 ponto, exceto no seu próprio fato.'},
-{id:'draw',name:'Desenho Maluco',emoji:'🎨',players:'2+ jogadores',min:2,kind:'classic',color:'#2ee8d7',dark:'#2553b5',rules:'O artista deve desenhar sem escrever. Quem acertar primeiro e o artista ganham um ponto cada. Em um celular, mostre o desenho ao grupo e marque quem acertou.'},
+{id:'draw',name:'Desenho Maluco',emoji:'🎨',players:'2+ jogadores',min:2,kind:'classic',color:'#2ee8d7',dark:'#2553b5',rules:'O artista deve desenhar sem escrever. Acertos em ordem valem 100, 80, 60 e depois 40 pontos. Antes da primeira letra ou com dicas desligadas, ganhe mais 25. O artista recebe 20 por acerto e mais 50 se todos acertarem. Em um celular, toque nos nomes na ordem dos acertos.'},
 {id:'emoji',name:'Batalha de Emojis',emoji:'😆',players:'2+ jogadores',min:2,kind:'classic',fast:true,color:'#ffb044',dark:'#e64475',rules:'Decifre o filme, a música ou a expressão antes do fim do tempo. Escolha entre quatro respostas. O primeiro a acertar ganha 2 pontos. Em um celular, todos falam e o grupo marca o vencedor.'});
 const portraits=['Raposa','Axolote','Panda','Juntaê','Leão','Gata','Sapo','Robô','Papagaio','Panda vermelho','Astronauta','Tubarão','Girassol','Guaxinim','Dragão','Abelha','Dinossauro','Alien','Pinguim','Coelha','Macaco','Tigre','Capivara','Arara','Lia','Caio','Bia','Davi','Theo','Iara','Rui','Dora','Maya','Hugo','Clara','Alice','Bruno','André','Otávio','Nina','Luana','Sara','Tainá','Mel','Carol','Vivi','Laura','Vinícius','Ítalo','Pedro','Lucas','Gabriel','Rafael','Felipe','Daniel','Luís'];
 // Keep saved IDs stable across local profiles, rooms and TV.
@@ -122,7 +122,8 @@ function tvWatch(key,data){
 function packInk(lines){return lines.map(l=>l.map(n=>String.fromCharCode(128+Math.max(0,Math.min(n,800)))).join('')).join('|')}
 function unpackInk(v){
  if(typeof v!=='string'||v.length>3800)return [];
- return v.split('|').map(x=>Array.from(x,t=>t.charCodeAt(0)-128)).filter(l=>l.length>=3&&l.length%2===1&&l[0]<39&&l.every(n=>n>=0&&n<=800))
+ let fills=0;
+ return v.split('|').map(x=>Array.from(x,t=>t.charCodeAt(0)-128)).filter(l=>l.length>=3&&l.length%2===1&&l[0]<169&&l.every((n,i)=>n>=0&&n<=(i%2||!i?800:560))&&(l[0]<39||(l[0]<52?l.length===3&&++fills<=20:l.length<=5)))
 }
 
 function homeExtras(){
