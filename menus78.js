@@ -148,19 +148,13 @@
    glyphs.push({base,m,w,x});x+=w+4
   }
   const id='boraTitle'+(++seq), ink='#0d061b';
-  const svg=tag('svg',{'aria-hidden':'true',focusable:'false',class:'boraArt',preserveAspectRatio:'xMidYMid meet'});
+  const svg=tag('svg',{'aria-hidden':'true',focusable:'false',class:'boraArt',preserveAspectRatio:mode==='head'?'xMinYMid meet':'xMidYMid meet'});
   const defs=tag('defs',{},svg);
   for(const [key,colors] of [['ice',['#fff','#fff','#d6f6ff','#68cbff']],['sun',['#fff966','#ffe800','#ffbd05','#ff8100']]]){
    const g=tag('linearGradient',{id:id+key,x1:'0%',y1:'0%',x2:'22%',y2:'100%'},defs);
    colors.forEach((c,i)=>tag('stop',{offset:['0%','70%','71%','100%'][i],'stop-color':c},g))
   }
-  const long=mode==='head'&&x>925;
-  let split=0;
-  if(long)for(let i=1;i<glyphs.length;i++){
-   const a=glyphs[i-1],b=glyphs[i];
-   if(b.x-a.x-a.w>20&&(!split||Math.abs(b.x-x/2)<Math.abs(glyphs[split].x-x/2)))split=i
-  }
-  const rows=split?[glyphs.slice(0,split),glyphs.slice(split)]:[glyphs];
+  const rows=[glyphs];
   const widths=rows.map(row=>row.at(-1).x+row.at(-1).w-row[0].x);
   const width=Math.max(...widths);
   svg.setAttribute('viewBox','-25 -38 '+(width+55)+' '+(185+rows.length*137-137));
@@ -169,7 +163,7 @@
    const layer=tag('g',{transform:'translate(0 '+dy+')','stroke-linejoin':'round','stroke-width':stroke,stroke:color||'none','fill-rule':'evenodd'},svg);
    rows.forEach((row,r)=>row.forEach(({base,m,x,w},i)=>{
     const px=x-row[0].x+(width-widths[r])/2,py=r*137+[2,-2,3,-1][i%4];
-    const gold=mode==='sun'||r===1||(mode==='head'&&!split&&text.includes(' ')&&i>=row.length-text.split(' ').at(-1).length);
+    const gold=mode==='sun'||(mode==='head'&&text.includes(' ')&&i>=row.length-text.split(' ').at(-1).length);
     const group=tag('g',{transform:'translate('+(px+8)+' '+py+') skewX(-9) rotate('+[-3,2,-2,1][i%4]+' '+w/2+' 50)',fill:color||'url(#'+id+(gold?'sun':'ice')+')'},layer);
     tag('path',{d:letters[base]},group);
     if(m)tag('path',{d:marks[m],transform:'translate('+w/2+' 0)'},group)
@@ -181,6 +175,9 @@
  style.textContent=`
  body .boraLetter.boraLetter.boraLetter{position:relative;color:transparent!important;-webkit-text-fill-color:transparent!important;-webkit-text-stroke:0!important;text-shadow:none!important;filter:none!important;transform:none!important}
  .boraArt{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+ #modal:has(.cover75) .modal-head #modalIcon{display:none!important;background:none!important}
+ #modal .modal-head #modalTitle{text-align:left;flex:1 1 0;min-width:0}
+ #modal .modal-head #closeModal{margin-left:auto}
  #modal .modal-head #modalTitle.boraLetter{flex:1 1 0;min-width:0;height:clamp(45px,13vw,65px);font-size:0;padding:0;margin:0}
  #modalBody .cover75>div>.boraLetter{width:100%;height:clamp(31px,6.4dvh,55px);font-size:0;line-height:0}
  #modalBody .cover75>div:has(.boraLetter){gap:0;transform:rotate(-3deg);grid-template-columns:minmax(0,1fr)}
