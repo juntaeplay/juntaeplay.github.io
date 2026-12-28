@@ -1,4 +1,4 @@
-const cacheName='juntaeplay-v71-draw3';
+const cacheName='juntaeplay-v73-race1';
 const shell=[
  "grupo70.webp","bora70.webp",
  "emblemas63.webp","arena64.webp",
@@ -12,12 +12,12 @@ const shell=[
  "js/minigames/data.js?v=24",
  "js/vendor/vendor-qr.js",
  "js/minigames/rounds34.js?v=40",
- "js/minigames/draw37.js?v=45",
+ "js/minigames/draw37.js?v=73",
  "js/online/extra.js?v=44",
  "js/minigames/party.js?v=40",
  "js/app.js?v=65",
  "js/minigames/fun.js?v=46",
- "js/online/online.js?v=63",
+ "js/online/online.js?v=73",
  "css/arcade.css?v=20",
  "css/flash.css?v=20",
  "css/extra.css?v=20",
@@ -30,7 +30,7 @@ const shell=[
  "css/party28.css?v=32",
  "css/rounds34.css?v=40",
  "css/desenho72.webp",
- "css/draw37.css?v=3",
+ "css/draw37.css?v=73",
  "js/vendor/vendor-supabase.js",
  "assets/icones/app28-512.png",
  "assets/fontes/assets-lilita.ttf"
