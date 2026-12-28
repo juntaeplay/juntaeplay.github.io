@@ -1,4 +1,4 @@
-const cacheName='juntaeplay-v71-android';
+const cacheName='juntaeplay-v71-prefs';
 const shell=[
  "grupo70.webp","bora70.webp",
  "emblemas63.webp","arena64.webp",
