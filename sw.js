@@ -1,4 +1,4 @@
-const cacheName='juntaeplay-v73-race1';
+const cacheName='juntaeplay-v74-local1';
 const shell=[
  "grupo70.webp","bora70.webp",
  "emblemas63.webp","arena64.webp",
@@ -15,9 +15,9 @@ const shell=[
  "js/minigames/draw37.js?v=73",
  "js/online/extra.js?v=44",
  "js/minigames/party.js?v=40",
- "js/app.js?v=65",
+ "js/app.js?v=74",
  "js/minigames/fun.js?v=46",
- "js/online/online.js?v=73",
+ "js/online/online.js?v=74",
  "css/arcade.css?v=20",
  "css/flash.css?v=20",
  "css/extra.css?v=20",

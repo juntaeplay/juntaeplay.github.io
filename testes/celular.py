@@ -13,9 +13,15 @@ with sync_playwright() as w:
  p.on('response',lambda r:errors.append(r.url) if r.status>=400 else None)
  p.route('https://**',lambda route:route.abort())
  p.goto('http://127.0.0.1:'+str(server.server_port))
+ assert p.locator('#gameGrid [data-game]').count()==14
+ for game in ['friends','draw','emoji','memory','stop']:
+  p.click('[data-game="'+game+'"]')
+  assert p.locator('#nearRoom').is_visible() and p.locator('#farRoom').is_visible()
+  assert not p.locator('#startGame').count()
+  p.click('#closeModal')
  p.click('#randomBtn')
  p.locator("#gameGrid [data-game]").first.wait_for()
- assert p.locator("#gameGrid [data-game]").count()==14
+ assert set(p.locator('#gameGrid [data-game]').evaluate_all('els=>els.map(e=>e.dataset.game)'))==set('truth who impostor five mime bomb cards blind lightning'.split())
  assert not errors,errors
  # Sala em memória, sem tocar no Supabase nem publicar os auxiliares no jogo.
  from pathlib import Path

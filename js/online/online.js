@@ -48,7 +48,14 @@ function roomChoice57(mode,...choices){
  return choices.find(id=>list.some(([key])=>key===id))||(mode==='near'?'truth':'emoji')
 }
 function modeInfo(mode){return mode==='near'?'14 jogos para quem está no mesmo lugar. Cada um entra com o código no próprio celular.':'9 jogos para jogar de onde estiver. Usem o chat quando disponível.'}
-function chooseOnline(mode){preferredMode=mode;return openOnline()}
+let requested74=null;
+function chooseOnline(mode,game=null){preferredMode=mode;requested74=game;return openOnline()}
+window.multiplayer74=g=>{
+ const option=(mode,id,desc)=>available53(mode,g.id)?'<div class="round-card">'+btn(id,modeTitle(mode),mode==='near'?'primary':'secondary')+'<p>'+desc+'</p></div>':'';
+ showModal(g.name,g.emoji,'<p>Cada jogador usa seu próprio celular.</p>'+option('near','nearRoom','Todos no mesmo lugar.')+option('remote','farRoom','Cada um joga de onde estiver.'));
+ on('nearRoom',()=>chooseOnline('near',g.id));
+ on('farRoom',()=>chooseOnline('remote',g.id))
+};
 function chooseRoomType(){
  showModal('Como vão jogar?','🌐','<div class="round-card">'+btn('nearRoom','Juntos')+'<p>'+modeInfo('near')+'</p></div><div class="round-card">'+btn('farRoom','À distância','secondary')+'<p>'+modeInfo('remote')+'</p></div>');
  on('nearRoom',()=>chooseOnline('near'));on('farRoom',()=>chooseOnline('remote'));
@@ -1130,12 +1137,12 @@ if(changed)await updateState(state,secrets);else render()}else render()}catch(e)
  failures60++;backoff60=Date.now()+Math.min(8000,500*2**Math.min(failures60,4));
  reconnecting=true;if(!$('#jtLost'))body.insertAdjacentHTML('afterbegin','<div class="notice" id="jtLost">Reconectando à sala…</div>');
  const t=$('#roomError');if(t)t.textContent='Conexão instável: '+e.message;else if(!snapshot){setBody('<p class="room-error">'+esc(e.message)+'</p>'+controls(btn('backOnline','Voltar','ghost')));on('backOnline',()=>{save('ff-room-'+me(),null);roomId=null;openOnline()})}}}finally{polling=false;if(roomOpen&&target===roomId&&!demo)presence60();if(queued43){queued43=false;syncSoon43()}}}
-async function enterRoom(id,initialMode){const session=++session61;failures60=backoff60=0;reconnecting=false;ms60=null;sessionStorage.setItem('jt-active',JSON.stringify({id,uid:me()}));if(location.hash)history.replaceState(null,'',location.pathname+location.search);roomId=id;snapshot=null;restoreAttempt46();save('ff-room-'+me(),id);showModal('Sala online','🌐','<div class="room-wait">Conectando à sala…</div><p id="roomError" class="room-error"></p>');roomOpen=true;lastRender='';clearInterval(interval);if(navigator.onLine===false){reconnecting=true;presence60()}
+async function enterRoom(id,initialMode){const selected74=requested74;requested74=null;const session=++session61;failures60=backoff60=0;reconnecting=false;ms60=null;sessionStorage.setItem('jt-active',JSON.stringify({id,uid:me()}));if(location.hash)history.replaceState(null,'',location.pathname+location.search);roomId=id;snapshot=null;restoreAttempt46();save('ff-room-'+me(),id);showModal('Sala online','🌐','<div class="room-wait">Conectando à sala…</div><p id="roomError" class="room-error"></p>');roomOpen=true;lastRender='';clearInterval(interval);if(navigator.onLine===false){reconnecting=true;presence60()}
 if(initialMode)try{
  const initial=await rpc('junta_sync',{p_room:id,p_avatar:myIcon()});
  if(session!==session61||!roomOpen||roomId!==id||demo)return;
  snapshot=initial;
- await updateState({...initial.state,mode:initialMode});
+ await updateState({...initial.state,mode:initialMode,...(selected74&&available53(initialMode,selected74)?{lastGame:selected74}:{})});
 }catch(e){toast('Confira o modo da sala ao reconectar.')}
 if(session!==session61||!roomOpen||demo||roomId!==id)return;
 try{openSync43(id)}catch{signal43=null}
