@@ -200,8 +200,161 @@
   for(const el of page.querySelectorAll('.page-card>h2'))draw(el,'head')
  }
  for(const root of [title,pane,page])new MutationObserver(paint).observe(root,{childList:true});
- new MutationObserver(changes=>{if(changes.some(c=>c.target.id==='mini75'))paint()}).observe(pane,{childList:true,subtree:true});
+ // Observar só o seletor da sala evita inspecionar mudanças de relógio e desenho.
+ let watched79;
+ const coverObserver=new MutationObserver(paint);
+ function watchCover(){
+  const mini=pane.querySelector('#mini75');
+  if(watched79===mini)return;
+  coverObserver.disconnect();watched79=mini;
+  if(mini)coverObserver.observe(mini,{childList:true})
+ }
+ new MutationObserver(watchCover).observe(pane,{childList:true});watchCover();
  const home=document.querySelector('.sectionbar h2');
  if(home)draw(home,'ice');
  paint()
+})();
+
+// Progresso local da turma e progresso da conta calculado a partir das estatísticas.
+(()=>{
+ const localKey='jt79-turma';
+ function history(){
+  const saved=load(localKey,null);
+  return saved&&Number.isSafeInteger(saved.n)&&saved.n>=0&&Array.isArray(saved.games)?saved:{n:Math.max(0,Number(localRounds)||0),games:[]}
+ }
+ const oldRound=recordRound;
+ recordRound=function(){
+  const h=history();oldRound();h.n++;
+  if(activeGame?.id&&!h.games.includes(activeGame.id))h.games.push(activeGame.id);
+  save(localKey,h)
+ };
+ window.jtResult79=(s,id)=>{
+  if(s.game!=='memory'||!s.players.some(p=>p.id===id))return;
+  const key='jt79-memory-'+id;
+  if(s.completions>load(key,0))save(key,s.completions)
+ };
+ function journey(n,w,games,online){
+  const xp=n*10+w*5,level=1+Math.floor(xp/100);
+  const prizes=[[3,'Estreia',n,1,'rodada'],[4,'Maratona',n,10,'rodadas'],[7,'Explorador',games,3,'jogos'],[0,'Veterano',n,50,'rodadas']];
+  if(online)prizes.push([5,'Pódio',w,1,'vitória'],[6,'Campeão',w,10,'vitórias']);
+  const done=prizes.filter(([, ,v,max])=>v>=max).length;
+  return '<details class="journey79"><summary>'+icon64(online?4:3)+'<span>'+(online?'Conta online':'Turma local')+' · Nível '+level+'<progress aria-label="XP no nível" max="100" value="'+xp%100+'"></progress></span><b>'+xp+' XP</b></summary><p>'+done+' de '+prizes.length+' conquistas · '+(100-xp%100)+' XP para subir</p><div>'+prizes.map(([i,name,v,max,unit])=>'<article class="'+(v>=max?'won79':'')+'">'+icon64(i)+'<strong>'+name+'</strong><small>'+(v>=max?'✓ ':'')+Math.min(v,max)+'/'+max+' '+unit+'</small></article>').join('')+'</div><p>+10 XP por rodada'+(online?' e +5 por vitória. Dados da sua conta.':'. Salvo neste aparelho. A variedade de jogos conta a partir desta atualização.')+'</p></details>'
+ }
+ const stats=stats64;
+ stats64=function(area,rows){
+  stats(area,rows);
+  const sum=k=>rows.reduce((a,r)=>a+Math.max(0,Number(r[k])||0),0);
+  area.insertAdjacentHTML('afterbegin',journey(sum('rodadas'),sum('vitorias'),rows.filter(r=>r.rodadas>0).length,true))
+ };
+ const profile=profilePanel;
+ profilePanel=function(){
+  profile();
+  const h=history();
+  $('.playerBanner')?.insertAdjacentHTML('afterend',journey(h.n,0,h.games.length,false))
+ };
+ on("accountBtn",profilePanel);on("mobileAccount",profilePanel);
+ // Novos temas e desafios.
+ const packs={
+  'Praia':['Barraca de praia','Castelo de areia','Água de coco','Prancha de surfe','Protetor solar','Rede de pesca','Boia','Concha'],
+  'Festa':['Confete','Serpentina','Pista de dança','Karaokê','Globo de luz','Brigadeiro','Convite','Caixa de som'],
+  'Viagem':['Passaporte','Mala de rodinhas','Cartão de embarque','Guia turístico','Pousada','Souvenir','Mochila','Mapa']
+ };
+ window.jtTopics79=packs;
+ for(const [theme,items] of Object.entries(packs)){
+  const tip={Praia:'Aparece perto do mar.',Festa:'Tem a ver com comemoração.',Viagem:'Lembra férias longe de casa.'}[theme];
+  for(const item of items){
+   if(!D.secret.includes(item))D.secret.push(item);
+   D.clues[item]??=[tip]
+  }
+  D.words[theme]=[...new Set([...(D.words[theme]||[]),...items])];
+  themes37[theme]=items.join(',')
+ }
+ D.words['Ações']=['Surfar','Trocar um pneu','Pescar','Andar na corda bamba','Fazer uma selfie','Soltar pipa','Montar uma barraca','Dançar forró','Abrir um guarda-chuva','Fazer malabarismo'];
+ D.categories.push('Coisas que têm rodas','Coisas que cabem no bolso','Objetos que fazem barulho','Coisas que flutuam','Palavras com duas sílabas','Coisas que derretem','Sabores de sorvete','Coisas que têm botão');
+ D.bomb.push('Diga algo que acende no escuro!','O que não cabe na sua mochila?','Fale algo que dá para dobrar!','Diga uma coisa que gira!','O que dá para comer com a mão?','Fale algo que existe em dupla!');
+ for(const [level,question,dare] of [
+  ['leve','Qual apelido você daria ao grupo?','Apresente um objeto como se fosse um prêmio.'],
+  ['medio','Qual foi a desculpa mais criativa que você já deu?','Narre os últimos dez segundos como uma final de campeonato.'],
+  ['intenso','Em qual situação você queria ter dito não?','Faça um discurso de despedida para um hábito que quer mudar.']
+ ]){D.truth[level].truth.push(question);D.truth[level].dare.push(dare)}
+ for(const [clue,a] of [['🐜🍴','Tamanduá'],['🦁🌊','Leão-marinho'],['🐴🌊','Cavalo-marinho'],['🐟⚔️','Peixe-espada'],['🐻‍❄️❄️','Urso-polar'],['🐒🕷️','Macaco-aranha'],['🐟🎈','Baiacu'],['🦉🌙','Coruja']])riddles.push(['Animais',clue,a]);
+ const suggestions=['Qual mania sua quase ninguém conhece?','Que vergonha você já passou em público?','Qual foi a viagem mais inesperada da sua vida?','O que você aprendeu por conta própria?','Qual era seu sonho de infância?','Que objeto você já perdeu num lugar estranho?'];
+ const panel=friendshipPanel;
+ friendshipPanel=function(...args){
+  const html=panel(...args);
+  return html.includes('id="fact34"')?html.replace('<label','<button type="button" id="idea79" class="secondary">Sortear uma ideia</button><p id="prompt79" aria-live="polite"></p><label'):html
+ };
+ body.addEventListener('click',e=>{
+  if(e.target.closest('#idea79'))$('#prompt79').textContent=chooseUnique(suggestions)
+ });
+ const deck=deckView;
+ deckView=function(n,seen,online,locked,bomb=-1){
+  const html=deck(n,seen,online,locked,bomb);
+  if(bomb>=0||n<=seen.length)return html;
+  const risk=(100/(n-seen.length)).toLocaleString('pt-BR',{maximumFractionDigits:1});
+  return html.replace('<div class="deck"','<div class="risk79">Chance de bomba · '+risk+'%</div><div class="deck"')
+ };
+ // Atualizar em intervalos curtos também em aparelhos de 120 Hz.
+ burn40=function(fuse,clock){
+  const el=body.querySelector('.fuse40');
+  if(!el||!fuse||!fuse.ms)return;
+  const low=document.documentElement.matches('.calm,.economy60')||matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function step(){
+   if(!el.isConnected)return;
+   const left=Math.max(0,Math.min(1,(fuse.end-clock())/fuse.ms));
+   el.style.setProperty('--left40',(left*100).toFixed(2)+'%');
+   el.classList.toggle('last40',left<=.18);
+   if(left>0)setTimeout(step,document.hidden?500:low?200:50)
+  }
+  step()
+ };
+ const times=watchResults24;
+ watchResults24=function(rows,target,first){
+  let i=0;
+  return times(rows,target,first).replace(/± /g,()=>{
+   const delta=Math.round(rows[i++].t*100)-Math.round(target*100);
+   return delta<0?'Antes · ':delta>0?'Depois · ':'Na mosca · '
+  })
+ };
+ const art=document.createElement('style');
+ art.textContent=`
+ #modalBody .cover75[data-look=cards]{--tone75:#bf68ff!important;--shade75:#5923aa!important}
+ #modalBody .cover75[data-look=blind]{--tone75:#5fffea!important;--shade75:#124699!important}
+ #modalBody .cover75[data-look=lightning]{--tone75:#ffc434!important;--shade75:#de4d13!important}
+ #modalBody .cover75[data-look=who]{--tone75:#1ad7d0!important;--shade75:#2451bf!important}
+ #modalBody .cover75[data-look=emoji]{--tone75:#ff9a27!important;--shade75:#d72570!important}
+ #modalBody .cover75[data-look=mime]{--tone75:#fe9386!important;--shade75:#aa215e!important}
+ #modalBody .cover75[data-look=truth]{--tone75:#ff6e95!important;--shade75:#982dac!important}
+ #modalBody .cover75[data-look=five]{--tone75:#ffce40!important;--shade75:#db4515!important}
+ #modalBody .cover75 .art{filter:drop-shadow(1px 3px #0c0c5060)}
+ #modalBody .rules75 summary,#modalBody .tweaks75.adjust summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding-block:8px}
+ #modalBody .rules75 summary:after{flex:none;line-height:1}
+ #modalBody .playerBanner>div,#modalBody .playerBanner strong,#otherPage .player-name{min-width:0;overflow-wrap:anywhere}
+ #modalBody .journey79{margin:9px 0 12px;padding:7px 10px;background:linear-gradient(160deg,#214eb7,#12245d);border:2px solid #070c2b;border-radius:12px;box-shadow:inset 0 3px #80ceff80,0 3px #060d2c;text-shadow:0 2px #08132e}
+ #modalBody .journey79 summary{display:flex;align-items:center;gap:7px;cursor:pointer;font:16px/1.2 Lilita,sans-serif;color:white;min-height:38px}
+ .journey79 summary:after{content:'+';color:#ffe047;font-size:21px}
+ .journey79[open] summary:after{content:'−'}
+ .journey79 summary span{flex:1;min-width:0}
+ .journey79 summary b{color:#ffe047;font-weight:400;white-space:nowrap}
+ .journey79 progress{width:100%;height:9px;display:block;accent-color:#ffdb35;margin-top:3px}
+ #modalBody .journey79 .icon64{display:block;width:32px;height:32px;flex:none;margin:0}
+ .journey79>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .journey79 article{display:grid;justify-items:center;padding:6px;background:#11285c;border-radius:9px;border:2px solid #08122f}
+ .journey79 article:not(.won79) i{filter:grayscale(1)}
+ .journey79 article.won79{border-color:#ffdf4b;background:#2052ad}
+ .journey79 article strong,.journey79 article small{font:15px Lilita,sans-serif;color:white}
+ .journey79 article small{font-size:13px;color:#bceaff}
+ #modalBody .journey79 p,#prompt79,.risk79{font:14px/1.28 Lilita,sans-serif;margin:8px auto;color:#fff3aa;text-align:center}
+ #prompt79:empty{display:none}
+ #modalBody :is(.matchMore,#invite62,.journey79)>summary{cursor:pointer}
+ #modalBody .switch78 button:active,#modalBody .route75:active,.mobile-nav button:active{translate:0 2px}
+ #modalBody :is(.switch78,.tabs75,.profile60){gap:6px}
+ #modalBody .route75,#modalBody .route78,#modalBody .switch78 button{touch-action:manipulation}
+ #modalBody :is(.room-error,.notice,.hint,.player-name,.room-wait){overflow-wrap:anywhere}
+ #modalBody #onlineStop input[aria-invalid=true]{border-color:#ff8859;box-shadow:0 0 0 2px #481b41}
+ #modalBody .tools37 button[aria-pressed=true]{outline:2px solid #ffe536;outline-offset:-3px}
+ #modalBody #idea79{width:100%;margin-bottom:7px;min-height:40px}
+ @media(max-height:670px){#modalBody .journey79{margin:6px 0;padding:3px 6px}#modalBody .journey79 summary{font-size:14px}}
+ `;
+ document.head.append(art);
 })();

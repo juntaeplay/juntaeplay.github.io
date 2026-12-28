@@ -1,4 +1,4 @@
-const cacheName='juntaeplay-v78-linha5';
+const cacheName='juntaeplay-v79-jornada1';
 const shell=[
  "menus78.js","menus78.css",
  "grupo70.webp","bora70.webp",
@@ -146,7 +146,7 @@ self.addEventListener('fetch',event=>{
      }
    })());return
  }
- if(!['/arena64.webp','/emblemas63.webp','/arena62.css','/arena62.js'].includes(url.pathname)&&!/^\/(assets|css|js)\//.test(url.pathname)&&url.pathname!=='/manifest.webmanifest')return;
+ if(!['/menus78.js','/menus78.css','/grupo70.webp','/bora70.webp','/arena64.webp','/emblemas63.webp','/arena62.css','/arena62.js'].includes(url.pathname)&&!/^\/(assets|css|js)\//.test(url.pathname)&&url.pathname!=='/manifest.webmanifest')return;
  event.respondWith((async()=>{
    const cache=await caches.open(cacheName);
    const saved=await cache.match(req);
