@@ -1,0 +1,95 @@
+name: Juntaê Android e atualizações
+on:
+  push:
+    branches: [main, feature/juntae-ota-71]
+  workflow_dispatch:
+    inputs:
+      apk:
+        type: boolean
+        description: Gerar APK de teste
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: juntae-ota-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Testar site e pacote mobile
+        run: |
+          if [ ! -d mobile ]; then unzip -q .github/workflows/mobile-ota.zip; fi
+          export JT_WEB_BUILD=$GITHUB_RUN_NUMBER
+          python3 -m venv "$RUNNER_TEMP/testes"
+          source "$RUNNER_TEMP/testes/bin/activate"
+          pip install -q playwright==1.51.0
+          cd mobile
+          npm ci
+          sh scripts/check.sh
+          node scripts/package-ota.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pacote-web
+          path: mobile/out/
+          if-no-files-found: error
+          retention-days: 3
+      - uses: actions/setup-java@v4
+        if: github.ref != 'refs/heads/main' || inputs.apk
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Compilar e verificar Android
+        if: github.ref != 'refs/heads/main' || inputs.apk
+        run: |
+          cd mobile/android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../../Juntae-71.apk
+          "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)" verify ../../Juntae-71.apk
+          unzip -p ../../Juntae-71.apk assets/capacitor.plugins.json | grep -q CapacitorUpdater
+      - uses: actions/upload-artifact@v4
+        if: github.ref != 'refs/heads/main' || inputs.apk
+        with:
+          name: Juntae-Android-OTA
+          path: Juntae-71.apk
+          if-no-files-found: error
+          retention-days: 7
+  publicar:
+    needs: testar
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pacote-web
+          path: pacote
+      - name: Publicar pacote aprovado
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          cd pacote
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          test "$(jq -r .commit latest.json)" = "$GITHUB_SHA"
+          echo "$(jq -r .sha256 latest.json)  app.zip" | sha256sum -c -
+          gh auth setup-git
+          git init -q -b android-updates
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          if git ls-remote --exit-code --heads origin android-updates; then
+            git fetch --depth=1 origin android-updates
+            git reset --mixed FETCH_HEAD
+            test "$(git show HEAD:latest.json | jq -r .build)" -lt "$GITHUB_RUN_NUMBER"
+          fi
+          git add app.zip latest.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Android web $GITHUB_RUN_NUMBER"
+          git push origin HEAD:refs/heads/android-updates
