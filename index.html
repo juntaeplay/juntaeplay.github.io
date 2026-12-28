@@ -17,8 +17,8 @@
 <link rel="preload" as="image" href="assets/icones/logo28.webp">
 <title>Juntaê</title>
 <link rel="manifest" href="manifest.webmanifest?v=28"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Juntaê"><link rel="apple-touch-icon" href="assets/icones/app28-192.png"><link rel="icon" href="assets/icones/app28-192.png"><link rel="stylesheet" href="css/principal.css">
-<script defer src="js/configuracoes/config.js"></script><script defer src="js/minigames/data.js?v=24"></script><script defer src="js/vendor/vendor-qr.js"></script><script defer src="js/minigames/rounds34.js?v=40"></script><script defer src="js/minigames/draw37.js?v=73"></script><script defer src="js/online/extra.js?v=44"></script><script defer src="js/minigames/party.js?v=40"></script><script defer src="js/app.js?v=75"></script><script defer src="js/minigames/fun.js?v=46"></script><script defer src="js/online/online.js?v=75"></script>
-<link rel="stylesheet" href="css/arcade.css?v=20"><link rel="stylesheet" href="css/flash.css?v=20"><link rel="stylesheet" href="css/extra.css?v=20"><link rel="stylesheet" href="css/menus.css?v=20"><script defer src="js/perfil/studio.js?v=71.1"></script><link rel="stylesheet" href="css/animacoes.css?v=20"><script defer src="js/configuracoes/motion.js?v=61"></script><link rel="stylesheet" href="css/fun.css?v=40"><link rel="stylesheet" href="css/comic26.css?v=27"><link rel="stylesheet" href="css/party28.css?v=32"><link rel="stylesheet" href="css/rounds34.css?v=40"><style>
+<script defer src="js/configuracoes/config.js"></script><script defer src="js/minigames/data.js?v=24"></script><script defer src="js/vendor/vendor-qr.js"></script><script defer src="js/minigames/rounds34.js?v=40"></script><script defer src="js/minigames/draw37.js?v=73"></script><script defer src="js/online/extra.js?v=76"></script><script defer src="js/minigames/party.js?v=40"></script><script defer src="js/app.js?v=76"></script><script defer src="js/minigames/fun.js?v=46"></script><script defer src="js/online/online.js?v=76"></script>
+<link rel="stylesheet" href="css/arcade.css?v=20"><link rel="stylesheet" href="css/flash.css?v=20"><link rel="stylesheet" href="css/extra.css?v=20"><link rel="stylesheet" href="css/menus.css?v=20"><script defer src="js/perfil/studio.js?v=76"></script><link rel="stylesheet" href="css/animacoes.css?v=20"><script defer src="js/configuracoes/motion.js?v=61"></script><link rel="stylesheet" href="css/fun.css?v=40"><link rel="stylesheet" href="css/comic26.css?v=27"><link rel="stylesheet" href="css/party28.css?v=32"><link rel="stylesheet" href="css/rounds34.css?v=40"><style>
 /* Só o conteúdo entre as barras pode rolar. */
 html,body{overflow:hidden;overscroll-behavior:none}
 body{
@@ -137,7 +137,7 @@ html[data-pointer] :is(#main,.shell,dialog,button):focus{outline:none!important}
 html.economy60 .game-card,html.economy60 .card-art,html.economy60 .art,html.economy60 .medal{animation:none!important;filter:none!important;transition:none!important}
 </style>
 <link rel="stylesheet" href="css/guia.css?v=61">
-<link rel="stylesheet" href="arena62.css?v=67"><script defer src="arena62.js?v=67"></script>
+<link rel="stylesheet" href="arena62.css?v=67"><script defer src="arena62.js?v=76"></script>
 <style>
 #bigFace::before{content:none}
 #homeTop .hero h1.bora70{transform:none;margin:0 0 14px;width:min(95%,360px)}
@@ -219,6 +219,143 @@ html.economy60 .game-card,html.economy60 .card-art,html.economy60 .art,html.econ
 #modalBody #play75{bottom:-8px}
 @media(max-height:710px){#modalBody #mini75{display:none}}
 #modalBody:has(.tabs75) #leaveRoom{flex:0 0 58px;white-space:nowrap;font-size:15px;padding-inline:4px}
+</style>
+<style>
+body .off76,#modalBody .off76,#modalBody #androidDownload.off76,#otherPage .off76{display:none!important}
+#modal .modal-shell,#otherPage .page-card,dialog.prompt26{background-color:#114394;background-image:radial-gradient(circle,#ffffff13 1.3px,transparent 1.6px),linear-gradient(155deg,#1686dd,#193981 67%,#231d64);background-size:10px 10px,cover}
+#modal .modal-head{background:repeating-conic-gradient(from -6deg at 50% 130%,#ffffff12 0deg 10deg,transparent 10deg 20deg),linear-gradient(172deg,#36c7ff,#2376e9 52%,#1755bd 53%,#10317f);box-shadow:inset 0 4px #90edff,0 3px #060e30}
+#modal .modal-head h2{paint-order:stroke fill;-webkit-text-stroke:3px #080f30;text-shadow:0 3px #080f30;transform:rotate(-1deg)}
+#modalBody .round-card:not(.bomb-stage),dialog.prompt26{background-image:radial-gradient(ellipse at top,#43bbff46,transparent 70%),repeating-conic-gradient(at 50% 110%,#ffffff08 0 9deg,transparent 9deg 20deg),linear-gradient(145deg,#194db1,#142962);border-radius:16px;box-shadow:inset 0 3px #6bd4ff,0 5px #060c2b}
+#modalBody .turn,#modalBody .room-header{background:linear-gradient(168deg,#2989ed,#1a60c4 48%,#1c4aad 49%,#172f7b);box-shadow:inset 0 3px #7fddff,0 3px #071031}
+#modalBody .controls button:not(.danger),#otherPage .controls button{border-radius:12px;paint-order:stroke fill}
+#modalBody .banner76,#otherPage .banner76{--a:#cb53ff;--b:#4d1aa5;display:flex;align-items:center;justify-content:center;overflow:hidden;isolation:isolate;position:relative;height:clamp(92px,15dvh,146px);width:100%;border:3px solid #060c2b;border-radius:15px;margin:0 0 12px;box-shadow:0 4px #060b26,inset 0 4px #ffffff80;background:repeating-conic-gradient(from 9deg at 24% 54%,#ffffff24 0deg 10deg,transparent 10deg 21deg),radial-gradient(ellipse at 23% 50%,#fff,var(--a) 35%,var(--b) 88%)}
+#modalBody .banner76:before,#otherPage .banner76:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(#12084930 1.3px,transparent 1.6px) 0 0/7px 7px;mask-image:linear-gradient(45deg,#000,transparent 44%,#000)}
+#modalBody .banner76:is(.stats76,.sound76),#otherPage .banner76.stats76{--a:#ffb520;--b:#c22650}
+#modalBody .banner76:is(.gear76,.remote76),#otherPage .banner76.team76{--a:#27e2ff;--b:#2542bb}
+#modalBody .banner76:is(.near76,.system76){--a:#a2f54d;--b:#00877b}
+.banner76>div{flex:0 0 44%;height:100%;display:grid;place-items:center;transform:rotate(-5deg)}
+.banner76>div>img,.banner76>div>i,#modalBody .banner76 .glyph,#otherPage .banner76 .glyph{position:absolute;width:100%;height:92%;object-fit:contain;filter:drop-shadow(0 4px #0b053c66)}
+.banner76>div>img{height:112%;bottom:-13%}
+.banner76>b{width:55%;font:clamp(18px,5.7vw,28px)/1.1 var(--face);text-transform:uppercase;text-align:center;transform:rotate(-5deg);color:white;paint-order:stroke fill;-webkit-text-stroke:4px #090923;text-shadow:0 4px #0c0a2f}
+.banner76>b>strong{display:block;font:inherit;color:#ffe541;paint-order:stroke fill}
+#modalBody .banner76.stats76 b{font-size:clamp(16px,4.7vw,23px)}
+#modalBody .online76 em{display:block;margin:5px auto 0;padding:2px 8px;border-radius:8px;background:#0c194a;width:fit-content;font:14px var(--face);color:#ffea56;-webkit-text-stroke:0;text-shadow:none}
+#modalBody:has(>.banner76) #createRoom{width:100%;margin:4px 0}
+#modalBody:has(>.banner76) .setup{margin:9px 0;padding:9px}
+#modalBody:has(>.banner76) .room-error:empty{display:none}
+#modalBody .nav76,.pager76{display:flex;gap:5px;align-items:center;justify-content:center;margin:5px 0 10px}
+#modalBody .nav76 button,#modalBody .pager76 button,#otherPage .pager76 button{display:block;flex:1;min-width:0;min-height:40px;width:auto;margin:0;padding:4px 2px;background:linear-gradient(170deg,#339cff,#2164c9 50%,#164da8 51%,#112f82);border:2px solid #080e30;border-radius:10px;box-shadow:inset 0 3px #ffffff60,0 3px #070c29;color:white;font:clamp(14px,4vw,18px) var(--face);text-shadow:0 2px #0a1436;text-transform:none;-webkit-text-stroke:0}
+#modalBody .nav76 button[aria-pressed=true]{background:linear-gradient(170deg,#fff88d,#ffdb22 50%,#ffac00 51%,#ff9207);color:#191538;text-shadow:none}
+#modalBody .pager76 button,#otherPage .pager76 button{flex:0 0 46px;min-height:35px;font-size:26px;line-height:1}
+.pager76>span{min-width:72px;text-align:center}
+#modalBody .devicePrefs{display:grid;gap:8px}
+#modalBody .devicePrefs>*:not(.banner76){margin:0}
+#modalBody .devicePrefs .meter,#modalBody .devicePrefs .switches,#modalBody .devicePrefs .sound24{padding:7px 10px}
+#modalBody .devicePrefs #help61{min-height:38px;padding:5px}
+#modalBody .devicePrefs+.controls{position:sticky;bottom:0;margin:10px 0 0;z-index:3}
+#modalBody .devicePrefs+.controls button{min-height:42px;padding:6px;font-size:15px}
+#modalBody:has(.devicePrefs),#modalBody:has(#panel60 .banner76){padding:10px 12px}
+#modal:has(.devicePrefs,.banner76) .modal-head{min-height:50px;padding-block:3px}
+#modalBody #panel60:has(.banner76) .welcome64{display:none}
+#modalBody #panel60 .totals60>div{min-height:0;padding:6px 2px}
+#modalBody #panel60 .high64 b{max-height:112px;overflow:auto;display:block}
+#modalBody #panel60 .high64>div{min-width:0;overflow-wrap:anywhere}
+#modalBody #panel60 .high64{gap:6px}
+#modalBody #games64 article{margin:5px 0;padding:8px}
+#modalBody #games64 article p{margin:4px 0}
+#modalBody #panel60 .banner76{height:94px}
+#otherPage .squad76,#otherPage .rank76{padding:10px 12px 14px}
+#otherPage .squad76 p{margin:5px 0;text-align:center;font:15px var(--face)}
+#otherPage .squad76 .add-row{margin:9px 0 12px}
+#otherPage .squad76 .player-list{gap:6px;margin:6px 0}
+#otherPage .squad76 .player-row{min-height:44px;padding:3px 7px;background:linear-gradient(165deg,#368efd,#214db7 51%,#1e4197 52%,#112674)}
+#otherPage .squad76 .controls{margin:9px 0 0}
+#otherPage .squad76 .controls button{min-height:44px;padding:4px;font-size:16px}
+#otherPage .squad76 .player-name b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#otherPage .rank76 .banner76{height:84px}
+#otherPage .rank76 p{margin:6px 0;font-size:14px}
+@media(max-height:720px){
+ #modalBody .banner76,#otherPage .banner76,#modalBody #panel60 .banner76{height:75px;margin-bottom:8px}
+ #modalBody .devicePrefs{gap:5px}
+ #modalBody .devicePrefs .meter,#modalBody .devicePrefs .sound24{padding-block:4px}
+ #modalBody .devicePrefs .banner76{height:60px}
+ #modalBody .devicePrefs .banner76 b{font-size:17px}
+ #modalBody .devicePrefs+.controls{margin-top:6px}
+ #modalBody #panel60 .totals60 .icon64{height:29px;width:29px}
+ #otherPage .squad76 .add-row>*{min-height:40px;padding:6px}
+}
+#modalBody .banner76>div>i.glyph,#otherPage .banner76>div>i.glyph{width:auto;height:88%;aspect-ratio:1}
+#modalBody .banner76 .art{aspect-ratio:auto}
+#otherPage .nav76{display:flex;gap:6px;margin:10px 0}
+#otherPage .nav76 button{flex:1;min-height:40px;font:18px var(--face);color:white;background:linear-gradient(#418ef8,#123a96);border:2px solid #080f32;border-radius:11px;box-shadow:inset 0 3px #fff7,0 3px #071433}
+#otherPage .nav76 [aria-pressed=true]{color:#131436;background:linear-gradient(#fff466,#ffae00)}
+#modalBody:has(#tag62) .playerBanner{min-height:0;padding:8px;gap:8px;margin-bottom:6px;background:repeating-conic-gradient(at 24% 54%,#fff2 0 10deg,transparent 10deg 21deg),linear-gradient(145deg,#23dfff,#5623ae)}
+#modalBody:has(#tag62) .profile60{margin:6px 0 10px}
+#modalBody:has(#tag62) .profile60 button,#modalBody #chooseMe{padding:4px;min-height:39px;font-size:15px}
+#modalBody #tag62 h3{display:none}
+#modalBody #tag62 button,#modalBody .rimList button{min-height:0;padding:4px}
+#modalBody #tag62{margin-top:4px}
+#modalBody #panel60:has(.nav76)>.welcome64{display:none}
+#modalBody #social62 h3,#modalBody #panel60>h3{margin:6px 0;font-size:17px}
+#modalBody #panel60:has(.nav76) #refresh60,#modalBody #profileBack60{min-height:38px;padding:4px;margin:5px 0;font-size:15px}
+#modalBody #list64{max-height:32dvh;overflow:auto}
+#modalBody #panel60 .nav76 button{font-size:clamp(12px,3.7vw,16px)}
+#modalBody #panel60 .nav76{position:sticky;top:0;background:#163e96;padding-bottom:4px;z-index:2}
+#modalBody #social62 article,#modalBody .member60,#modalBody #panel60>article{border:2px solid #090d2a;border-radius:11px;background:linear-gradient(165deg,#307ada,#173993);box-shadow:inset 0 2px #89dcff,0 3px #091331}
+dialog.jt-picker,dialog.prompt26,#modalBody .large37,html:fullscreen .shell{background-color:#1248a7;background-image:radial-gradient(#ffffff15 1.3px,transparent 1.5px),linear-gradient(150deg,#208ada,#153780 65%,#281969);background-size:10px 10px,cover}
+#modalBody .large37 .toolsRow37,#modalBody .toolsRow37{border-radius:12px;background:linear-gradient(#2c7add,#14409c);box-shadow:inset 0 2px #7fdaff}
+#modalBody #zoom37{background:linear-gradient(#3096fa,#1643a3);border-radius:10px}
+#modalBody #zoom37[aria-pressed=true]{background:linear-gradient(#fff56e,#ffad00)}
+#modalBody .playerBanner strong,#modalBody .prompt{overflow-wrap:anywhere}
+#modalBody .social60:has(.banner76) .nav76{margin-top:0}
+#modalBody .social60:has(.banner76) #panel60>h3{margin:0}
+#modalBody:has(.playerBanner) .nav76{display:flex}
+@media(max-height:690px){
+ #modalBody:has(#tag62){padding:7px}
+ #modalBody #tag62 .art63{width:40px;height:40px}
+ #modalBody #tag62 button{font-size:12px}
+ #modalBody #bigFace{transform:scale(.8)}
+ #modalBody .playerBanner{padding:3px}
+}
+dialog.jt-picker .faces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;max-height:none}
+dialog.jt-picker .faces button[hidden]{display:none!important}
+dialog.jt-picker .faces button{width:100%;height:auto;min-width:0;aspect-ratio:1;padding:2px}
+dialog.jt-picker .pager76 button{border:2px solid #080e30;background:linear-gradient(#35aaff,#1743ac);border-radius:10px;color:white;box-shadow:0 3px #080d33;flex:0 0 46px;font:24px var(--face)}
+#modalBody .auth-tabs{padding:5px;border-radius:12px;background:#101c55;box-shadow:0 3px #081234}
+#modalBody .auth-tabs .tabs-active{background:linear-gradient(#fff782,#ffb312);color:#15153b;text-shadow:none}
+#modalBody .setup input:focus-visible,#modalBody .textinput:focus-visible{box-shadow:inset 0 0 0 3px #36d7fc}
+#modalBody:has(.nav76) #panel60 .banner76.team76{height:78px}
+#modalBody:has(.nav76) #panel60 .banner76.team76 .art{width:85%}
+@media(max-height:620px){
+ #modalBody #panel60 .banner76{height:62px}
+ #modalBody .banner76 b{font-size:17px}
+ #modalBody .nav76 button{min-height:36px}
+ #otherPage .squad76 .banner76{height:56px}
+ #otherPage .squad76 p{font-size:13px}
+ #otherPage .squad76 .player-row{padding:0 6px}
+ #otherPage .squad76 .player-row button{height:36px;min-height:36px}
+}
+#otherPage .rank76 .shared65{grid-template-columns:repeat(3,minmax(0,1fr))}
+#otherPage .rank76 .podium62 [data-place]{min-width:0;padding-inline:2px}
+#otherPage .rank76 .podium62 b{max-width:100%;overflow-wrap:anywhere}
+#otherPage .rank76 .podium62 em{font-size:10px}
+#otherPage .rank76 .score-row{padding-block:3px}
+@media(max-height:690px){
+ #otherPage .rank76 .banner76{display:none}
+ #otherPage .rank76 .podium62{margin:17px 0 6px}
+ #otherPage .rank76 .podium62 [data-place] strong{height:46px}
+ #otherPage .rank76 .podium62 [data-place]{padding-bottom:8px}
+ #otherPage .rank76 .controls button{min-height:40px;font-size:14px;padding:3px}
+}
+#modalBody #panel60 .high64 .pager76{gap:2px;margin:4px 0}
+#modalBody #panel60 .high64 .pager76 button{flex:0 0 30px;min-height:32px;padding:0}
+#modalBody #panel60 .high64 .pager76>span{min-width:34px;font-size:13px}
+#modalBody #panel60 .high64 b{max-height:none;font-size:15px}
+#modalBody #panel60 .high64 b span{font:inherit}
+.jtScreen #tvStage,.jtScreen main aside{background-image:repeating-conic-gradient(at 50% 100%,#ffffff09 0deg 10deg,transparent 10deg 21deg),linear-gradient(155deg,#175dc4,#161953);box-shadow:inset 0 5px #65c9ff,0 7px #060e2f;border-radius:22px}
+.jtScreen #tvStage h2,.jtScreen aside h2{color:#ffeb42;paint-order:stroke fill;-webkit-text-stroke:4px #080f31;text-shadow:0 4px #080f31}
+body:has(dialog[open],.jtScreen)>.shell :is(.hero-mascots,.game-card,.art,.glyph,.hero h1),body:has(dialog[open],.jtScreen)>.mobile-nav .glyph{animation-play-state:paused!important}
+html.economy60 dialog::backdrop{backdrop-filter:none!important;background:#020c32db}
 </style>
 </head>
 <body>
