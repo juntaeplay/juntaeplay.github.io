@@ -1,8 +1,8 @@
-const cacheName='juntaeplay-v76-hub1';
+const cacheName='juntaeplay-v77-type1';
 const shell=[
  "grupo70.webp","bora70.webp",
  "emblemas63.webp","arena64.webp",
- "arena62.css?v=67","arena62.js?v=76",
+ "arena62.css?v=67","arena62.js?v=77",
  "css/guia.css?v=61",
  "assets/icones/logo28.webp",
  "manifest.webmanifest?v=28",
@@ -15,14 +15,14 @@ const shell=[
  "js/minigames/draw37.js?v=73",
  "js/online/extra.js?v=76",
  "js/minigames/party.js?v=40",
- "js/app.js?v=76",
+ "js/app.js?v=77",
  "js/minigames/fun.js?v=46",
  "js/online/online.js?v=76",
  "css/arcade.css?v=20",
  "css/flash.css?v=20",
  "css/extra.css?v=20",
  "css/menus.css?v=20",
- "js/perfil/studio.js?v=76",
+ "js/perfil/studio.js?v=77",
  "css/animacoes.css?v=20",
  "js/configuracoes/motion.js?v=61",
  "css/fun.css?v=40",

@@ -17,8 +17,8 @@
 <link rel="preload" as="image" href="assets/icones/logo28.webp">
 <title>Juntaê</title>
 <link rel="manifest" href="manifest.webmanifest?v=28"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Juntaê"><link rel="apple-touch-icon" href="assets/icones/app28-192.png"><link rel="icon" href="assets/icones/app28-192.png"><link rel="stylesheet" href="css/principal.css">
-<script defer src="js/configuracoes/config.js"></script><script defer src="js/minigames/data.js?v=24"></script><script defer src="js/vendor/vendor-qr.js"></script><script defer src="js/minigames/rounds34.js?v=40"></script><script defer src="js/minigames/draw37.js?v=73"></script><script defer src="js/online/extra.js?v=76"></script><script defer src="js/minigames/party.js?v=40"></script><script defer src="js/app.js?v=76"></script><script defer src="js/minigames/fun.js?v=46"></script><script defer src="js/online/online.js?v=76"></script>
-<link rel="stylesheet" href="css/arcade.css?v=20"><link rel="stylesheet" href="css/flash.css?v=20"><link rel="stylesheet" href="css/extra.css?v=20"><link rel="stylesheet" href="css/menus.css?v=20"><script defer src="js/perfil/studio.js?v=76"></script><link rel="stylesheet" href="css/animacoes.css?v=20"><script defer src="js/configuracoes/motion.js?v=61"></script><link rel="stylesheet" href="css/fun.css?v=40"><link rel="stylesheet" href="css/comic26.css?v=27"><link rel="stylesheet" href="css/party28.css?v=32"><link rel="stylesheet" href="css/rounds34.css?v=40"><style>
+<script defer src="js/configuracoes/config.js"></script><script defer src="js/minigames/data.js?v=24"></script><script defer src="js/vendor/vendor-qr.js"></script><script defer src="js/minigames/rounds34.js?v=40"></script><script defer src="js/minigames/draw37.js?v=73"></script><script defer src="js/online/extra.js?v=76"></script><script defer src="js/minigames/party.js?v=40"></script><script defer src="js/app.js?v=77"></script><script defer src="js/minigames/fun.js?v=46"></script><script defer src="js/online/online.js?v=76"></script>
+<link rel="stylesheet" href="css/arcade.css?v=20"><link rel="stylesheet" href="css/flash.css?v=20"><link rel="stylesheet" href="css/extra.css?v=20"><link rel="stylesheet" href="css/menus.css?v=20"><script defer src="js/perfil/studio.js?v=77"></script><link rel="stylesheet" href="css/animacoes.css?v=20"><script defer src="js/configuracoes/motion.js?v=61"></script><link rel="stylesheet" href="css/fun.css?v=40"><link rel="stylesheet" href="css/comic26.css?v=27"><link rel="stylesheet" href="css/party28.css?v=32"><link rel="stylesheet" href="css/rounds34.css?v=40"><style>
 /* Só o conteúdo entre as barras pode rolar. */
 html,body{overflow:hidden;overscroll-behavior:none}
 body{
@@ -137,7 +137,7 @@ html[data-pointer] :is(#main,.shell,dialog,button):focus{outline:none!important}
 html.economy60 .game-card,html.economy60 .card-art,html.economy60 .art,html.economy60 .medal{animation:none!important;filter:none!important;transition:none!important}
 </style>
 <link rel="stylesheet" href="css/guia.css?v=61">
-<link rel="stylesheet" href="arena62.css?v=67"><script defer src="arena62.js?v=76"></script>
+<link rel="stylesheet" href="arena62.css?v=67"><script defer src="arena62.js?v=77"></script>
 <style>
 #bigFace::before{content:none}
 #homeTop .hero h1.bora70{transform:none;margin:0 0 14px;width:min(95%,360px)}
@@ -356,6 +356,26 @@ dialog.jt-picker .pager76 button{border:2px solid #080e30;background:linear-grad
 .jtScreen #tvStage h2,.jtScreen aside h2{color:#ffeb42;paint-order:stroke fill;-webkit-text-stroke:4px #080f31;text-shadow:0 4px #080f31}
 body:has(dialog[open],.jtScreen)>.shell :is(.hero-mascots,.game-card,.art,.glyph,.hero h1),body:has(dialog[open],.jtScreen)>.mobile-nav .glyph{animation-play-state:paused!important}
 html.economy60 dialog::backdrop{backdrop-filter:none!important;background:#020c32db}
+</style>
+<style>
+.title77{display:block;overflow:visible;width:100%;height:auto;-webkit-text-stroke:0;text-shadow:none}
+#modalBody .cover75>div{display:flex;align-items:center;justify-content:center;flex-direction:column;height:100%;transform:rotate(-5deg);padding-right:4px}
+#modalBody .cover75 .title77{height:70%;max-width:100%;flex:none}
+#modalBody .cover75 small{margin:0;padding:2px 9px;font-size:13px;border:1px solid #060926;background:#0b1446}
+#modalBody .cover75:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(#1b064644 1.4px,transparent 1.7px) 0 0/7px 7px;mask-image:linear-gradient(130deg,black,transparent 37%,transparent 66%,black)}
+#modalBody .cover75:after{content:"";width:7%;height:31%;background:#ffea20;clip-path:polygon(0 5%,35% 0,45% 49%,62% 9%,96% 18%,62% 60%,100% 51%,100% 76%,39% 89%);position:absolute;left:37%;top:3%;transform:rotate(16deg);z-index:-1}
+#modalBody .cover75 .art{height:101%;transform:rotate(-7deg);filter:drop-shadow(1px 4px #09072875)}
+#otherPage .classic77 h2{display:flex;align-items:center;gap:9px;margin:0 auto 10px}
+#otherPage .classic77 h2 .title77{width:170px;transform:rotate(-3deg)}
+#otherPage .classic77 h2 .glyph{width:50px;height:50px}
+#otherPage .classic77 .player-row,#modalBody #panel60 article{box-shadow:inset 0 3px #a0deff80,0 4px #090e33;background:linear-gradient(170deg,#398cf7,#2255bd 52%,#1946a3 53%,#0e2469);border-radius:12px}
+#otherPage .classic77 .controls{position:sticky;bottom:0;z-index:1;padding-block:5px 9px;background:linear-gradient(transparent,#102767 30%)}
+#modalBody .sign77{display:grid;place-items:center}
+#modalBody .sign77 .art{width:120px;transform:rotate(-6deg)}
+#modalBody #add60{padding:10px;border-radius:13px;border:3px solid #080e30;box-shadow:inset 0 3px #9de6ff,0 4px #090932;background:linear-gradient(155deg,#348ef8,#163da2)}
+#modalBody #panel60 h3,#otherPage .classic77 h2{transform:skewX(-6deg);color:#ffe854;paint-order:stroke fill;-webkit-text-stroke:3px #0b0c2c;text-shadow:0 3px #090c2c}
+#modalBody #panel60 .totals60>div{background:repeating-conic-gradient(at 50% 35%,#ffffff0c 0 10deg,transparent 10deg 22deg),linear-gradient(150deg,#2b95ec,#242177)}
+#modalBody .devicePrefs .nav76{margin-top:4px}
 </style>
 </head>
 <body>
