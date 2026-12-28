@@ -37,6 +37,11 @@ function displayPrefs(){
 function preferences(){
  const slider=(key,label,min,def)=>'<label class="meter" for="set-'+key+'"><span>'+label+'<output id="out-'+key+'"></output></span><input type="range" id="set-'+key+'" min="'+min+'" max="100" step="5" value="'+Number(load('jt-'+key,def))+'"></label>';
  showModal('Configurações','', '<section class="devicePrefs"><div class="jtMenu"><button id="help61">Como jogar</button></div><div class="themes61" role="group" aria-label="Tema do jogo"><button data-theme61="azul">Azul</button><button data-theme61="uva">Uva</button><button data-theme61="mar">Mar</button></div><div class="switches"><button id="audioSet"></button></div>'+slider('volume','Volume dos efeitos',0,80)+'<div class="sound24"><b>Estilo dos efeitos</b><div>'+soundStyles24.map((x,i)=>'<button data-play24="'+i+'" aria-pressed="'+(i===style24())+'">'+x+'</button>').join('')+'</div></div>'+slider('light','Brilho do jogo',40,100)+'<div class="switches"><button id="motionSet"></button></div><div class="jtMenu"><button id="jtTV"><i class="kit26 k8" aria-hidden="true"></i>Modo TV</button></div></section>'+controls(btn('restorePrefs','Restaurar','ghost'),btn('donePrefs','Pronto')));
+ if(!window.Capacitor?.isNativePlatform?.()){
+  $('#jtTV').parentElement.insertAdjacentHTML('afterend', `<a id="androidDownload" href="https://github.com/juntaeplay/juntaeplay.github.io/releases/download/android-71/Juntae-71.apk" style="display:flex;width:100%;box-sizing:border-box;align-items:center;justify-content:center;gap:9px;margin:6px auto 4px;padding:8px 3px;border:3px solid #081333;border-radius:12px;background:linear-gradient(#83f24c,#29ac29);box-shadow:inset 0 3px #ffffff66,inset 0 -4px #158427,0 4px #081333;color:white;font:17px var(--face,sans-serif);text-decoration:none;text-shadow:0 2px #071033,1px 0 #071033,-1px 0 #071033,0 -1px #071033">
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#081333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-6-6 6 6 6-6M3 16v5h18v-5"/></svg>
+<span>Baixar para Android</span><small style="font-size:12px;text-align:center">APK de teste<br>26,3 MB</small></a>`);
+ }
  $('#modalIcon').innerHTML=gear;
  on('help61',()=>guide61());
  if(document.fullscreenEnabled){
