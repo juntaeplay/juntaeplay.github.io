@@ -74,17 +74,6 @@ window.arena62=(()=>{
     }
     search.oninput=filter;stars.onclick=()=>{stars.setAttribute('aria-pressed',String(stars.getAttribute('aria-pressed')!=='true'));filter()};filter()
    }
-   const area76=el.parentElement;
-   const previous76=area76.querySelector('.nav76 button[aria-pressed=true]')?.textContent;
-   area76.querySelector('.nav76')?.remove();
-   const requests76=[...area76.querySelectorAll(':scope > h3,:scope > article,:scope > form')];
-   const privacy76=[el.querySelector('#privacy64'),el.querySelector('#blocks64')];
-   const list76=[...el.children].filter(x=>!privacy76.includes(x)&&x!==inbox);
-   const buttons76=[['Amigos',list76],['Pedidos',requests76],['Privacidade',privacy76]];
-   pages76(area76,buttons76);
-   if(area76.querySelector('.banner76'))area76.prepend(area76.querySelector('.banner76'));
-   const active76=buttons76.findIndex(([title])=>title===previous76);
-   if(active76>0)area76.querySelectorAll('.nav76 button')[active76].click();
    el.querySelector('form').onsubmit=e=>{e.preventDefault();run('block',e.target.querySelector('input').value.trim().toLowerCase())}
   }
   async function run(op,name,b){
