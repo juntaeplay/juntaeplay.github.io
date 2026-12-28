@@ -262,11 +262,6 @@ window.arena62=(()=>{
    wrap.innerHTML='<h3>Emblema do perfil</h3>'+pins.map((label,i)=>'<button aria-label="'+label+'" data-emblem="'+i+'"><i class="art63" aria-hidden="true"></i><span>'+label+'</span></button>').join('');
    $('.rimList').after(wrap);
    wrap.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>selectPin(b,i));
-   const account76=$('#loginMe').parentElement;
-   const profile76=$('.playerBanner');
-   pages76(el,[['Emblemas',[wrap]],['Molduras',[$('.rimTitle'),$('.rimList')]],['Conta',[$('#install60'),account76]]]);
-   el.prepend(profile76);
-   profile76.after($('.profile60'));
    schedule65(250);
    wrap.insertAdjacentHTML('beforeend','<small>Toque novamente no emblema selecionado para removê-lo.</small>');emblem()
   }

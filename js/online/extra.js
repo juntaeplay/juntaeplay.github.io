@@ -25,14 +25,11 @@ function pickIcon(selected,done){
  tabs.forEach((b,t)=>b.onclick=()=>{
   tabs.forEach(x=>x.setAttribute('aria-pressed',x===b));
   grid.querySelectorAll('button').forEach(x=>x.hidden=t!==0&&category(Number(x.dataset.face))!==t);
-  grid.querySelectorAll('button').forEach(x=>x.classList.remove('off76'));
-  dlg.querySelector('.pager76')?.remove();
-  paged76(grid,innerHeight<680?8:12);
   grid.scrollTop=0
  });
  grid.querySelectorAll('button').forEach(b=>b.onclick=()=>{dlg.close();done(Number(b.dataset.face))});
  dlg.querySelector('.ghost').onclick=()=>dlg.close();
- dlg.onclose=()=>dlg.remove();tabs[0].click();
+ dlg.onclose=()=>dlg.remove();
  document.body.append(dlg);dlg.showModal();
 }
 let audioCtx,bank={},soundOn=localStorage.getItem('jt-sound')!=='off';
@@ -78,7 +75,7 @@ function couchGame(){
  on('answerKey',reveal);countdown(s.settings.duration,reveal)
 }
 function tvPair(){
- showModal('Modo TV','🌐',banner76('online','Conecte','sua sala')+'<p>Na sala do celular, toque em “Conectar uma TV” e digite aqui o código de 12 caracteres.</p><form id="tvPair"><input class="textinput" id="tvPin" autocomplete="off" required maxlength="12" pattern="[A-Fa-f0-9]{12}" placeholder="Código de tela" aria-label="Código de tela"><p id="tvError" role="status"></p>'+controls(btn('tvConnect','Conectar TV'))+'</form>'+controls(btn('tvSim','Ver demonstração','secondary')));
+ showModal('Modo TV','🌐','<div class="round-card"><span class="overline">TELA COMPARTILHADA</span><div class="prompt smallPrompt">Conecte sua sala</div><p>Crie a sala no celular. Em “Conectar uma TV”, veja o código de 12 caracteres e digite aqui.</p></div><form id="tvPair"><input class="textinput" id="tvPin" autocomplete="off" required maxlength="12" pattern="[A-Fa-f0-9]{12}" placeholder="Código de tela" aria-label="Código de tela"><p id="tvError" role="status"></p>'+controls(btn('tvConnect','Conectar TV'))+'</form>'+controls(btn('tvSim','Ver demonstração','secondary')));
  on('tvSim',()=>{closeModal();tvWatch(null,screenDemo())});
  const f=$('#tvPair');f.onsubmit=async e=>{
  e.preventDefault();const key=val('tvPin').trim().toUpperCase();$('#tvConnect').disabled=true;

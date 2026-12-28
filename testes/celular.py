@@ -18,8 +18,6 @@ with sync_playwright() as w:
   p.click('[data-game="'+game+'"]')
   assert p.locator('#nearRoom').is_visible() and p.locator('#farRoom').is_visible()
   assert not p.locator('#startGame').count()
-  assert p.locator('.cover75 .title77').count()==1
-  assert not p.locator('.title77 path[d*="undefined"]').count()
   p.click('#closeModal')
  p.click('#randomBtn')
  p.locator("#gameGrid [data-game]").first.wait_for()
@@ -326,7 +324,6 @@ with sync_playwright() as w:
  assert q.get_attribute('#bigFace','data-emblem') is None
  q.click('#closeModal')
  q.click('#gear')
- assert not q.locator('.devicePrefs .banner76').count()
  assert 'Versão 71' in q.text_content('.diag61')
  q.click('[data-theme61="uva"]')
  q.click('#help61')

@@ -57,8 +57,7 @@ window.multiplayer74=g=>{
  on('farRoom',()=>chooseOnline('remote',g.id))
 };
 function chooseRoomType(){
- showModal('Online','🌐',banner76('online','Como vão','jogar?')+
- '<div class="routes75 online76"><button id="nearRoom" class="route75 near75"><i class="glyph users"></i><span>Juntos<small>No mesmo lugar</small><em>14 jogos</em></span></button><button id="farRoom" class="route75 far75"><i class="glyph globe"></i><span>À distância<small>De onde estiver</small><em>9 jogos</em></span></button></div><div class="note75">Cada um entra pelo próprio celular.</div>');
+ showModal('Como vão jogar?','🌐','<div class="round-card">'+btn('nearRoom','Juntos')+'<p>'+modeInfo('near')+'</p></div><div class="round-card">'+btn('farRoom','À distância','secondary')+'<p>'+modeInfo('remote')+'</p></div>');
  on('nearRoom',()=>chooseOnline('near'));on('farRoom',()=>chooseOnline('remote'));
 }
 let ms60=null,failures60=0,backoff60=0;
@@ -1174,11 +1173,8 @@ interval=setInterval(()=>{
  poll()
 },900);await poll()}
 async function openOnline(){cleanup();if(!configured){showModal('Jogar online','🌐','<p>Crie uma sala ou entre com o código para jogar de outro celular.</p><div class="notice">Conecte o Supabase para habilitar as salas online. Os jogos locais continuam disponíveis.</div>'+controls(btn('stayLocal','Jogar local')));on('stayLocal',()=>{closeModal();navigate('games')});return}
-await window.authStart;if(!supa)await initAuth();
-const invited76=location.hash.startsWith('#sala=');
-const hero76=banner76(preferredMode,invited76?'Convite':modeTitle(preferredMode),invited76?'Sala '+location.hash.slice(6,12):preferredMode==='near'?'14 jogos':'9 jogos');
-if(!user){showModal(invited76?'Convite para jogar':'Online','🌐',hero76+'<p class="note75">'+(invited76?'O código já está preenchido. ':'')+'Entre na sua conta para criar ou acessar uma sala.</p>'+controls(btn('onlineGuest','Local','ghost'),btn('onlineLogin','Entrar / criar conta')));on('onlineGuest',()=>{closeModal();navigate('games')});on('onlineLogin',()=>{account('login',true)});return}
-const remembered=load('ff-room-'+me(),null);showModal('Online','🌐',hero76+btn('createRoom','+ CRIAR SALA')+(remembered?controls(btn('resumeRoom','Voltar à última sala','secondary')):'')+'<div class="setup"><form id="joinRoomForm"><label class="field">Código da sala<input class="textinput room-code-input" id="roomCode" placeholder="ABC123" maxlength="6" minlength="6" required pattern="[A-Za-z0-9]{6}" autocomplete="off"></label>'+controls('<button class="secondary" type="submit">Entrar na sala</button>')+'</form></div><p id="roomError" class="room-error"></p>');const inviteCode=location.hash.match(/^#sala=([a-z0-9]{6})$/i)?.[1];if(inviteCode){$('#roomCode').value=inviteCode;$('#joinRoomForm').scrollIntoView({block:'center'})}const form=$('#joinRoomForm'), feedback=$('#roomError'), owner=me();
+await window.authStart;if(!supa)await initAuth();if(!user){showModal(location.hash.startsWith('#sala=')?'Convite para jogar':modeTitle(preferredMode),'🌐','<div class="round-card"><span class="overline">MULTIPLAYER</span><div class="prompt">'+(location.hash.startsWith('#sala=')?'Sala '+esc(location.hash.slice(6,12)):modeTitle(preferredMode))+'</div><p>'+(location.hash.startsWith('#sala=')?'O código já está preenchido.':modeInfo(preferredMode))+'</p><p>Entre na conta para criar ou acessar uma sala.</p></div>'+controls(btn('onlineGuest','Local','ghost'),btn('onlineLogin','Entrar / criar conta')));on('onlineGuest',()=>{closeModal();navigate('games')});on('onlineLogin',()=>{account('login',true)});return}
+const remembered=load('ff-room-'+me(),null);showModal(modeTitle(preferredMode),'🌐','<p>'+modeInfo(preferredMode)+'</p>'+btn('createRoom','+ CRIAR SALA')+(remembered?controls(btn('resumeRoom','Voltar à última sala','secondary')):'')+'<div class="setup"><form id="joinRoomForm"><label class="field">Código da sala<input class="textinput room-code-input" id="roomCode" placeholder="ABC123" maxlength="6" minlength="6" required pattern="[A-Za-z0-9]{6}" autocomplete="off"></label>'+controls('<button class="secondary" type="submit">Entrar na sala</button>')+'</form></div><p id="roomError" class="room-error"></p>');const inviteCode=location.hash.match(/^#sala=([a-z0-9]{6})$/i)?.[1];if(inviteCode){$('#roomCode').value=inviteCode;$('#joinRoomForm').scrollIntoView({block:'center'})}const form=$('#joinRoomForm'), feedback=$('#roomError'), owner=me();
  const active=()=>modal.open&&form.isConnected&&owner===me();
  async function requestRoom(create){
   if(sending||!active())return;
