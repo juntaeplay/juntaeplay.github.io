@@ -10,10 +10,40 @@ const themes37={
 const stunts37=['Desenhe livremente','Um traço só! Não levante o dedo.','Uma cor só! A primeira cor fica fixa.','Use a mão que você usa menos.','Corrida contra o tempo! Só 15 segundos.','A tinta vai sumindo aos poucos!','Feche os olhos ao desenhar.'];
 const prizes37=['Melhor desenho','Mais engraçado','Pior desenho','Mais criativo','Mais difícil de entender'];
 const speeds37=[30,45,60,90,120,180];
-function setup37(v={}){
- return '<div class="setup37">'+select('mode37','Modo',[['normal','Clássico'],['wild','Insano']],v.mode37||'normal')+select('laps37','Vezes por artista',[1,2,3],v.laps37||1)+select('duration37','Tempo',speeds37.map(x=>[x,x+' s']),v.duration||90)+select('hints37','Dicas automáticas',[['off','Desligadas'],['on','Ligadas']],v.hints37||'off')+select('category37','Categoria',['Todas',...Object.keys(themes37)],v.category37||'Todas')+'</div>'
+const goals73=[300,500,750,1000];
+function goal73(o){return goals73.includes(Number(o?.goal37))?Number(o.goal37):500}
+function goalTag73(target){return '<span class="goal73"><i class="glyph cup"></i>'+target+' pts</span>'}
+function standings73(s){
+ const sorted=[...s.players].sort((a,b)=>Number(b.id===s.winner37)-Number(a.id===s.winner37)||(s.race37[b.id]||0)-(s.race37[a.id]||0));
+ return '<section class="rank73"><header>Placar da partida '+goalTag73(s.goal37)+'</header>'+sorted.map((p,i)=>{
+  const n=s.race37[p.id]||0;
+  return '<div class="runner73"><b>'+(i+1)+'º</b>'+portrait(p.avatar)+'<span>'+esc(p.name)+'<progress max="'+s.goal37+'" value="'+n+'"></progress></span><strong>'+n+'</strong></div>'
+ }).join('')+'</section>'
 }
-function prefs37(){return {mode37:val('mode37'),laps37:Number(val('laps37'))||1,duration:Number(val('duration37'))||90,hints37:val('hints37'),category37:val('category37')}}
+// Race points are independent of previous lobby games. The guess is credited first.
+function hit73(s,id,clean,credit){
+ if(s.winner37||s.hits37.some(h=>h.id===id))return;
+ const gain=value37(s.hits37.length,clean);
+ s.hits37.push({id,clean});
+ const all=s.hits37.length===s.players.length-1;
+ for(const [who,n] of [[id,gain],[s.turn,all?70:20]]){
+  s.race37[who]=(s.race37[who]||0)+n;
+  credit(who,n);
+  if(!s.winner37&&s.race37[who]>=s.goal37)s.winner37=who
+ }
+ return gain
+}
+function choosePanel73(label,detail,target){
+ return '<div class="pick73"><i aria-hidden="true"></i><div><small>'+goalTag73(target)+'</small><strong>'+esc(label)+'</strong><span>'+esc(detail)+'</span></div></div>'
+}
+function keepDrawing73(s,item){
+ s.gallery.push(item);
+ if(s.gallery.length>36)s.gallery.shift()
+}
+function setup37(v={}){
+ return '<div class="setup37">'+select('mode37','Modo',[['normal','Clássico'],['wild','Insano']],v.mode37||'normal')+select('goal37','Meta de pontos',goals73.map(n=>[n,n+' pts']),goal73(v))+select('duration37','Tempo',speeds37.map(x=>[x,x+' s']),v.duration||90)+select('hints37','Dicas automáticas',[['off','Desligadas'],['on','Ligadas']],v.hints37||'on')+select('category37','Categoria',['Todas',...Object.keys(themes37)],v.category37||'Todas')+'</div>'
+}
+function prefs37(){return {mode37:val('mode37'),goal37:Number(val('goal37'))||500,duration:Number(val('duration37'))||90,hints37:val('hints37')||'on',category37:val('category37')}}
 function picks37(o){
  const pool=themes37[o.category37]?.split(',')||[...new Set([...drawTopics,...Object.values(themes37).flatMap(x=>x.split(','))])];
  return Array.from({length:3},()=>chooseUnique(pool))
@@ -226,7 +256,7 @@ function localAwards37(s){
   const p=s.players[votes.length];
   if(!p){
    setBody(round('PRÊMIOS','Galeria final')+album37(s.gallery,results37(votes))+controls(btn('againGame','Jogar novamente'))+controls(btn('backGame','Voltar','ghost')));
-   bindAlbum37(s.gallery);on('againGame',()=>{s.gallery=[];local37()});on('backGame',()=>setupGame('draw'));return
+   bindAlbum37(s.gallery);on('againGame',()=>{s.gallery=[];s.race37={};local37()});on('backGame',()=>setupGame('draw'));return
   }
   setBody(turn(p,'Votação · '+(votes.length+1)+' de '+s.players.length)+controls(btn('open37','Ver galeria e votar')));
   on('open37',()=>{setBody(album37(s.gallery,null,p.name));bindAlbum37(s.gallery,row=>{votes.push(row);pass()})})
@@ -265,19 +295,24 @@ function badges37(players,artist,hits,interactive=false){
  }).join('')
 }
 function local37(){
- const s=gameState,o=s.settings,p=current(),lines=[],total=(o.laps37||1)*s.players.length;
- s.gallery??=[];const index=s.gallery.length,k=s.challenge=stunt37(o,s.challenge),secs=secs37(o,k);
- const label=(index+1)+'/'+total+' · '+p.name;
+ const s=gameState,o=s.settings,p=current(),lines=[];
+ s.goal37=goal73(o);s.race37??={};s.gallery??=[];
+ const k=s.challenge=stunt37(o,s.challenge),secs=secs37(o,k);
  modal.scrollTop=0;
- setBody(turn(p,'Artista · '+(index+1)+' de '+total)+round('SÓ PARA O ARTISTA','Esconda a tela','<p>'+stunts37[k]+'</p>')+controls(btn('seeWord','Ver palavras')));
+ setBody(choosePanel73(p.name+' desenha','Esconda a tela antes de escolher.',s.goal37)+controls(btn('seeWord','Ver palavras'))+standings73(s));
  on('seeWord',()=>{
   const picks=picks37(o);
-  setBody(round('ESCOLHA EM SEGREDO',secs+' segundos','<p>'+stunts37[k]+'</p>')+controls(...picks.map((w,i)=>btn('topic'+i,esc(w),'secondary'))));
+  setBody(choosePanel73('Escolha em segredo',secs+' s · '+stunts37[k],s.goal37)+controls(...picks.map((w,i)=>btn('topic'+i,esc(w),'secondary'))));
   picks.forEach((w,i)=>on('topic'+i,()=>go(w)))
  });
  function go(w){
   const hits=[],end=performance.now()+secs*1000;
   let revealed=false,done=false;
+  function preview(){
+   const r={players:s.players,turn:p.id,hits37:[],race37:{...s.race37},goal37:s.goal37};
+   for(const h of hits)hit73(r,h.id,h.clean,()=>{});
+   return r
+  }
   const marks=()=>'<div class="hits37" id="marks37">'+badges37(s.players,p.id,hits,true)+'</div>';
   function bindMarks(){
    s.players.forEach((x,i)=>on('correct'+i,()=>{
@@ -285,13 +320,17 @@ function local37(){
     const pos=hits.findIndex(h=>h.id===x.id);
     if(pos>=0)hits.splice(pos,1);
     else{
+     if(preview().winner37)return toast('A meta já foi atingida. Confira a ordem dos acertos.');
      const clean=o.hints37!=='on'||stage37((end-performance.now())/1000,secs)===0;
      hits.push({id:x.id,clean});playCue('point')
     }
-    $('#marks37').innerHTML=badges37(s.players,p.id,hits,true);bindMarks()
+    const r=preview();
+    if(!revealed&&(r.winner37||hits.length===s.players.length-1))return reveal();
+    $('#marks37').innerHTML=badges37(s.players,p.id,hits,true);bindMarks();
+    if($('#liveRank73'))$('#liveRank73').innerHTML=standings73(r)
    }))
   }
-  setBody(board(true,k,label,timerHTML,o.hints37==='on')+'<p>Toque nos nomes na ordem dos acertos.</p>'+marks()+controls(btn('revealIt','Revelar resposta')));
+  setBody(board(true,k,p.name+' · '+s.goal37+' pts',timerHTML,o.hints37==='on')+'<p>Quem acertou? Toque em ordem.</p>'+marks()+controls(btn('revealIt','Revelar resposta'))+'<div id="liveRank73">'+standings73(s)+'</div>');
   drawBoard(lines,null,k);bindMarks();modal.scrollTop=0;
   const c=$('.sketch');
   const tick=()=>{const left=(end-performance.now())/1000;tick37(c,left,secs,clue37(w,stage37(left,secs)))};
@@ -300,22 +339,24 @@ function local37(){
   function reveal(){
    if(revealed)return;revealed=true;
    cleanTimers();modal.scrollTop=0;
-   s.gallery.push({artist:p.name,topic:w,ink:packInk(lines)});
-   setBody(round('RESPOSTA',w)+'<p>Confira os acertos em ordem. Toque de novo para desmarcar.</p>'+marks()+controls(btn('confirm37','Confirmar acertos'),btn('nobody','Ninguém','ghost')));
+   keepDrawing73(s,{artist:p.name,topic:w,ink:packInk(lines)});
+   setBody(round('RESPOSTA',w)+'<p>Confira a ordem. Toque de novo para desmarcar.</p>'+marks()+controls(btn('confirm37','Confirmar acertos'),btn('nobody','Ninguém','ghost'))+'<div id="liveRank73">'+standings73(preview())+'</div>');
    bindMarks();on('confirm37',()=>{if(hits.length)endTurn();else toast('Marque quem acertou ou escolha Ninguém.')});
    on('nobody',()=>{hits.length=0;endTurn()})
   }
   function endTurn(){
    if(done)return;done=true;
-   const bonus=artist37(hits.length,s.players.length-1);
+   const r=preview();s.race37=r.race37;
    hits.forEach((h,i)=>points(s.players.find(x=>x.id===h.id),value37(i,h.clean)));
+   const bonus=artist37(hits.length,s.players.length-1);
    if(bonus)points(p,bonus);
-   recordRound();nextPlayer();
-   const final=s.gallery.length>=total;
-   const list=hits.map((h,i)=>s.players.find(x=>x.id===h.id).name+' +'+value37(i,h.clean));
-   finish(hits.length?'Acertou!':'Fim da vez',hits.length?[...list,p.name+' (artista) +'+bonus].join(' · '):'Ninguém pontuou.',()=>final?localAwards37(s):local37());
-   $('#againGame').textContent=final?'Votar nos desenhos':'Próximo artista';
-   gallery34(s.gallery.slice(-1))
+   recordRound();nextPlayer();modal.scrollTop=0;
+   const winner=s.players.find(x=>x.id===r.winner37);
+   playCue(winner?'win':'point');
+   setBody(choosePanel73(winner?winner.name+' venceu!':'Era '+w,winner?'Meta atingida! Última palavra: '+w:'Agora é a vez de '+current().name,s.goal37)+standings73(r)+controls(btn('againGame',winner?'Jogar novamente':'Próximo artista'),...(winner?[btn('awards73','Votar nos desenhos','secondary')]:[]),btn('backGame','Voltar','ghost'))+(winner?album37(s.gallery):''));
+   if(winner){bindAlbum37(s.gallery);on('awards73',()=>localAwards37(s))}
+   on('againGame',()=>{if(winner){s.gallery=[];s.race37={}}local37()});
+   on('backGame',()=>setupGame('draw'))
   }
  }
 }
