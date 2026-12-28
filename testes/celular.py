@@ -147,6 +147,7 @@ with sync_playwright() as w:
   t.evaluate('code=>room60(code,false)',code)
   assert t.input_value('#roomDeckSize')=='64'
  t=tabs[0]
+ t.click('#people75')
  t.click('#invite62 summary')
  t.click('#invite62 [data-act62="invite"]')
  t.wait_for_function("window.sent62?.[0]==='ana_10' && window.sent62?.[1]==='SALA00'")
