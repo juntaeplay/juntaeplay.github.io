@@ -151,7 +151,11 @@ for(let mode of ['near','remote'])for(let admin of ['','you'])for(let g of D.gam
   assert.equal(s.drawStep,'pause');act('lu','advance37');assert.equal(s.drawStep,'pause');act('you','advance37');
   assert.equal(s.turn,seats[i].id);const word=secs[s.turn].choices[0];act(s.turn,'guess',{text:word});act(s.turn,'ink',{data:packInk([[38,100,100]])});seats.filter(x=>x.id!==s.turn).forEach(x=>act(x.id,'guess',{text:word}));
  }
- assert.equal(s.drawStep,'vote');assert.equal(s.gallery.length,4);
+ assert.equal(s.drawStep,'pause');assert.equal(s.gallery.length,4);assert.equal(s.goal37,500);
+ s.next73=now()-1;assert(timeouts(s,secs));assert(s.picking);
+ s.pickUntil73=now()-1;const automatic=secs[s.turn].choices[0];assert(timeouts(s,secs));assert.equal(secs[s.turn].view,automatic);
+ act('lu','guess',{text:automatic});assert.equal(s.winner37,'lu');assert.equal(s.drawStep,'vote');
+ const frozen=JSON.stringify(s.scores);act('pe','guess',{text:automatic});assert.equal(JSON.stringify(s.scores),frozen);
  for(const x of seats){act(x.id,'vote37',{row:[0,1,2,3,-1]});act(x.id,'vote37',{row:[1,1,1,1,1]})}
  assert.equal(s.phase,'result');assert.equal(s.awards[0].max,4);assert.equal(s.awards[4].max,0);
  }
@@ -194,7 +198,7 @@ assert.equal(goal38(301),300);assert.equal(time38(300.09),'5:00,09');console.log
 
 for(let category37 of ['Todas',...Object.keys(themes37)])for(let duration of speeds37)for(let mode37 of ['normal','wild']){
  const g=D.games.find(g=>g.id==='draw');
- const {s,secs}=buildRound(g,{mode:'remote',category37,mode37,duration,hints37:'on',laps37:3});
+ const {s,secs}=buildRound(g,{mode:'remote',category37,mode37,duration,hints37:'on',goal37:300});
  const act=(id,type,data={})=>process(s,secs,{user_id:id,created_at:new Date().toISOString(),payload:{type,round:s.round,...data}});
  for(let i=0;i<12;i++){
   let words=secs[s.turn].choices;assert.equal(new Set(words).size,3);if(category37!=='Todas')assert(words.every(x=>themes37[category37].split(',').includes(x)));
@@ -202,7 +206,17 @@ for(let category37 of ['Todas',...Object.keys(themes37)])for(let duration of spe
   assert(s.clue.includes('_'));s.deadline=now()+1000;assert(timeouts(s,secs));assert(s.clue.includes('_'));
   act(s.turn,'ink',{data:packInk([[38,10,30]])});s.deadline=now()-1;timeouts(s,secs);assert.equal(s.gallery.length,i+1);act('you','advance37')
  }
- assert.equal(s.drawStep,'vote')
+ assert.equal(s.drawStep,'paint');assert(!s.winner37);assert.equal(s.goal37,300)
+}
+{
+ const g=D.games.find(g=>g.id==='draw');
+ const {s,secs}=buildRound(g,{mode:'remote',goal37:300,duration:60});
+ const act=(id,text)=>process(s,secs,{user_id:id,created_at:new Date().toISOString(),payload:{type:'guess',round:s.round,text}});
+ s.scores.lu=1500;const w=secs.you.choices[0];act('you',w);act('lu',w);
+ assert.equal(s.race37.lu,125);assert.equal(s.drawStep,'paint');
+ s.race37.you=280;act('ma',w);assert.equal(s.winner37,'you');assert.equal(s.race37.you,300);
+ s.voteUntil73=now()-100;assert(timeouts(s,secs));assert.equal(s.phase,'result');
+ const history={gallery:[]};for(let i=0;i<90;i++)keepDrawing73(history,{i});assert.equal(history.gallery.length,36);assert.equal(history.gallery.at(-1).i,89);
 }
 let large=Array.from({length:60},()=>({ink:packInk([[38,...Array(3498).fill(342)]])}));trim37(large);assert(large.every(x=>unpackInk(x.ink).length));assert(large.reduce((n,x)=>n+x.ink.length,0)<=36000);console.log('84 partidas de 12 desenhos + galeria OK')
 
