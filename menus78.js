@@ -178,7 +178,40 @@
  #modal:has(.cover75) .modal-head #modalIcon{display:none!important;background:none!important}
  #modal .modal-head #modalTitle{text-align:left;flex:1 1 0;min-width:0}
  #modal .modal-head #closeModal{margin-left:auto}
- #modal .modal-head #modalTitle.boraLetter{flex:1 1 0;min-width:0;height:clamp(45px,13vw,65px);font-size:0;padding:0;margin:0}
+ #modal .modal-head #modalTitle,body #otherPage .page-card>h2,body #modalBody .page-card>h2,body #homeTop .sectionbar h2,body .sectionbar h2.clean82{
+  font:400 clamp(21px,6.3vw,29px)/1.14 Lilita,sans-serif!important;
+  color:#fff!important;-webkit-text-fill-color:white!important;-webkit-text-stroke:3px #091332!important;
+  paint-order:stroke fill;filter:none!important;text-shadow:0 3px #091332!important;
+  letter-spacing:.015em;transform:none!important;text-transform:uppercase;
+  white-space:nowrap;text-align:left;overflow-wrap:normal;margin:0;padding:4px 3px 6px;
+  min-width:0;box-sizing:border-box;font-size:var(--fit82,clamp(21px,6.3vw,29px))!important
+ }
+ #modal .modal-head #modalTitle{display:block}
+ #modal:has(#modalBody>.cover75:first-child) .modal-head{
+  position:relative;z-index:6;flex:0 0 0;min-height:0;height:0;padding:0;margin:0;border:0;box-shadow:none;background:none;overflow:visible
+ }
+ #modal:has(#modalBody>.cover75:first-child) .modal-head #modalTitle{
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0
+ }
+ #modal:has(#modalBody>.cover75:first-child) #closeModal{
+  position:absolute;right:5px;top:4px;width:44px;height:44px;min-height:44px;margin:0;z-index:8
+ }
+ #modal #modalBody:has(>.cover75:first-child){padding-top:0;--pad82:10px;padding-inline:var(--pad82)}
+ #modal #modalBody>.cover75:first-child{
+  width:calc(100% + 2 * var(--pad82));margin:0 calc(-1 * var(--pad82)) 14px;
+  border:0;border-radius:0;border-bottom:4px solid #090923;box-shadow:inset 0 4px #ffffff77,0 3px #102667;
+  height:clamp(138px,22dvh,198px);min-height:138px;flex-shrink:0
+ }
+ #modal #modalBody>.cover75:first-child>div{width:54%;padding:0 6px 0 0;align-self:center;transform:translateY(12px) rotate(-3deg)}
+ #modal #modalBody>.cover75:first-child>div>.boraLetter{height:clamp(33px,5.8dvh,55px)}
+ #modal #modalBody>.cover75:first-child>div>span.boraLetter{width:calc(100% - 51px);margin-right:47px}
+ #modal #modalBody>.cover75:first-child .art{width:45%;height:96%;transform:rotate(-5deg)}
+ #modal #modalBody>.cover75:first-child .flash78{left:42%;top:6%;width:6%;height:19%}
+ @media(min-height:540px){#modal #modalBody>.cover75:first-child{position:sticky;top:0;z-index:4}}
+
+ body :is(#otherPage,#modalBody) .page-card>h2.clean82{display:flex;align-items:center;gap:9px;padding:5px 9px 7px;margin-bottom:12px;border:2px solid #090923;border-radius:11px;min-height:49px}
+ .page-card>h2.clean82 .glyph{width:33px;height:33px;flex:none;object-fit:contain}
+ body .sectionbar h2.clean82{flex:1;max-width:340px}
  #modalBody .cover75>div>.boraLetter{width:100%;height:clamp(31px,6.4dvh,55px);font-size:0;line-height:0}
  #modalBody .cover75>div:has(.boraLetter){gap:0;transform:rotate(-3deg);grid-template-columns:minmax(0,1fr)}
  #modalBody .cover75>div>.boraLetter+strong.boraLetter{margin-top:-4px}
@@ -191,8 +224,28 @@
  `;
  document.head.append(style);
  const title=document.querySelector('#modalTitle'),pane=document.querySelector('#modalBody'),page=document.querySelector('#otherPage');
+ const sizes82=new WeakMap();
+ function fit82(el){
+  const w=el.clientWidth;
+  if(!w)return;
+  const key=w+'|'+innerWidth+'|'+el.textContent;
+  if(sizes82.get(el)===key)return;
+  sizes82.set(el,key);
+  el.style.removeProperty('--fit82');
+  let size=parseFloat(getComputedStyle(el).fontSize);
+  while(el.scrollWidth>w&&size>12){
+   size=Math.max(12,Math.min(size-1,Math.floor(size*w/el.scrollWidth)));
+   el.style.setProperty('--fit82',size+'px')
+  }
+ }
+ const observer82=new ResizeObserver(entries=>entries.forEach(({target})=>fit82(target)));
+ function heading82(el){
+  if(!el.classList.contains('clean82')){el.classList.add('clean82');observer82.observe(el)}
+  fit82(el)
+ }
+ document.fonts.ready.then(()=>document.querySelectorAll('.clean82').forEach(el=>{sizes82.delete(el);fit82(el)}));
  function paint(){
-  if(!title.querySelector('.boraArt')){title.classList.remove('boraLetter');draw(title,'head')}
+  if(!pane.querySelector(':scope>.cover75:first-child'))heading82(title)
   for(const card of pane.querySelectorAll('.cover75>div')){
    const top=card.querySelector('span'),bottom=card.querySelector('strong');
    if(top&&bottom){draw(top,'ice');draw(bottom,'sun')}
@@ -206,7 +259,7 @@
     shield.src='grupo70.webp';shield.alt='';shield.className='glyph grupo70';
     icon.replaceWith(shield)
    }
-   draw(el,'head')
+   heading82(el)
   }
  }
  for(const root of [title,pane,page])new MutationObserver(paint).observe(root,{childList:true});
@@ -221,7 +274,7 @@
  }
  new MutationObserver(watchCover).observe(pane,{childList:true});watchCover();
  const home=document.querySelector('.sectionbar h2');
- if(home)draw(home,'ice');
+ if(home)heading82(home);
  paint()
 })();
 
