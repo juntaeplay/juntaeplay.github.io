@@ -343,3 +343,39 @@ body :is(.mobile-nav,.filters,.mode-buttons) button,#modalBody :is(.rules75,.adj
 #modalBody #count89{font-size:clamp(14px,4.2vw,18px);line-height:1.06;text-align:left;padding-inline:7px;gap:6px;min-width:0}
 #modalBody #count89 img{width:26px;height:26px;flex:none}
 #modalBody #count89 span{min-width:0;padding:6px;flex:none}
+
+/* Salas, amigos e finais */
+#modalBody .member60.host94{border-color:#ffdc45;background:linear-gradient(155deg,#6940ca,#2b2381);box-shadow:inset 0 3px #e6aaff88,0 3px #0a1133}
+#modalBody .host94 small{color:#ffe77d}
+#net60:before{content:'';display:inline-block;width:14px;height:13px;margin-right:5px;background:#83f559;clip-path:polygon(0 100%,0 70%,24% 70%,24% 100%,38% 100%,38% 36%,62% 36%,62% 100%,76% 100%,76% 0,100% 0,100% 100%)}
+#net60[data-slow=true]:before{background:#ff997a}
+#poll94{background:linear-gradient(160deg,#275cca,#132472);border:3px solid #080d32;border-radius:13px;box-shadow:inset 0 3px #89e5ff80,0 3px #09092d;padding:8px;margin:5px 0 10px;min-width:0;width:100%;grid-column:1/-1}
+#poll94 summary,.friend94 summary{cursor:pointer;font:17px Lilita,sans-serif;color:#ffe371;text-shadow:0 2px #101031;padding:5px}
+#poll94>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:6px 0;max-height:32vh;overflow:auto;padding-bottom:4px}
+#modal #poll94 [data-v94]{display:grid;grid-template-columns:26px minmax(0,1fr) 16px;gap:3px;align-items:center;background:linear-gradient(155deg,#408ef3,#13359b);border:2px solid #09092d;border-radius:9px;font:14px/1.1 Lilita,sans-serif;color:white;min-height:49px;text-align:left;overflow-wrap:anywhere;padding:4px}
+#modal #poll94 [aria-pressed=true]{background:linear-gradient(#ffed67,#ffab12);color:#120c38;text-shadow:none}
+#poll94 .art{position:static;width:26px;height:26px;transform:none}
+#poll94 b{text-align:center}
+#modal #poll94 p{font:15px Lilita,sans-serif;margin:6px}
+#modal #list64 .friend94{flex:1 0 100%;width:100%;text-align:left}
+#modal #list64 .friend94 summary{font-size:15px}
+#modal .friend94 section div{display:flex;justify-content:space-between;gap:5px;padding:5px 2px;border-top:1px solid #90dfff66;font:15px Lilita,sans-serif}
+.friend94 section b{white-space:nowrap;color:#fff399}
+#modal .friend94 button{margin:4px 2px}
+#requests94:empty{display:none}
+#requests94 .row62{background:#164e9d}
+#modalBody .round-card[data-outcome94]{--shade94:#168351;--hot94:#75ed83;--pos94:0%;background:repeating-conic-gradient(from 6deg at 50% 34%,#ffffff15 0 11deg,transparent 11deg 24deg),radial-gradient(ellipse at 50% 25%,var(--hot94),var(--shade94) 54%,#0e195f);padding-top:8px}
+#modalBody .round-card[data-outcome94="DERROTA"]{--pos94:50%;--hot94:#ff9781;--shade94:#972e63}
+#modalBody .round-card[data-outcome94="EMPATE"]{--pos94:100%;--hot94:#64ddff;--shade94:#4146b5}
+#modalBody [data-outcome94]>.overline:before{content:'';display:block;width:clamp(68px,15vh,136px);aspect-ratio:1;margin:0 auto 4px;background:url(final94.webp) var(--pos94) center/300% 100% no-repeat;filter:drop-shadow(0 4px #150e5455)}
+#modalBody [data-outcome94]>.overline{display:block;width:fit-content;margin:auto;background:none;color:#ffea64;font:clamp(20px,6vw,30px) Lilita,sans-serif;text-shadow:0 3px #0a0831;-webkit-text-stroke:4px #0a0831;paint-order:stroke fill}
+#modalBody[data-match=yes] .round-card:not([data-outcome94]){background-image:linear-gradient(145deg,#0c1952a8,#0a125bec),radial-gradient(ellipse at 12% 0,var(--scene94,#127df3),#174699)}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.calm):not(.economy60) :is(.arrival94,.podium62>[data-place],.award85>div,[data-outcome94]>.overline){animation:rise94 .36s cubic-bezier(.18,.85,.42,1.26) backwards}
+ html:not(.calm):not(.economy60) .podium62>[data-place="1"]{animation-delay:.12s}
+ html:not(.calm):not(.economy60) #modal[open]{animation:show94 .16s ease-out}
+}
+@keyframes rise94{from{opacity:0;translate:0 12px;scale:.86}}
+@keyframes show94{from{opacity:.3;translate:0 6px}}
+@media(max-width:360px){#poll94>div{grid-template-columns:1fr}}
+#modalBody .round-card[data-outcome94]>:is(.medal23,.mark24){display:none!important}
