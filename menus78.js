@@ -318,15 +318,18 @@
   return saved&&Number.isSafeInteger(saved.n)&&saved.n>=0&&Array.isArray(saved.games)?saved:{n:Math.max(0,Number(localRounds)||0),games:[]}
  }
  const key80='jt80-daily';
- const medals80=[
-  ['Faísca',1,'#ffb400','M27 4 8 26H19L13 44 40 17H27L34 4Z'],
-  ['Rubi',4,'#ff3068','M4 18 13 7H35L44 18 24 42Z M4 18H44 M24 42 16 18 24 7 32 18 24 42'],
-  ['Astro',10,'#40ebff','M24 3 30 16 45 18 34 29 37 44 24 36 11 44 14 29 3 18 18 16Z']
+ const medals80=[['Faísca',1],['Rubi',4],['Astro',10]];
+ // Camadas vetoriais sem IDs compartilhados entre a coleção e o cabeçalho.
+ const star87='<svg class="star87" aria-hidden="true" viewBox="0 0 48 48"><path fill="#ed7908" stroke="#130b27" stroke-width="4" stroke-linejoin="round" d="M22 3 30 15 45 16 44 21 35 30 38 44 24 39 11 46 10 41 12 30 2 20 3 16 16 14Z"/><path fill="#ffc20a" d="M22 4 30 16 44 17 33 27 36 40 24 34 11 41 14 27 4 17 17 15Z"/><path fill="#fff76a" d="M22 4 24 23 4 17 17 15ZM24 23 30 16 44 17ZM14 27 24 23 11 41Z"/><path fill="#ff9700" d="M33 27 24 23 36 40Z"/><path fill="white" d="M18 17 21 10 21 19 11 18Z"/></svg>';
+ const check87='<svg class="check87" aria-label="Concluída" role="img" viewBox="0 0 32 32"><path stroke="#071536" stroke-width="3" fill="#23af47" d="M16 2 29 8 29 23 16 31 3 23 3 8Z"/><path fill="#92fc32" d="M16 4 27 9 26 16 6 21 5 9Z"/><path fill="none" stroke="#093527" stroke-width="6" d="M8 16l6 6 10-11"/><path fill="none" stroke="white" stroke-width="4" d="M8 15l6 6 10-11"/></svg>';
+ const lock87='<svg class="lock87" aria-hidden="true" viewBox="0 0 32 36"><path d="M7 20V12a9 9 0 1 1 18 0v8" fill="none" stroke="#0e0927" stroke-width="7"/><path d="M7 20V12a9 9 0 1 1 18 0v8" fill="none" stroke="#deffff" stroke-width="3"/><rect x="2" y="15" width="28" height="19" rx="4" fill="#ffb913" stroke="#140c27" stroke-width="3"/><path fill="#fff786" d="M4 18H28L4 25Z"/><path fill="#21132a" d="M14 25a3 3 0 1 1 4 0l1 5h-6Z"/></svg>';
+ const art87=[
+  '<path fill="#ff5718" d="M20 78 6 58 15 61 9 32 28 43 38 10 55 32 74 17 70 42 93 30 80 61 90 59 72 81 48 93Z"/><path fill="#ffbf12" stroke="none" d="M22 67 16 45 36 56 40 23 54 40 68 28 61 54 83 42 69 72 48 86Z"/><path fill="#431573" d="M21 55 47 31 79 50 66 78 42 86Z"/><path fill="#f98b06" d="M45 16 86 5 63 39 84 35 24 96 36 61 16 65Z"/><path fill="#ffe40c" stroke="none" d="M47 18 80 9 54 44 75 39 33 82 44 54 21 60Z"/><path fill="#fffca5" stroke="none" d="M47 18 80 9 51 26 21 60Z"/><path fill="#fff" stroke-width="3" d="M33 43 50 44 41 51 34 49ZM56 44 70 40 63 48 55 51Z"/>',
+  '<path fill="#f49009" d="M34 56 6 34 7 50 16 57 11 59 19 69 28 71 27 77 48 84 73 77 72 71 81 69 89 59 84 57 93 50 94 34 66 56Z"/><path fill="#ffed67" stroke="none" d="M9 40 30 54 10 47ZM91 40 70 54 90 47Z"/><path fill="#ffbd08" d="M32 34 24 10 42 19 50 4 58 19 76 10 68 34Z"/><path stroke="none" fill="#fff7a7" d="M50 9 51 26 33 27 28 16 43 24Z"/><path fill="#9b0752" d="M17 47 31 27 69 27 83 47 81 55 50 95 19 55Z"/><path fill="#ff1658" stroke-width="3" d="M18 48 33 29H67L82 48 50 86Z"/><path fill="#ff85b4" stroke-width="3" d="M18 48 33 29H67L82 48Z"/><path fill="#ec1759" stroke-width="3" d="M34 48 50 29 66 48 50 86Z"/><path fill="#ff709e" stroke="none" d="M37 49 50 50 50 80Z"/><path fill="#fff" stroke="none" d="M25 45 34 32 41 32 33 44ZM61 54 65 55 58 64Z"/>',
+  '<path fill="#6b28d4" d="M13 55 21 26 48 12 75 19 89 46 80 77 54 90 26 79Z"/><path fill="#3feaff" d="M50 4 64 30 94 33 73 55 79 87 50 74 21 87 27 56 6 33 36 30Z"/><path fill="#167bdc" stroke="none" d="M50 46 89 35 70 55 75 81 50 68 25 81Z"/><path fill="#ddffff" stroke="none" d="M49 11 50 45 14 36 39 33Z"/><path fill="#130d31" stroke-width="2" d="M25 40 77 37 69 52 56 52 51 46 46 53 33 54Z"/><path fill="#fff" stroke="none" d="M33 44 42 43 35 49ZM57 42 67 41 60 47Z"/><path fill="#fff" stroke-width="3" d="M43 58 60 56Q53 69 43 58Z"/><path fill="#ffc328" stroke-width="3" d="M24 57Q-6 87 61 65Q94 53 82 46L87 42Q114 60 41 80Q-13 92 19 52Z"/>'
  ];
  function badge80(i){
-  const [name,,fill,path]=medals80[i];
-  const edge=['#ff6211','#a70760','#1569c2'][i];
-  return '<svg width="36" height="36" viewBox="0 0 48 50" role="img" aria-label="'+name+'"><path fill="'+edge+'" stroke="#080c28" stroke-width="3" d="M24 3L44 11 41 33 24 48 7 33 4 11Z"/><path fill="#1a256b" stroke="white" stroke-width="1.2" d="M24 7L40 14 37 31 24 43 11 31 8 14Z"/><g transform="translate(3 3) scale(.86)" stroke="#080c28" stroke-linejoin="round"><path transform="translate(0 3)" stroke-width="5" fill="#652090" d="'+path+'"/><path stroke-width="3" fill="'+fill+'" d="'+path+'"/></g><path fill="white" opacity=".85" d="M24 10 21 20 13 21 22 23Z"/></svg>'
+  return '<svg width="44" height="44" class="medal87" viewBox="0 0 100 102" role="img" aria-label="'+medals80[i][0]+'"><g fill="none" stroke="#100a27" stroke-linejoin="round" stroke-width="5">'+art87[i]+'</g><path fill="white" d="M17 9 19 16 26 18 19 20 17 27 15 20 8 18 15 16Z"/></svg>'
  }
  function daily80(){
   const d=new Date(),day=[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-');
@@ -349,22 +352,30 @@
   if(!save(key80,a))return toast('Sem espaço para salvar a missão.');
   if(gain){
    const medal=medals80.find(([,cost])=>a.stars>=cost&&a.stars-gain<cost);
-   if(medal)window.prize85?.('Emblema '+medal[0]+' · +'+gain+' ★',badge80(medals80.indexOf(medal)));
-   else toast('Missão cumprida! +'+gain+' ★')
+   if(medal)window.prize85?.('Emblema '+medal[0]+' · +'+gain+(gain===1?' estrela':' estrelas'),badge80(medals80.indexOf(medal)));
+   else window.prize85?.('Missão cumprida! +'+gain,star87)
   }
  }
  function missions80(){
   const a=daily80();
-  return '<summary><span>Missões diárias</span><b>'+a.stars+' ★</b></summary>'+
-   goals80(a).map(([label,n,m,r])=>'<section>'+label+'<b>'+(n>=m?'✓':n+'/'+m)+' · +'+r+' ★</b></section>').join('')+
-   '<div>'+medals80.map(([name,cost],i)=>'<button type="button" data-pin80="'+i+'" aria-pressed="'+(a.pin===i)+'" '+(a.stars<cost?'disabled':'')+'>'+badge80(i)+(a.stars<cost?cost+' ★':name)+'</button>').join('')+'</div><p>Toque para usar ou retirar o emblema. As missões renovam à meia-noite. As estrelas ficam neste aparelho.</p>'
+  return '<summary><span>Missões diárias</span><b aria-label="'+a.stars+' estrelas">'+a.stars+star87+'</b></summary>'+
+   goals80(a).map(([label,n,m,r])=>{
+    const v=Math.min(n,m);
+    return '<section class="'+(v===m?'done87':'')+'">'+(v===m?check87:'<em>'+v+'/'+m+'</em>')+
+     '<div>'+label+'<i aria-hidden="true"><u style="width:'+100*v/m+'%"></u></i></div><b aria-label="Recompensa de '+r+' estrelas">+'+r+star87+'</b></section>'
+   }).join('')+
+   '<div>'+medals80.map(([name,cost],i)=>{
+    const locked=a.stars<cost,active=a.pin===i;
+    return '<button type="button" data-pin80="'+i+'" aria-label="'+name+(locked?' · desbloqueia com '+cost+' estrelas':'')+'" aria-pressed="'+active+'" '+(locked?'disabled':'')+'>'+badge80(i)+
+     (active?check87:locked?lock87:'')+'<strong>'+name+'</strong>'+(locked?'<b>'+cost+star87+'</b>':'<small>'+(active?'Em uso':'Usar')+'</small>')+'</button>'
+   }).join('')+'</div><p>Toque para usar ou retirar um emblema.<br>Novas missões à meia-noite. As estrelas ficam neste aparelho.</p>'
  }
  function refresh80(){
   const box=document.querySelector('#daily80');
   if(!box)return;
   box.innerHTML=missions80();
   const a=daily80(),summary=box.querySelector('summary');
-  if(medals80[a.pin])summary.insertAdjacentHTML('afterbegin',badge80(a.pin))
+  summary.insertAdjacentHTML('afterbegin',medals80[a.pin]?badge80(a.pin):icon64(3))
  }
  document.addEventListener('click',e=>{
   const button=e.target.closest('#daily80 button[data-pin80]');

@@ -278,3 +278,44 @@ body :is(.mobile-nav,.filters,.mode-buttons) button,#modalBody :is(.rules75,.adj
 
 /* 86: apenas os raios laterais, sem alterar a ilustração ou os lápis do Desenho. */
 #modal #modalBody .mark24:not(:has([data-art=draw])) > span{display:none}
+
+/* 87 — coleção de missões */
+#modal #modalBody #daily80{padding:0 8px;background:radial-gradient(#4969c044 1px,transparent 1.4px) 0 0/7px 7px,linear-gradient(145deg,#163c95,#151558);overflow:hidden}
+#modal #daily80>summary{margin:0 -8px;padding:4px 8px;gap:5px;min-height:44px;background:var(--rays81),linear-gradient(165deg,#388bff,#2f58ce 56%,#263daf 57%);box-shadow:inset 0 3px #87ddff88}
+#modal #daily80[open]>summary{border-bottom:2px solid #080d32;margin-bottom:7px}
+#modal #daily80>summary span{font-size:clamp(13px,3.9vw,18px);text-shadow:var(--stroke81)}
+#modal #daily80>summary .medal87{width:35px;height:35px}
+#modal #daily80 b{display:inline-flex;align-items:center;justify-content:center;gap:2px;font:400 16px/1 var(--face);color:#ffe75f}
+#modal #daily80>summary b{padding:3px 4px 3px 8px;border-radius:18px;background:#0e174c;border:2px solid #090b31;box-shadow:0 1px #6ec6ff}
+#modal .star87{width:21px;height:21px;flex:none;vertical-align:middle}
+#modal #daily80 section{display:grid;grid-template-columns:29px minmax(0,1fr) auto;gap:6px;padding:5px;margin:4px 0;border:2px solid #080f35;border-radius:9px;background:linear-gradient(165deg,#2761c9,#183c92);box-shadow:inset 0 2px #ffffff29;font-size:clamp(13px,3.7vw,16px);line-height:1.12}
+#modal #daily80 section.done87{background:linear-gradient(120deg,#11607a,#16368a)}
+#modal #daily80 section em{font:13px var(--face);color:#fff;text-align:center;background:#0c174a;padding:4px 0;border-radius:6px}
+#modal #daily80 section i{display:block;background:#0a1649;border:1px solid #080b2f;height:7px;border-radius:6px;overflow:hidden;margin-top:3px}
+#modal #daily80 section u{display:block;height:100%;background:linear-gradient(#a0f8ff,#1bcaff);border-radius:inherit}
+#modal #daily80 .done87 u{background:linear-gradient(#cbff76,#4cdf41)}
+#modal #daily80 .check87{width:27px;height:27px}
+#modal #daily80>div{margin:9px 0 7px}
+#modal #modalBody #daily80 button{
+ position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;
+ padding:4px 1px;min-width:0;opacity:1;filter:none;isolation:isolate;border-radius:12px;
+ background:var(--rays81),linear-gradient(160deg,#85edff,#2e8aff 55%,#1c4db7 56%);box-shadow:var(--gloss81)
+}
+#modal #modalBody #daily80 button[data-pin80="1"]{background:var(--rays81),linear-gradient(160deg,#ffb0df,#af3bc9 55%,#6517a5 56%)}
+#modal #modalBody #daily80 button[aria-pressed=true]{background:var(--rays81),var(--sun81);box-shadow:inset 0 0 0 3px #fff68c,0 3px #080b2b}
+#modal #modalBody #daily80 button:disabled{background:var(--rays81),linear-gradient(160deg,#41598a,#15265e);color:white}
+#modal #daily80 button svg{filter:none}
+#modal #daily80 button .medal87{width:clamp(46px,14vw,66px);height:auto;filter:drop-shadow(0 2px #0a073c88)}
+#modal #daily80 button:disabled .medal87{filter:saturate(.65) brightness(.88)}
+#modal #daily80 button :is(.lock87,.check87){position:absolute;width:20px;height:22px;top:2px;right:2px}
+#modal #daily80 button strong{font:16px/1.05 var(--face);color:white;text-shadow:var(--stroke81)}
+#modal #daily80 button small,#modal #daily80 button b{font:13px/18px var(--face);color:#fff39e}
+#modal #daily80 button .star87{width:17px;height:17px}
+#modal #daily80 button[aria-pressed=true] :is(strong,small){color:#241039;text-shadow:0 1px #ffe682}
+#modal #modalBody #daily80 p{font:13px/1.25 var(--face);color:#e3f3ff;margin:9px 2px 8px}
+@media(max-width:350px){
+ #modal #daily80 section{gap:3px;padding:4px 2px;grid-template-columns:26px minmax(0,1fr) auto}
+ #modal #daily80 b{font-size:14px}
+ #modal #daily80 .star87{width:18px;height:18px}
+ #modal #daily80>summary .medal87{width:28px;height:28px}
+}
