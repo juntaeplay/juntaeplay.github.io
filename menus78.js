@@ -44,7 +44,7 @@
   if(near?.parentElement.matches('.round-card')&&find(pane,'#farRoom')){
    const far=find(pane,'#farRoom');
    const menu=document.createElement('div');menu.className='choose78';
-   menu.innerHTML='<div class="fox78"><strong>Chame a<br><b>turma!</b></strong><img src="assets/mascotes/fox28.webp" alt=""></div>';
+   menu.innerHTML='<div class="fox78"><strong><span>Chame a</span> <b>turma!</b></strong><img src="assets/mascotes/fox28.webp" alt=""></div>';
    for(const [button,place,icon,mode] of [[near,'No mesmo lugar','users','near'],[far,'De onde estiver','globe','remote']]){
     const count=button.parentElement.querySelector('p').textContent.split(' ')[0];
     button.parentElement.remove();button.className='route78 '+mode;
@@ -197,7 +197,17 @@
    const top=card.querySelector('span'),bottom=card.querySelector('strong');
    if(top&&bottom){draw(top,'ice');draw(bottom,'sun')}
   }
-  for(const el of page.querySelectorAll('.page-card>h2'))draw(el,'head')
+  const fox=pane.querySelector('.fox78 strong');
+  if(fox){draw(fox.querySelector('span'),'ice');draw(fox.querySelector('b'),'sun')}
+  for(const root of [page,pane])for(const el of root.querySelectorAll('.page-card>h2')){
+   const icon=el.querySelector('.glyph.users');
+   if(icon&&root.querySelector('#addPlayer')){
+    const shield=document.createElement('img');
+    shield.src='grupo70.webp';shield.alt='';shield.className='glyph grupo70';
+    icon.replaceWith(shield)
+   }
+   draw(el,'head')
+  }
  }
  for(const root of [title,pane,page])new MutationObserver(paint).observe(root,{childList:true});
  // Observar só o seletor da sala evita inspecionar mudanças de relógio e desenho.

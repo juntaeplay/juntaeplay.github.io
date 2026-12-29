@@ -139,3 +139,125 @@ body .sectionbar h2{font-size:clamp(15px,4.7vw,24px)}
 #modalBody .switch78 button,#modalBody .tabs75 button{font-size:clamp(12px,3.9vw,16px)}
 @media(max-height:670px){#modalBody .cover75>div>:is(span,strong){font-size:clamp(13px,calc(74cqw / var(--len)),24px)}}
 body .sectionbar h2{transform:none}
+
+/* Juntaê 81 — sistema visual compartilhado */
+:root{
+ --ink81:#090923;--gold81:#ffe555;--ice81:#c4f5ff;
+ --display81:Faisca,Lilita,sans-serif;--copy81:Lilita,sans-serif;
+ --rays81:repeating-conic-gradient(from 3deg at 24% 120%,#ffffff12 0deg 10deg,transparent 10deg 23deg);
+ --blue81:linear-gradient(171deg,#49baff,#2677e4 53%,#195bca 54%,#143f99);
+ --sun81:linear-gradient(171deg,#fff485,#ffdc32 53%,#ffbd0e 54%,#ff9708);
+ --lime81:linear-gradient(171deg,#baff66,#79e926 53%,#51d11a 54%,#27a51c);
+ --gloss81:inset 0 3px #ffffff75,inset 0 -4px #09114c40,0 3px var(--ink81);
+ --stroke81:0 2px var(--ink81),1px 1px var(--ink81),-1px 1px var(--ink81);
+ --ease81:cubic-bezier(.2,.86,.26,1);
+}
+#modal .modal-head,#otherPage .page-card>h2,#modalBody .page-card>h2{
+ background:var(--rays81),var(--blue81);
+ box-shadow:inset 0 4px #91f4ff99,0 3px var(--ink81);
+ border-bottom:1px solid var(--ink81);
+}
+:is(#otherPage,#modalBody) .page-card>h2.boraLetter{
+ display:flex;align-items:center;min-height:clamp(48px,13vw,62px);margin:0 0 12px;
+ border:2px solid var(--ink81);border-radius:11px;padding:3px 8px;font-size:0;
+}
+:is(#otherPage,#modalBody) .page-card>h2.boraLetter .glyph{width:34px;height:34px;object-fit:contain;flex:none;margin:0}
+:is(#otherPage,#modalBody) .page-card>h2.boraLetter svg.boraArt{left:49px;width:calc(100% - 58px);max-width:310px}
+#modalBody .fox78 strong{display:grid;width:50%;justify-items:center;align-content:center;font-size:0;margin:0 46% 0 0}
+#modalBody .fox78 strong .boraLetter{display:block;width:100%;height:clamp(35px,6.6dvh,58px);font-size:0}
+#modalBody .fox78 strong b.boraLetter{margin-top:-4px}
+#modalBody :is(.cover75,.fox78),body #gameGrid .game-card,body .hero{border-color:var(--ink81);border-radius:14px}
+body #gameGrid .game-card .card-body{
+ background:linear-gradient(170deg,#ffffff10 42%,transparent 43%),linear-gradient(110deg,#202e72,#10113c);
+ border-top:3px solid var(--ink81);box-shadow:inset 0 2px #ffffff28;
+ min-height:clamp(55px,15vw,68px);gap:5px;padding:6px 8px
+}
+body #gameGrid .game-card .card-body h3{
+ font:400 clamp(14px,4vw,19px)/1.13 var(--display81);text-transform:uppercase;
+ letter-spacing:.015em;text-align:left;text-wrap:balance;color:white;min-width:0;
+ text-shadow:var(--stroke81);-webkit-text-stroke:0;transform:skew(-4deg);overflow-wrap:anywhere
+}
+#gameGrid .start-icon{flex-shrink:0}
+body :is(.mobile-nav,.nav,.filters,.mode-buttons) button,
+body #showAll,#modalBody :is(.controls,.auth-tabs,.switch78,.tabs75,.profile60,.dock75) button,
+#modalBody :is(#chooseMe,#help61,.route75 span,.route78 span,.overline,.rules75 summary,.adjust summary),
+#otherPage :is(.controls,.add-row) button{
+ font-family:var(--display81)!important;font-weight:400;letter-spacing:.012em;text-transform:uppercase;
+ line-height:1.17;min-width:0;white-space:normal;text-wrap:balance;overflow-wrap:anywhere;
+ paint-order:stroke fill
+}
+body #filters .chip,body #showAll,body .mobile-nav button{font-size:clamp(12px,3.6vw,16px)}
+body #filters .chip{padding-inline:4px;min-height:44px}
+body .mode-buttons button.big{font-size:clamp(12px,3.6vw,18px);padding-inline:2px}
+:is(#modalBody,#otherPage) :is(.controls,.add-row,.profile60,.dock75,.auth-tabs) button:not(.icon-btn,.chooseFace,.glyph),
+#modalBody :is(#chooseMe,#help61),body #filters .chip,body #showAll{
+ background:var(--blue81);border:3px solid var(--ink81);border-radius:10px;
+ box-shadow:var(--gloss81);color:white;text-shadow:var(--stroke81);-webkit-text-stroke:0;
+ min-height:44px;max-width:100%;touch-action:manipulation
+}
+:is(#modalBody,#otherPage) :is(.controls,.add-row,.profile60,.dock75,.auth-tabs) button:not(.icon-btn,.chooseFace,.glyph){
+ font-size:clamp(14px,3.9vw,18px);padding:7px 6px 9px;height:auto
+}
+body #filters .chip.active,:is(#modalBody,#otherPage) :is(.controls,.add-row,.auth-tabs) button:is(.primary,.active):not(.danger,.negative){
+ background:var(--sun81);color:#170e3b;text-shadow:0 1px #fff59c
+}
+#modalBody .dock75 button#startGame,#modalBody .controls button#playMore,#otherPage .controls button#playMore,#modalBody #play75 button:not(:disabled),#modalBody .controls button#donePrefs{
+ background:var(--lime81);color:white;text-shadow:var(--stroke81)
+}
+:is(#modalBody,#otherPage) .controls button:is(.danger,.negative,#resetScore,#leaveRoom){
+ background:linear-gradient(170deg,#ff7275,#ff4450 52%,#df223a 53%,#b91435);color:white;text-shadow:var(--stroke81)
+}
+:is(#modalBody,#otherPage) :is(.controls,.dock75,.add-row) button:disabled{filter:grayscale(.85);opacity:.7}
+:is(#modalBody,#otherPage) :is(.textinput,textarea,select){
+ font-family:var(--copy81);font-size:16px;min-width:0;max-width:100%;border-radius:10px;border-color:var(--ink81)
+}
+:is(#modalBody,#otherPage) :is(p,.hint,.player-name,.notice,.room-wait,.field,.player-row,.score-row,.prompt){
+ font-family:var(--copy81);font-weight:400;overflow-wrap:anywhere;text-wrap:pretty
+}
+:is(#modalBody,#otherPage) :is(.player-name,.player-name b,.score-row b,.add-row input){min-width:0;white-space:normal;overflow-wrap:anywhere}
+:is(#modalBody,#otherPage) .player-row :is(.icon-btn,.chooseFace){flex-shrink:0}
+#modalBody .round-card:not(.bomb-stage){border-color:var(--ink81);border-radius:14px}
+#modalBody .round-card .overline{color:var(--gold81);text-shadow:var(--stroke81);font-size:clamp(15px,4vw,19px)}
+#modalBody .round-card .prompt{line-height:1.16;text-wrap:balance}
+#modalBody .journey79>summary span{font-family:var(--display81);text-transform:uppercase;font-size:clamp(13px,3.7vw,17px)}
+#modalBody .journey79 progress{accent-color:var(--gold81)}
+#modalBody .journey79 progress::-webkit-progress-bar{background:#08143f;border-radius:8px}
+#modalBody .journey79 progress::-webkit-progress-value{background:var(--sun81);border-radius:8px}
+@keyframes enter81{from{opacity:0;translate:0 7px;scale:.975}to{opacity:1;translate:0 0;scale:1}}
+@keyframes glint81{from{opacity:.2;scale:.6;rotate:-18deg}to{opacity:1;scale:1;rotate:0deg}}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.calm,.economy60) :is(#modal[open] .modal-shell,#modalBody .part78:not(.hide78),#otherPage .page-card,#gameGrid .game-card,#modalBody .round-card:not(.bomb-stage)){
+  animation:enter81 .21s var(--ease81) backwards
+ }
+ html:not(.calm,.economy60) #gameGrid .game-card:nth-child(even){animation-delay:32ms}
+ html:not(.calm,.economy60) :is(.star78,.flash78,.mobile-nav button.active .glyph,#modalIcon){animation:glint81 .29s var(--ease81)}
+ html:not(.calm,.economy60) :is(.controls,.mobile-nav,.filters,.mode-buttons,.switch78,.tabs75,.dock75,.profile60) button{
+  transition:scale .13s var(--ease81),filter .13s,translate .13s var(--ease81)
+ }
+ html:not(.calm,.economy60) :is(.controls,.mobile-nav,.filters,.mode-buttons,.switch78,.tabs75,.dock75,.profile60) button:active:not(:disabled){translate:0 2px;scale:.97;filter:brightness(1.07)}
+}
+@media(prefers-reduced-motion:reduce){
+ body :is(.modal-shell,.part78,.page-card,.game-card,.cover75,.hero,.glyph,.player-row,.score-row,.playerBanner,.devicePrefs,.rimList button,button,.round-card,.boraArt){animation:none!important;transition:none!important}
+}
+#modal #modalBody :is(.social62 p,.row62 small,#tag62 small,#recover62 input,.room-wait,.room-error,.online-score,.hint,.notice,.member60 small),#otherPage .podium62 :is(small,em){
+ font-family:var(--copy81);font-weight:400;line-height:1.32
+}
+#modal #modalBody :is(#profileBack60,#account60,.social62 .mini60,#retry62,#invite62 summary,.filter64 button,.share,.links80 button,.room-header button){
+ font-family:var(--display81);text-transform:uppercase;font-weight:400;line-height:1.16;
+ text-wrap:balance;overflow-wrap:anywhere;min-width:0;letter-spacing:.01em
+}
+#modal #modalBody :is(#profileBack60,#account60,#retry62){
+ background:var(--blue81);color:white;box-shadow:var(--gloss81);border:3px solid var(--ink81);border-radius:10px;
+ font-size:clamp(14px,4vw,18px);text-shadow:var(--stroke81);min-height:44px;padding:7px 10px
+}
+#modal #modalBody #account60{background:var(--sun81);color:#170e3b;text-shadow:0 1px #fff59c}
+@media(max-width:480px){
+ body #filters.filters:not(.hidden):not([hidden]){display:grid;grid-template-columns:1fr 1.51fr 1.67fr 1.31fr;gap:4px;overflow:visible}
+ body #filters.filters .chip{font-size:clamp(11px,3.4vw,16px);padding-inline:0;white-space:nowrap;letter-spacing:0;width:100%}
+}
+@media(max-height:610px){
+ #otherPage .page-card{padding:9px}
+ #otherPage .page-card>p{margin-block:6px;line-height:1.2}
+ #otherPage .page-card>.controls{margin-top:6px;padding-block:1px 6px}
+ #otherPage .page-card :is(.score-list,.player-list){margin-block:6px}
+}
