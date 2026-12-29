@@ -11,7 +11,9 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const norm=x=>String(x??'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ');
 let reconnecting=false,lastWin='',pendingInk=null,uploading=false,inkTimer52=null,nextInk52=0;
 let signal43=null,queued43=false,wake43=null,locked43='',vote43='';
+let retry80=null,delay80=1500;
 function stopSync43(){
+ clearTimeout(retry80);retry80=null;
  const old=signal43;signal43=null;clearTimeout(wake43);wake43=null;queued43=false;
  if(old)supa.removeChannel(old)
 }
@@ -25,7 +27,19 @@ function openSync43(id){
  signal43=ch;
  ch.on('broadcast',{event:'wake'},({payload})=>{
   if(signal43===ch&&id===roomId&&(payload?.kind==='state'||host()))syncSoon43()
- }).subscribe()
+ }).subscribe(status=>{
+  if(signal43!==ch||id!==roomId||!roomOpen||demo)return;
+  if(status==='SUBSCRIBED'){
+   clearTimeout(retry80);retry80=null;delay80=1500;syncSoon43();return
+  }
+  if(retry80||!['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status))return;
+  retry80=setTimeout(()=>{
+   retry80=null;
+   if(signal43!==ch||id!==roomId||!roomOpen||demo||navigator.onLine===false||snapshot?.closed)return;
+   try{openSync43(id)}catch{syncSoon43()}
+  },delay80);
+  delay80=Math.min(30000,delay80*2)
+ })
 }
 function signalRoom43(kind){
  if(!signal43||demo||!roomOpen)return;
