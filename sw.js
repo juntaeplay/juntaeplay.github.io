@@ -1,4 +1,4 @@
-const cacheName='juntaeplay-v79-jornada1';
+const cacheName='juntaeplay-v80-missoes1';
 const shell=[
  "menus78.js","menus78.css",
  "grupo70.webp","bora70.webp",
@@ -150,11 +150,11 @@ self.addEventListener('fetch',event=>{
  event.respondWith((async()=>{
    const cache=await caches.open(cacheName);
    const saved=await cache.match(req);
-   if(saved&&(url.pathname.startsWith('/assets/')||url.searchParams.has('v')))return saved;
+   if(saved&&(url.pathname.startsWith('/assets/')||url.searchParams.has('v')||['/menus78.js','/menus78.css','/grupo70.webp','/bora70.webp'].includes(url.pathname)))return saved;
    try{
      const response=await fetch(req);
      if(response.ok&&!response.redirected&&url.pathname.startsWith('/assets/')&&!url.search)await cache.put(req,response.clone()).catch(()=>{});
-     return response
+     return saved&&response.status>=500?saved:response
    }catch(e){if(saved)return saved;throw e}
  })())
 });

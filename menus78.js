@@ -222,13 +222,87 @@
   const saved=load(localKey,null);
   return saved&&Number.isSafeInteger(saved.n)&&saved.n>=0&&Array.isArray(saved.games)?saved:{n:Math.max(0,Number(localRounds)||0),games:[]}
  }
+ const key80='jt80-daily';
+ const medals80=[
+  ['Faísca',1,'#ffb400','M27 4 8 26H19L13 44 40 17H27L34 4Z'],
+  ['Rubi',4,'#ff3068','M4 18 13 7H35L44 18 24 42Z M4 18H44 M24 42 16 18 24 7 32 18 24 42'],
+  ['Astro',10,'#40ebff','M24 3 30 16 45 18 34 29 37 44 24 36 11 44 14 29 3 18 18 16Z']
+ ];
+ function badge80(i){
+  const [name,,fill,path]=medals80[i];
+  return '<svg width="36" height="36" viewBox="0 0 48 50" role="img" aria-label="'+name+'"><g stroke="#080c28" stroke-linejoin="round"><path transform="translate(0 3)" stroke-width="5" fill="#652090" d="'+path+'"/><path stroke-width="3" fill="'+fill+'" d="'+path+'"/></g><path fill="white" opacity=".85" d="M24 10 21 20 13 21 22 23Z"/></svg>'
+ }
+ function daily80(){
+  const d=new Date(),day=[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-');
+  const a=load(key80,null);
+  if(!Number.isSafeInteger(a?.stars)||!Array.isArray(a.games)||!Array.isArray(a.seen))return {day,n:0,games:[],stars:0,seen:[],pin:-1};
+  if(a.day!==day)Object.assign(a,{day,n:0,games:[]});
+  return a
+ }
+ const goals80=a=>[['Complete uma rodada',a.n,1,1],['Jogue dois minigames',a.games.length,2,2],['Complete quatro rodadas',a.n,4,3]];
+ const earned80=a=>goals80(a).reduce((v,[,n,m,r])=>v+(n>=m?r:0),0);
+ function credit80(game,round){
+  const a=daily80();
+  if(round&&a.seen.includes(round))return;
+  if(round)a.seen=[...a.seen.slice(-99),round];
+  const before=earned80(a);
+  a.n++;
+  if(!a.games.includes(game))a.games.push(game);
+  const gain=earned80(a)-before;
+  a.stars+=gain;
+  if(!save(key80,a))return toast('Sem espaço para salvar a missão.');
+  if(gain)toast('Missão cumprida! +'+gain+' ★')
+ }
+ function missions80(){
+  const a=daily80();
+  return '<summary><span>Missões diárias</span><b>'+a.stars+' ★</b></summary>'+
+   goals80(a).map(([label,n,m,r])=>'<section>'+label+'<b>'+(n>=m?'✓':n+'/'+m)+' · +'+r+' ★</b></section>').join('')+
+   '<div>'+medals80.map(([name,cost],i)=>'<button type="button" data-pin80="'+i+'" aria-pressed="'+(a.pin===i)+'" '+(a.stars<cost?'disabled':'')+'>'+badge80(i)+(a.stars<cost?cost+' ★':name)+'</button>').join('')+'</div><p>Toque para usar ou retirar o emblema. As missões renovam à meia-noite. As estrelas ficam neste aparelho.</p>'
+ }
+ function refresh80(){
+  const box=document.querySelector('#daily80');
+  if(!box)return;
+  box.innerHTML=missions80();
+  const a=daily80(),summary=box.querySelector('summary');
+  if(medals80[a.pin])summary.insertAdjacentHTML('afterbegin',badge80(a.pin))
+ }
+ document.addEventListener('click',e=>{
+  const button=e.target.closest('#daily80 button[data-pin80]');
+  if(!button)return;
+  const i=Number(button.dataset.pin80),a=daily80();
+  if(!medals80[i]||a.stars<medals80[i][1])return;
+  a.pin=a.pin===i?-1:i;
+  if(!save(key80,a))return toast('Não foi possível salvar o emblema.');
+  refresh80();
+  document.querySelector('#daily80 [data-pin80="'+i+'"]').focus({preventScroll:true})
+ });
+ const originalInvite80=invite;
+ invite=function(code,screen){
+  return originalInvite80(code,screen)+'<div class="links80"><button type="button" data-copy80>Copiar link</button><button type="button" data-share80>'+(navigator.share?'Compartilhar':'Ver link')+'</button><input readonly hidden aria-label="Link da sala" value="'+esc(joinURL(code))+'"></div>'
+ };
+ document.addEventListener('click',async e=>{
+  const button=e.target.closest('.links80 button');
+  if(!button)return;
+  const field=button.parentNode.querySelector('input'),url=field.value;
+  try{
+   if(button.hasAttribute('data-copy80')){await navigator.clipboard.writeText(url);return toast('Link copiado!')}
+   if(navigator.share)return await navigator.share({title:'Juntaê',url})
+  }catch(err){if(err.name==='AbortError')return}
+  field.hidden=false;field.focus();field.select()
+ });
+ document.addEventListener('paste',e=>{
+  if(e.target.id!=='roomCode')return;
+  const match=e.clipboardData?.getData('text').trim().match(/(?:^|#sala=)([a-z0-9]{6})$/i);
+  if(match){e.preventDefault();e.target.value=match[1].toUpperCase();e.target.dispatchEvent(new Event('input',{bubbles:true}))}
+ });
  const oldRound=recordRound;
  recordRound=function(){
   const h=history();oldRound();h.n++;
   if(activeGame?.id&&!h.games.includes(activeGame.id))h.games.push(activeGame.id);
-  save(localKey,h)
+  save(localKey,h);if(activeGame?.id)credit80(activeGame.id)
  };
  window.jtResult79=(s,id)=>{
+  if(s.round&&s.players.some(p=>p.id===id))credit80(s.game,JSON.stringify([id,s.game,s.round]));
   if(s.game!=='memory'||!s.players.some(p=>p.id===id))return;
   const key='jt79-memory-'+id;
   if(s.completions>load(key,0))save(key,s.completions)
@@ -250,7 +324,9 @@
  profilePanel=function(){
   profile();
   const h=history();
-  $('.playerBanner')?.insertAdjacentHTML('afterend',journey(h.n,0,h.games.length,false))
+  $('.playerBanner')?.insertAdjacentHTML('afterend','<details class="journey79" id="daily80"></details>'+journey(h.n,0,h.games.length,false));
+  refresh80();
+  document.querySelector('#daily80')?.addEventListener('toggle',e=>{if(e.target.open)refresh80()})
  };
  on("accountBtn",profilePanel);on("mobileAccount",profilePanel);
  // Novos temas e desafios.
@@ -345,6 +421,19 @@
  .journey79 article strong,.journey79 article small{font:15px Lilita,sans-serif;color:white}
  .journey79 article small{font-size:13px;color:#bceaff}
  #modalBody .journey79 p,#prompt79,.risk79{font:14px/1.28 Lilita,sans-serif;margin:8px auto;color:#fff3aa;text-align:center}
+ #daily80 section{display:flex;justify-content:space-between;align-items:center;gap:4px;font:14px/1.3 Lilita,sans-serif;color:white;text-align:left;margin:6px 0}
+ #daily80 section b{color:#ffe871;white-space:nowrap}
+ #modalBody #daily80>div{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #modalBody .links80{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+ .links80 input{grid-column:1/-1;width:100%;min-width:0;font-size:16px}
+ .links80 input[hidden]{display:none!important}
+ #modalBody :is(#daily80,.links80) button{min-width:0;display:grid;justify-items:center;align-content:center;min-height:44px;border:2px solid #070d2c;border-radius:10px;box-shadow:inset 0 3px #ffffff65,0 3px #070d2c;background:linear-gradient(170deg,#399eff 52%,#1651b4 53%);font:14px/1.2 Lilita,sans-serif;color:white;padding:5px 1px;overflow-wrap:anywhere}
+ #modalBody #daily80 button[aria-pressed=true]{background:linear-gradient(#fff769,#ffa415);color:#151234;text-shadow:none}
+ #daily80 button:disabled svg{filter:grayscale(1)}
+ @media(prefers-reduced-motion:no-preference){
+ html:not(.calm):not(.economy60) #daily80[open] button:not(:disabled) svg{animation:pop80 .22s ease-out}
+ @keyframes pop80{from{transform:scale(.65) rotate(-12deg)}to{transform:none}}
+ }
  #prompt79:empty{display:none}
  #modalBody :is(.matchMore,#invite62,.journey79)>summary{cursor:pointer}
  #modalBody .switch78 button:active,#modalBody .route75:active,.mobile-nav button:active{translate:0 2px}
