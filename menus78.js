@@ -319,17 +319,33 @@
  }
  const key80='jt80-daily';
  const medals80=[['Faísca',1],['Rubi',4],['Astro',10]];
- // Camadas vetoriais sem IDs compartilhados entre a coleção e o cabeçalho.
- const star87='<svg class="star87" aria-hidden="true" viewBox="0 0 48 48"><path fill="#ed7908" stroke="#130b27" stroke-width="4" stroke-linejoin="round" d="M22 3 30 15 45 16 44 21 35 30 38 44 24 39 11 46 10 41 12 30 2 20 3 16 16 14Z"/><path fill="#ffc20a" d="M22 4 30 16 44 17 33 27 36 40 24 34 11 41 14 27 4 17 17 15Z"/><path fill="#fff76a" d="M22 4 24 23 4 17 17 15ZM24 23 30 16 44 17ZM14 27 24 23 11 41Z"/><path fill="#ff9700" d="M33 27 24 23 36 40Z"/><path fill="white" d="M18 17 21 10 21 19 11 18Z"/></svg>';
- const check87='<svg class="check87" aria-label="Concluída" role="img" viewBox="0 0 32 32"><path stroke="#071536" stroke-width="3" fill="#23af47" d="M16 2 29 8 29 23 16 31 3 23 3 8Z"/><path fill="#92fc32" d="M16 4 27 9 26 16 6 21 5 9Z"/><path fill="none" stroke="#093527" stroke-width="6" d="M8 16l6 6 10-11"/><path fill="none" stroke="white" stroke-width="4" d="M8 15l6 6 10-11"/></svg>';
- const lock87='<svg class="lock87" aria-hidden="true" viewBox="0 0 32 36"><path d="M7 20V12a9 9 0 1 1 18 0v8" fill="none" stroke="#0e0927" stroke-width="7"/><path d="M7 20V12a9 9 0 1 1 18 0v8" fill="none" stroke="#deffff" stroke-width="3"/><rect x="2" y="15" width="28" height="19" rx="4" fill="#ffb913" stroke="#140c27" stroke-width="3"/><path fill="#fff786" d="M4 18H28L4 25Z"/><path fill="#21132a" d="M14 25a3 3 0 1 1 4 0l1 5h-6Z"/></svg>';
- const art87=[
-  '<path fill="#ff5718" d="M20 78 6 58 15 61 9 32 28 43 38 10 55 32 74 17 70 42 93 30 80 61 90 59 72 81 48 93Z"/><path fill="#ffbf12" stroke="none" d="M22 67 16 45 36 56 40 23 54 40 68 28 61 54 83 42 69 72 48 86Z"/><path fill="#431573" d="M21 55 47 31 79 50 66 78 42 86Z"/><path fill="#f98b06" d="M45 16 86 5 63 39 84 35 24 96 36 61 16 65Z"/><path fill="#ffe40c" stroke="none" d="M47 18 80 9 54 44 75 39 33 82 44 54 21 60Z"/><path fill="#fffca5" stroke="none" d="M47 18 80 9 51 26 21 60Z"/><path fill="#fff" stroke-width="3" d="M33 43 50 44 41 51 34 49ZM56 44 70 40 63 48 55 51Z"/>',
-  '<path fill="#f49009" d="M34 56 6 34 7 50 16 57 11 59 19 69 28 71 27 77 48 84 73 77 72 71 81 69 89 59 84 57 93 50 94 34 66 56Z"/><path fill="#ffed67" stroke="none" d="M9 40 30 54 10 47ZM91 40 70 54 90 47Z"/><path fill="#ffbd08" d="M32 34 24 10 42 19 50 4 58 19 76 10 68 34Z"/><path stroke="none" fill="#fff7a7" d="M50 9 51 26 33 27 28 16 43 24Z"/><path fill="#9b0752" d="M17 47 31 27 69 27 83 47 81 55 50 95 19 55Z"/><path fill="#ff1658" stroke-width="3" d="M18 48 33 29H67L82 48 50 86Z"/><path fill="#ff85b4" stroke-width="3" d="M18 48 33 29H67L82 48Z"/><path fill="#ec1759" stroke-width="3" d="M34 48 50 29 66 48 50 86Z"/><path fill="#ff709e" stroke="none" d="M37 49 50 50 50 80Z"/><path fill="#fff" stroke="none" d="M25 45 34 32 41 32 33 44ZM61 54 65 55 58 64Z"/>',
-  '<path fill="#6b28d4" d="M13 55 21 26 48 12 75 19 89 46 80 77 54 90 26 79Z"/><path fill="#3feaff" d="M50 4 64 30 94 33 73 55 79 87 50 74 21 87 27 56 6 33 36 30Z"/><path fill="#167bdc" stroke="none" d="M50 46 89 35 70 55 75 81 50 68 25 81Z"/><path fill="#ddffff" stroke="none" d="M49 11 50 45 14 36 39 33Z"/><path fill="#130d31" stroke-width="2" d="M25 40 77 37 69 52 56 52 51 46 46 53 33 54Z"/><path fill="#fff" stroke="none" d="M33 44 42 43 35 49ZM57 42 67 41 60 47Z"/><path fill="#fff" stroke-width="3" d="M43 58 60 56Q53 69 43 58Z"/><path fill="#ffc328" stroke-width="3" d="M24 57Q-6 87 61 65Q94 53 82 46L87 42Q114 60 41 80Q-13 92 19 52Z"/>'
- ];
+ // As missões usam as mesmas pranchas do perfil e das conquistas.
+ const star87='<span class="star87 art63" style="--pin:50% 0%" aria-hidden="true"></span>';
+ const check87='<img class="check87" src="assets/icones/assets-ui-check.webp" alt="Concluída">';
+ const lock87='<img class="lock87" src="assets/icones/assets-ui-lock.webp" alt="">';
+ const ruby88=`<svg class="medal87" viewBox="0 0 100 100" role="img" aria-label="Rubi">
+ <g transform="rotate(-9 50 50)" stroke="#10081a" stroke-width="4" stroke-linejoin="round">
+ <path fill="#ffca05" d="M77 23 84 4 91 7 82 26ZM85 28 97 20 99 26 88 32Z" stroke-width="2.5"/>
+ <path fill="#860631" d="M5 40 23 14 69 12 93 39 89 53 46 94 7 50Z"/>
+ <path fill="#fa1448" d="M5 40 23 14 69 12 93 39 46 87Z"/>
+ <g stroke-width="1.7" stroke="#7f062f">
+ <path fill="#ff94bc" d="M5 40 23 14 34 38 69 12 93 39 34 38Z"/>
+ <path fill="#ff467c" d="M23 14 50 14 34 38Z"/>
+ <path fill="#ffbfd8" d="M50 14 69 12 64 38Z"/>
+ <path fill="#ff3966" d="M34 38 64 38 46 87Z"/>
+ <path fill="#c3083b" d="M64 38 93 39 46 87Z"/>
+ </g>
+ <path fill="#fff" stroke="none" d="M12 37 25 17 43 17 26 24ZM57 16 66 15 63 28ZM12 43 19 44 23 54Z"/>
+ <path fill="#ff799a" stroke="none" d="M26 59 46 78 44 83Z"/>
+ <path fill="white" d="M22 42 44 49Q31 65 22 42ZM52 48 77 39Q65 62 52 48Z" stroke-width="3"/>
+ <path d="M31 47 38 48 37 54 33 53ZM59 47 65 45 65 51 61 52Z" stroke="none" fill="#0c071c"/>
+ <path fill="white" d="M33 59Q50 64 67 53L57 67Q44 74 33 59Z" stroke-width="3"/>
+ <path d="M44 61 46 68M54 60 53 68" stroke-width="2"/>
+ </g></svg>`;
  function badge80(i){
-  return '<svg width="44" height="44" class="medal87" viewBox="0 0 100 102" role="img" aria-label="'+medals80[i][0]+'"><g fill="none" stroke="#100a27" stroke-linejoin="round" stroke-width="5">'+art87[i]+'</g><path fill="white" d="M17 9 19 16 26 18 19 20 17 27 15 20 8 18 15 16Z"/></svg>'
+  if(i===1)return ruby88;
+  const style=i===0?'background-image:url(arena64.webp);--pin:0% 100%':'--pin:50% 50%';
+  return '<span role="img" aria-label="'+medals80[i][0]+'" class="art63 medal87" style="'+style+'"></span>'
  }
  function daily80(){
   const d=new Date(),day=[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-');
@@ -376,7 +392,7 @@
   if(!box)return;
   box.innerHTML=missions80();
   const a=daily80(),summary=box.querySelector('summary');
-  summary.insertAdjacentHTML('afterbegin',medals80[a.pin]?badge80(a.pin):icon64(3))
+  summary.insertAdjacentHTML('afterbegin',medals80[a.pin]?badge80(a.pin):icon64(5))
  }
  document.addEventListener('click',e=>{
   const button=e.target.closest('#daily80 button[data-pin80]');
@@ -544,7 +560,7 @@
  #modalBody #daily80 button[aria-pressed=true]{background:linear-gradient(#fff769,#ffa415);color:#151234;text-shadow:none}
  #daily80 button:disabled svg{filter:grayscale(1)}
  @media(prefers-reduced-motion:no-preference){
- html:not(.calm):not(.economy60) #daily80[open] button:not(:disabled) svg{animation:pop80 .22s ease-out}
+ html:not(.calm):not(.economy60) #daily80[open] button:not(:disabled) .medal87{animation:pop80 .22s ease-out}
  @keyframes pop80{from{transform:scale(.65) rotate(-12deg)}to{transform:none}}
  }
  #prompt79:empty{display:none}
