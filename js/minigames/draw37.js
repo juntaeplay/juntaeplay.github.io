@@ -159,10 +159,15 @@ function drawBoard(lines,sendLines,k=0){
   b.onclick=()=>{mode=i;choose(ink)}
  });
  let color=0,sizes=[1,1],current,pointer,job,redo=[];
+ let frame91=null;
  function sync(){
-  paint(c,lines,c.fade);if(!sendLines)return;
+  // Agrupa os movimentos, sem descartar pontos do traço.
+  if(frame91===null)frame91=requestAnimationFrame(()=>{
+   frame91=null;if(c.isConnected)paint(c,lines,c.fade)
+  });
+  if(!sendLines)return;
   
-  if(!job)job=setTimeout(()=>{job=null;if(c.isConnected)sendLines(lines)},240)
+  if(!job)job=setTimeout(()=>{job=null;if(c.isConnected)sendLines(lines)},48)
  }
  const palette=$$('[data-color]');
  function choose(n){
