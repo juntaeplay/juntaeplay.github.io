@@ -24,6 +24,8 @@
   activate(0)
  }
  function decorate(){
+  const start=find(pane,'.dock75 #startGame');
+  if(start&&!find(pane,'.training90'))start.parentElement.insertAdjacentHTML('beforebegin','<div class="hint training90">Um celular · Treino sem XP ou missões</div>');
   const pref=find(pane,'.devicePrefs');
   if(pref&&!find(pref,'.switch78')){
    const el=q=>find(pref,q);
@@ -316,11 +318,6 @@
 
 // Progresso local da turma e progresso da conta calculado a partir das estatísticas.
 (()=>{
- const localKey='jt79-turma';
- function history(){
-  const saved=load(localKey,null);
-  return saved&&Number.isSafeInteger(saved.n)&&saved.n>=0&&Array.isArray(saved.games)?saved:{n:Math.max(0,Number(localRounds)||0),games:[]}
- }
  const key80='jt80-daily';
  const medals80=[['Faísca',1],['Rubi',4],['Astro',10]];
  // As missões usam as mesmas pranchas do perfil e das conquistas.
@@ -368,7 +365,7 @@
     const locked=a.stars<cost,active=a.pin===i;
     return '<button type="button" data-pin80="'+i+'" aria-label="'+name+(locked?' · desbloqueia com '+stars87(cost):'')+'" aria-pressed="'+active+'" '+(locked?'disabled':'')+'>'+badge80(i)+
      (active?check87:locked?lock87:'')+'<strong>'+name+'</strong>'+(locked?'<b>'+cost+star87+'</b>':'<small>'+(active?'Em uso':'Usar')+'</small>')+'</button>'
-   }).join('')+'</div><p>Toque para usar ou retirar um emblema.<br>Novas missões à meia-noite. As estrelas ficam neste aparelho.</p>'
+   }).join('')+'</div><p>Só Juntos e À distância valem XP e missões.<br>Novas missões à meia-noite. As estrelas ficam neste aparelho.</p>'
  }
  function refresh80(){
   const box=document.querySelector('#daily80');
@@ -406,37 +403,32 @@
   const match=e.clipboardData?.getData('text').trim().match(/(?:^|#sala=)([a-z0-9]{6})$/i);
   if(match){e.preventDefault();e.target.value=match[1].toUpperCase();e.target.dispatchEvent(new Event('input',{bubbles:true}))}
  });
- const oldRound=recordRound;
- recordRound=function(){
-  const h=history();oldRound();h.n++;
-  if(activeGame?.id&&!h.games.includes(activeGame.id))h.games.push(activeGame.id);
-  save(localKey,h);if(activeGame?.id)credit80(activeGame.id);if(h.n%10===0)window.prize85?.('Turma local · Nível '+(1+h.n/10),icon64(3))
- };
+ // Um celular usa apenas o placar da festa. Só resultados de salas reais geram progresso.
  window.jtResult79=(s,id,outcome)=>{
+  if(!['near','remote'].includes(s.mode)||!s.round||!s.players.some(p=>p.id===id))return;
   if(outcome==='VITÓRIA')window.spark85?.();
-  if(s.round&&s.players.some(p=>p.id===id))credit80(s.game,JSON.stringify([id,s.game,s.round]));
-  if(s.game!=='memory'||!s.players.some(p=>p.id===id))return;
+  credit80(s.game,JSON.stringify([id,s.game,s.round]));
+  if(s.game!=='memory')return;
   const key='jt79-memory-'+id;
   if(s.completions>load(key,0))save(key,s.completions)
  };
- function journey(n,w,games,online){
+ function journey(n,w,games){
   const xp=n*10+w*5,level=1+Math.floor(xp/100);
   const prizes=[[3,'Estreia',n,1,'rodada'],[4,'Maratona',n,10,'rodadas'],[7,'Explorador',games,3,'jogos'],[0,'Veterano',n,50,'rodadas']];
-  if(online)prizes.push([5,'Pódio',w,1,'vitória'],[6,'Campeão',w,10,'vitórias']);
+  prizes.push([5,'Pódio',w,1,'vitória'],[6,'Campeão',w,10,'vitórias']);
   const done=prizes.filter(([, ,v,max])=>v>=max).length;
-  return '<details class="journey79"><summary>'+icon64(online?4:3)+'<span>'+(online?'Conta online':'Turma local')+' · Nível '+level+'<progress aria-label="XP no nível" max="100" value="'+xp%100+'"></progress></span><b>'+xp+' XP</b></summary><p>'+done+' de '+prizes.length+' conquistas · '+(100-xp%100)+' XP para subir</p><div>'+prizes.map(([i,name,v,max,unit])=>'<article class="'+(v>=max?'won79':'')+'">'+icon64(i)+'<strong>'+name+'</strong><small>'+(v>=max?'✓ ':'')+Math.min(v,max)+'/'+max+' '+unit+'</small></article>').join('')+'</div><p>+10 XP por rodada'+(online?' e +5 por vitória. Dados da sua conta.':'. Salvo neste aparelho. A variedade de jogos conta a partir desta atualização.')+'</p></details>'
+  return '<details class="journey79"><summary>'+icon64(4)+'<span>Conta online · Nível '+level+'<progress aria-label="XP no nível" max="100" value="'+xp%100+'"></progress></span><b>'+xp+' XP</b></summary><p>'+done+' de '+prizes.length+' conquistas · '+(100-xp%100)+' XP para subir</p><div>'+prizes.map(([i,name,v,max,unit])=>'<article class="'+(v>=max?'won79':'')+'">'+icon64(i)+'<strong>'+name+'</strong><small>'+(v>=max?'✓ ':'')+Math.min(v,max)+'/'+max+' '+unit+'</small></article>').join('')+'</div><p>+10 XP por rodada e +5 por vitória em Juntos ou À distância.</p></details>'
  }
  const stats=stats64;
  stats64=function(area,rows){
   stats(area,rows);
   const sum=k=>rows.reduce((a,r)=>a+Math.max(0,Number(r[k])||0),0);
-  area.insertAdjacentHTML('afterbegin',journey(sum('rodadas'),sum('vitorias'),rows.filter(r=>r.rodadas>0).length,true))
+  area.insertAdjacentHTML('afterbegin',journey(sum('rodadas'),sum('vitorias'),rows.filter(r=>r.rodadas>0).length))
  };
  const profile=profilePanel;
  profilePanel=function(){
   profile();
-  const h=history();
-  $('.playerBanner')?.insertAdjacentHTML('afterend','<details class="journey79" id="daily80"></details>'+journey(h.n,0,h.games.length,false));
+  $('.playerBanner')?.insertAdjacentHTML('afterend','<details class="journey79" id="daily80"></details>');
   refresh80();
   document.querySelector('#daily80')?.addEventListener('toggle',e=>{if(e.target.open)refresh80()})
  };
