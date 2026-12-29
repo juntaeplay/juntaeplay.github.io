@@ -1,7 +1,5 @@
-@font-face{font-family:Faisca;src:url(data:font/ttf;base64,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YQAtAFIAZQBnAHUAbABhAHIAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAsAAABAgEDAQQBBQEGAQcBCAEJAQoBCwEMAQ0BDgEPARABEQESARMBFAEVARYBFwEYARkBGgEbARwBHQEeAR8BIAEhASIBIwEkASUBJgEnASgBKQEqASsBLAd1bmkwMDIwB3VuaTAwNDEHdW5pMDA0Mgd1bmkwMDQzB3VuaTAwNDQHdW5pMDA0NQd1bmkwMDQ2B3VuaTAwNDcHdW5pMDA0OAd1bmkwMDQ5B3VuaTAwNEEHdW5pMDA0Qgd1bmkwMDRDB3VuaTAwNEQHdW5pMDA0RQd1bmkwMDRGB3VuaTAwNTAHdW5pMDA1MQd1bmkwMDUyB3VuaTAwNTMHdW5pMDA1NAd1bmkwMDU1B3VuaTAwNTYHdW5pMDA1Nwd1bmkwMDU4B3VuaTAwNTkHdW5pMDA1QQd1bmkwMDM1B3VuaTAwMjEHdW5pMDAzRgd1bmkwMDJDB3VuaTAwQzEHdW5pMDBDOQd1bmkwMENEB3VuaTAwRDMHdW5pMDBEQQd1bmkwMEMyB3VuaTAwQ0EHdW5pMDBENAd1bmkwMEMzB3VuaTAwRDUHdW5pMDBDMAd1bmkwMEM3AAA=) format('truetype');font-display:swap}
-/* Títulos angulares, mantendo a tipografia original nos textos de leitura. */
 #modal .modal-head h2,#otherPage .page-card>h2,#modalBody .cover75>div>:is(span,strong),#modalBody .fox78 strong,#modalBody .route78 span,#modalBody .dock75 button:not(:disabled),#modalBody #play75 button,#modalBody .rules75 summary,#modalBody .tweaks75 summary{
- font-family:Faisca,Lilita,sans-serif!important;font-weight:400;letter-spacing:.02em;text-transform:uppercase;paint-order:stroke fill;-webkit-text-stroke:3px #0a0926;text-shadow:0 3px #0a0926;line-height:1.12
+ font-family:var(--face)!important;font-weight:400;letter-spacing:.02em;text-transform:uppercase;paint-order:stroke fill;-webkit-text-stroke:3px #0a0926;text-shadow:0 3px #0a0926;line-height:1.12
 }
 #modal .modal-head h2{font-size:clamp(19px,5.6vw,28px);transform:skew(-7deg) rotate(-1deg)}
 #modal .modal-head{background:repeating-conic-gradient(from 4deg at 48% 140%,#ffffff10 0 10deg,transparent 10deg 22deg),linear-gradient(172deg,#53dcff,#2589ff 53%,#1760d1 54%,#103493);box-shadow:inset 0 4px #9beeff}
@@ -56,7 +54,7 @@
 #otherPage .page-card .player-list,#otherPage .page-card .score-list{gap:7px;margin:10px 0}
 #otherPage .page-card .controls button{min-height:46px;font-size:16px;padding:5px}
 #modalBody #panel60 .totals60>div{padding:6px 1px;min-height:0;background:repeating-conic-gradient(at 50% 32%,#fff1 0deg 10deg,transparent 10deg 23deg),linear-gradient(145deg,#289de9,#22227e)}
-#modalBody #panel60 h3{transform:skew(-5deg);font-family:Faisca,Lilita!important;text-transform:uppercase;paint-order:stroke fill;-webkit-text-stroke:3px #071135;color:#ffe641;text-shadow:0 3px #0a1336}
+#modalBody #panel60 h3{transform:skew(-5deg);font-family:var(--face)!important;text-transform:uppercase;paint-order:stroke fill;-webkit-text-stroke:3px #071135;color:#ffe641;text-shadow:0 3px #0a1336}
 #modalBody #panel60 .high64>div{background:linear-gradient(150deg,#ae45f9,#5622a5);box-shadow:inset 0 3px #ffe6ff6b,0 3px #071333}
 #modalBody #add60{border-radius:13px;background:linear-gradient(155deg,#2788f2,#183586);padding:9px;border:2px solid #09113a;box-shadow:inset 0 3px #90ceff,0 3px #071336}
 #modalBody #list64{max-height:36dvh;overflow:auto}
@@ -122,7 +120,7 @@ html.economy60 dialog::backdrop{backdrop-filter:none!important;background:#070a2
 }
 /* Títulos inspirados na arte Bora jogar */
 #modal .modal-head h2,#otherPage .page-card>h2,body .sectionbar h2,#modalBody .cover75>div>:is(span,strong),#modalBody .fox78 strong{
- font-family:Faisca,Lilita,sans-serif!important;font-weight:400;letter-spacing:.025em;text-transform:uppercase;
+ font-family:var(--face)!important;font-weight:400;letter-spacing:.025em;text-transform:uppercase;
  color:#fff;-webkit-text-stroke:0;
  text-shadow:-1px -1px #09051e,1px -1px #09051e,-1px 1px #09051e,1px 1px #09051e,0 2px #09051e,1px 2px #09051e,-1px 2px #09051e;
  filter:drop-shadow(0 1px 0 #09051e);
@@ -135,7 +133,7 @@ body .sectionbar h2{font-size:clamp(15px,4.7vw,24px)}
 #modalBody .cover75>div>:is(span,strong){font-size:clamp(13px,calc(74cqw / var(--len)),30px);line-height:1.13}
 #modalBody .cover75 small{margin-top:5px}
 #modalBody .fox78 strong{transform:rotate(-3deg);line-height:1.18}
-#modalBody .switch78 button,#modalBody .tabs75 button,body .mobile-nav button:not([hidden]){font-family:Faisca,Lilita,sans-serif!important;text-transform:uppercase;letter-spacing:.015em;font-weight:400;line-height:1.2;font-size:clamp(12px,3.6vw,16px);-webkit-text-stroke:0}
+#modalBody .switch78 button,#modalBody .tabs75 button,body .mobile-nav button:not([hidden]){font-family:var(--face)!important;text-transform:uppercase;letter-spacing:.015em;font-weight:400;line-height:1.2;font-size:clamp(12px,3.6vw,16px);-webkit-text-stroke:0}
 #modalBody .switch78 button,#modalBody .tabs75 button{font-size:clamp(12px,3.9vw,16px)}
 @media(max-height:670px){#modalBody .cover75>div>:is(span,strong){font-size:clamp(13px,calc(74cqw / var(--len)),24px)}}
 body .sectionbar h2{transform:none}
@@ -143,7 +141,7 @@ body .sectionbar h2{transform:none}
 /* Juntaê 81 — sistema visual compartilhado */
 :root{
  --ink81:#090923;--gold81:#ffe555;--ice81:#c4f5ff;
- --display81:Faisca,Lilita,sans-serif;--copy81:Lilita,sans-serif;
+ --display81:var(--face);--copy81:var(--face);
  --rays81:repeating-conic-gradient(from 3deg at 24% 120%,#ffffff12 0deg 10deg,transparent 10deg 23deg);
  --blue81:linear-gradient(171deg,#49baff,#2677e4 53%,#195bca 54%,#143f99);
  --sun81:linear-gradient(171deg,#fff485,#ffdc32 53%,#ffbd0e 54%,#ff9708);
@@ -261,3 +259,19 @@ body #filters .chip.active,:is(#modalBody,#otherPage) :is(.controls,.add-row,.au
  #otherPage .page-card>.controls{margin-top:6px;padding-block:1px 6px}
  #otherPage .page-card :is(.score-list,.player-list){margin-block:6px}
 }
+
+/* 83 — a mesma família dos nomes dos jogos em toda a interface. */
+body :is(.topbar,.mobile-nav,#main,#modal,#toast) :is(button,input,textarea,select,summary,label,h2,h3,h4,p,small,strong,b,.hint,.notice,.prompt,.player-name,.room-code,.score-value,.timer,.overline,.field,.share,.room-wait,.room-error,.player-row,.score-row,.online-score){
+ font-family:var(--face)!important;
+ font-weight:400;
+}
+body #modal .modal-head #modalTitle.clean82,body #otherPage .page-card>h2.clean82,body #modalBody .page-card>h2.clean82,body #main .sectionbar h2.clean82{
+ transform:skewX(-4deg)!important;
+ -webkit-text-stroke:0!important;text-shadow:var(--stroke81)!important;
+ letter-spacing:.015em;line-height:1.13
+}
+#modalBody :is(.switch78,.tabs75,.controls,.profile60,.dock75) button,
+body :is(.mobile-nav,.filters,.mode-buttons) button,#modalBody :is(.rules75,.adjust) summary{
+ letter-spacing:.015em;line-height:1.13; -webkit-text-stroke:0
+}
+#modalBody :is(.rules75,.adjust) summary{ text-shadow:var(--stroke81) }
