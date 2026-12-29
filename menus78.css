@@ -337,3 +337,9 @@ body :is(.mobile-nav,.filters,.mode-buttons) button,#modalBody :is(.rules75,.adj
  #modal #daily80 .star87.art63{width:21px;height:21px}
  #modal #daily80 button :is(.lock87,.check87){width:15px;height:15px;top:2px;right:2px}
 }
+
+.daily89{display:inline-block;background:url(missoes89.webp) no-repeat;background-size:300% 100%}
+#modalBody .prefs85:empty{display:none}
+#modalBody #count89{font-size:clamp(14px,4.2vw,18px);line-height:1.06;text-align:left;padding-inline:7px;gap:6px;min-width:0}
+#modalBody #count89 img{width:26px;height:26px;flex:none}
+#modalBody #count89 span{min-width:0;padding:6px;flex:none}

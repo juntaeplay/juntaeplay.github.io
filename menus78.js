@@ -27,19 +27,23 @@
   const pref=find(pane,'.devicePrefs');
   if(pref&&!find(pref,'.switch78')){
    const el=q=>find(pref,q);
+   const countdown=document.createElement('div');countdown.className='switches';
    const extras=document.createElement('div');
    extras.className='prefs85';
-   for(const [key,label] of [['jt-count85','Contagem local'],['jt-touch85','Vibração']]){
+   for(const [key,label] of [['jt-count85','Contagem regressiva'],['jt-touch85','Vibração']]){
     if(key==='jt-touch85'&&!navigator.vibrate)continue;
     const b=document.createElement('button');b.type='button';
-    const paint=()=>{const yes=!!load(key,false);b.setAttribute('aria-pressed',String(yes));b.textContent=label+(yes?' · Sim':' · Não')};
+    const paint=()=>{const yes=!!load(key,false);b.setAttribute('aria-pressed',String(yes));if(key==='jt-count85'){
+     b.id='count89';b.setAttribute('aria-label',label);
+     b.innerHTML='<img src="assets/icones/relogio39.webp" alt="">'+label+'<span>'+(yes?'Ativada':'Desativada')+'</span>';
+    }else b.textContent=label+(yes?' · Sim':' · Não')};
     b.onclick=()=>{save(key,!load(key,false));paint();if(key==='jt-touch85'&&load(key,false))navigator.vibrate(15)};
-    paint();extras.append(b)
+    paint();(key==="jt-count85"?countdown:extras).append(b)
    }
    el('#restorePrefs')?.addEventListener('click',()=>{save('jt-touch85',false);save('jt-count85',false)},{capture:true});
-   el('#motionSet').parentElement.after(extras);
+   el('#motionSet').parentElement.after(countdown,extras);
    tabs(pref,pref.firstElementChild,[
-    ['Visual',[el('.themes61'),el('#set-light').parentElement,el('#motionSet').parentElement,extras]],
+    ['Visual',[el('.themes61'),el('#set-light').parentElement,el('#motionSet').parentElement,countdown,extras]],
     ['Som',[el('#audioSet').parentElement,el('#set-volume').parentElement,el('.sound24')]],
     ['Sistema',[el('#jtTV').parentElement,el('#androidDownload'),el('#full62'),el('.diag61')]]
    ]);
@@ -323,29 +327,8 @@
  const star87='<span class="star87 art63" style="--pin:50% 0%" aria-hidden="true"></span>';
  const check87='<img class="check87" src="assets/icones/assets-ui-check.webp" alt="Concluída">';
  const lock87='<img class="lock87" src="assets/icones/assets-ui-lock.webp" alt="">';
- const ruby88=`<svg class="medal87" viewBox="0 0 100 100" role="img" aria-label="Rubi">
- <g transform="rotate(-9 50 50)" stroke="#10081a" stroke-width="4" stroke-linejoin="round">
- <path fill="#ffca05" d="M77 23 84 4 91 7 82 26ZM85 28 97 20 99 26 88 32Z" stroke-width="2.5"/>
- <path fill="#860631" d="M5 40 23 14 69 12 93 39 89 53 46 94 7 50Z"/>
- <path fill="#fa1448" d="M5 40 23 14 69 12 93 39 46 87Z"/>
- <g stroke-width="1.7" stroke="#7f062f">
- <path fill="#ff94bc" d="M5 40 23 14 34 38 69 12 93 39 34 38Z"/>
- <path fill="#ff467c" d="M23 14 50 14 34 38Z"/>
- <path fill="#ffbfd8" d="M50 14 69 12 64 38Z"/>
- <path fill="#ff3966" d="M34 38 64 38 46 87Z"/>
- <path fill="#c3083b" d="M64 38 93 39 46 87Z"/>
- </g>
- <path fill="#fff" stroke="none" d="M12 37 25 17 43 17 26 24ZM57 16 66 15 63 28ZM12 43 19 44 23 54Z"/>
- <path fill="#ff799a" stroke="none" d="M26 59 46 78 44 83Z"/>
- <path fill="white" d="M22 42 44 49Q31 65 22 42ZM52 48 77 39Q65 62 52 48Z" stroke-width="3"/>
- <path d="M31 47 38 48 37 54 33 53ZM59 47 65 45 65 51 61 52Z" stroke="none" fill="#0c071c"/>
- <path fill="white" d="M33 59Q50 64 67 53L57 67Q44 74 33 59Z" stroke-width="3"/>
- <path d="M44 61 46 68M54 60 53 68" stroke-width="2"/>
- </g></svg>`;
  function badge80(i){
-  if(i===1)return ruby88;
-  const style=i===0?'background-image:url(arena64.webp);--pin:0% 100%':'--pin:50% 50%';
-  return '<span role="img" aria-label="'+medals80[i][0]+'" class="art63 medal87" style="'+style+'"></span>'
+  return '<span role="img" aria-label="'+medals80[i][0]+'" class="medal87 daily89" style="background-position:'+i*50+'% center"></span>'
  }
  function daily80(){
   const d=new Date(),day=[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-');
