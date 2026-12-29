@@ -113,7 +113,7 @@ html[data-pointer] :is(#main,.shell,dialog,button):focus{outline:none!important}
 .skip60:focus{transform:none}
 .profile60,.totals60{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:15px 0 8px}
 #modal .profile60 button,#modal .mini60,#install60{min-height:44px;line-height:1.2;white-space:normal;padding:9px 8px;font-size:16px}
-#install60,.return60{width:100%;margin-top:8px}
+#install60{width:100%;margin-top:8px}
 .totals60{grid-template-columns:repeat(3,minmax(0,1fr))}
 .social60{display:grid;gap:16px;line-height:1.4;color:white}
 .social60 h3,.social60 label{display:block;margin:14px 0 6px;text-align:left;color:#ffdf6b}
@@ -262,6 +262,8 @@ html.economy60 .game-card,html.economy60 .card-art,html.economy60 .art,html.econ
  function art(src){
   const img=new Image();img.src=src;return img.decode()
  }
+ // A ilustração fica visível mesmo com tudo em cache.
+ const artTime=screen.querySelector('.fox92').decode().catch(()=>{}).then(()=>new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,2500))));
  const tasks=[
   ...Array.from(screen.querySelectorAll('img'),img=>img.decode()),
   ...['bora70.webp','assets/icones/icons28.webp','assets/icones/game28-0.webp','assets/icones/game28-1.webp','assets/mascotes/fox28.webp'].map(art),
@@ -275,7 +277,7 @@ html.economy60 .game-card,html.economy60 .card-art,html.economy60 .art,html.econ
   track.setAttribute('aria-valuenow',n);track.firstElementChild.style.transform='scaleX('+n/100+')';track.lastElementChild.textContent=n+'%';
   if(count===tasks.length){clearInterval(rotate);msg.textContent='Quase tudo pronto!'}
  }
- Promise.all(tasks.map(t=>t.then(progress,progress))).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{progress();close92()})));
+ Promise.all([...tasks.map(t=>t.then(progress,progress)),artTime]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{progress();close92()})));
 })();
 </script>
 
