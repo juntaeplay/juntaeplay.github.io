@@ -1344,24 +1344,70 @@ interval=setInterval(()=>{
  if((document.hidden&&!host()||snapshot?.state?.phase==='lobby')&&!reconnecting&&Date.now()-lastHeartbeat61<(document.hidden?4500:1800))return;
  poll()
 },900);await poll()}
+// Uma sala lembrada pode ter sido encerrada ou transferida.
+const setup93=setupGame;
+setupGame=function(id){
+ if(!me()||demo||!load('ff-room-'+me(),null))return setup93(id);
+ return checkRoom93(()=>setup93(id))
+};
+async function checkRoom93(next){
+ const uid=me(),key='ff-room-'+uid,last=load(key,null);
+ if(!last)return next();
+ showModal('Sua sala','🌐','<p class="hint" id="check93">Conferindo sua sala…</p>');
+ const pending=$('#check93'),current=()=>modal.open&&pending.isConnected&&uid===me()&&load(key,null)===last;
+ function forget(){
+  if(uid!==me()||load(key,null)!==last)return;
+  try{localStorage.removeItem(key);sessionStorage.removeItem('jt-active')}catch{}
+  if(roomId===last){roomId=null;snapshot=null}
+ }
+ let room;
+ try{room=await rpc('junta_sync',{p_room:last,p_avatar:myIcon()})}
+ catch(e){
+  if(!current())return;
+  if(/Sem acesso|não encontrada|sala encerrada/i.test(e.message)){forget();return next()}
+  setBody('<p class="hint">Não consegui verificar a sala. Confira sua conexão.</p>'+controls(btn('retry93','Tentar de novo')));
+  on('retry93',()=>checkRoom93(next));return
+ }
+ if(!current())return;
+ if(room.closed||!room.members.some(p=>p.id===uid)){forget();return next()}
+ const warning=room.host===uid?(room.members.length>1?'Ao sair, você passa a sala para outro jogador e cancela a rodada em andamento.':'Ao sair, você encerra a sala.'):'Para jogar outra partida, saia desta sala primeiro.';
+ const code=room.code?' '+esc(room.code):'';
+ setBody('<div class="round-card"><div class="prompt">Você ainda está na sala'+code+'.</div><p>'+warning+'</p></div>'+controls(btn('stay93','Continuar na sala','secondary'),btn('leave93','Sair da sala'))+'<p id="error93" role="status"></p>');
+ const leave=$('#leave93'),stay=$('#stay93'),error=$('#error93');
+ stay.onclick=()=>{if(me()===uid&&!leave.disabled){requested74=null;enterRoom(last)}};
+ leave.onclick=async()=>{
+  if(leave.disabled||me()!==uid||load(key,null)!==last)return;
+  leave.disabled=stay.disabled=true;error.textContent='Saindo…';
+  try{await rpc('festa_leave_room',{p_room:last})}
+  catch(e){
+   if(!/Sem acesso|não encontrada|sala encerrada/i.test(e.message)){
+    error.textContent='Não foi possível sair. Tente de novo.';leave.disabled=stay.disabled=false;return
+   }
+  }
+  if(uid!==me()||load(key,null)!==last)return;
+  forget();clearAttempt46();clearText48();resetTimed47();
+  if(modal.open&&leave.isConnected)next()
+ }
+}
 async function openOnline(){cleanup();if(!configured){showModal('Jogar online','🌐','<p>Crie uma sala ou entre com o código para jogar de outro celular.</p><div class="notice">Conecte o Supabase para habilitar as salas online. Os jogos locais continuam disponíveis.</div>'+controls(btn('stayLocal','Jogar local')));on('stayLocal',()=>{closeModal();navigate('games')});return}
 await window.authStart;if(!supa)await initAuth();if(!user){showModal(location.hash.startsWith('#sala=')?'Convite para jogar':modeTitle(preferredMode),'🌐','<div class="round-card"><span class="overline">MULTIPLAYER</span><div class="prompt">'+(location.hash.startsWith('#sala=')?'Sala '+esc(location.hash.slice(6,12)):modeTitle(preferredMode))+'</div><p>'+(location.hash.startsWith('#sala=')?'O código já está preenchido.':modeInfo(preferredMode))+'</p><p>Entre na conta para criar ou acessar uma sala.</p></div>'+controls(btn('onlineGuest','Local','ghost'),btn('onlineLogin','Entrar / criar conta')));on('onlineGuest',()=>{closeModal();navigate('games')});on('onlineLogin',()=>{account('login',true)});return}
-const remembered=load('ff-room-'+me(),null);showModal(modeTitle(preferredMode),'🌐','<p>'+modeInfo(preferredMode)+'</p>'+btn('createRoom','+ CRIAR SALA')+(remembered?controls(btn('resumeRoom','Voltar à última sala','secondary')):'')+'<div class="setup"><form id="joinRoomForm"><label class="field">Código da sala<input class="textinput room-code-input" id="roomCode" placeholder="ABC123" maxlength="6" minlength="6" required pattern="[A-Za-z0-9]{6}" autocomplete="off"></label>'+controls('<button class="secondary" type="submit">Entrar na sala</button>')+'</form></div><p id="roomError" class="room-error"></p>');const inviteCode=location.hash.match(/^#sala=([a-z0-9]{6})$/i)?.[1];if(inviteCode){$('#roomCode').value=inviteCode;$('#joinRoomForm').scrollIntoView({block:'center'})}const form=$('#joinRoomForm'), feedback=$('#roomError'), owner=me();
+if(me()&&load('ff-room-'+me(),null))return checkRoom93(()=>openOnline());
+showModal(modeTitle(preferredMode),'🌐','<p>'+modeInfo(preferredMode)+'</p>'+btn('createRoom','+ CRIAR SALA')+'<div class="setup"><form id="joinRoomForm"><label class="field">Código da sala<input class="textinput room-code-input" id="roomCode" placeholder="ABC123" maxlength="6" minlength="6" required pattern="[A-Za-z0-9]{6}" autocomplete="off"></label>'+controls('<button class="secondary" type="submit">Entrar na sala</button>')+'</form></div><p id="roomError" class="room-error"></p>');const inviteCode=location.hash.match(/^#sala=([a-z0-9]{6})$/i)?.[1];if(inviteCode){$('#roomCode').value=inviteCode;$('#joinRoomForm').scrollIntoView({block:'center'})}const form=$('#joinRoomForm'), feedback=$('#roomError'), owner=me();
  const active=()=>modal.open&&form.isConnected&&owner===me();
  async function requestRoom(create){
   if(sending||!active())return;
   sending=true;
-  const join=form.querySelector('button'),createBtn=$('#createRoom'),resume=$('#resumeRoom');
-  for(const b of [join,createBtn,resume])if(b)b.disabled=true;
+  const join=form.querySelector('button'),createBtn=$('#createRoom');
+  for(const b of [join,createBtn])if(b)b.disabled=true;
   feedback.textContent=create?'Criando sala…':'Entrando…';
   try{
    const r=await (create?rpc('festa_create_room'):rpc('festa_join_room',{p_code:val('roomCode').toUpperCase()}));
    if(!active())return;
    await enterRoom(r.id,create?preferredMode:undefined)
   }catch(e){if(active())feedback.textContent=e.message||'Confira a conexão.'}
-  finally{sending=false;for(const b of [join,createBtn,resume])if(b)b.disabled=false}
+  finally{sending=false;for(const b of [join,createBtn])if(b)b.disabled=false}
  }
- on('createRoom',()=>requestRoom(true));on('resumeRoom',()=>enterRoom(remembered));
+ on('createRoom',()=>requestRoom(true));
  form.onsubmit=e=>{e.preventDefault();requestRoom(false)}
 }
 // Local practice room. No Supabase writes, room codes, accounts or saved scores.
@@ -1642,17 +1688,6 @@ window.authStart.then(()=>{
  let active;try{active=JSON.parse(sessionStorage.getItem('jt-active'))}catch{}
  if(!user||modal.open||roomOpen)return;
  if(active?.uid===me()){enterRoom(active.id);return}
- const uid=me(),last=load('ff-room-'+uid,null);
- if(!last)return;
- const resume=document.createElement('button');
- resume.className='secondary return60';resume.textContent='Retomar última sala';
- resume.onclick=()=>{
-   resume.remove();
-   if(user?.id===uid&&load('ff-room-'+uid,null)===last&&!roomOpen)enterRoom(last)
- };
- document.querySelector('.mode-buttons')?.after(resume);
- supa?.auth?.onAuthStateChange((_event,session)=>{if(session?.user?.id!==uid)resume.remove()});
- modal.addEventListener('close',()=>{if(load('ff-room-'+uid,null)!==last)resume.remove()})
 });
 window.openOnline=openOnline;
 window.lobby62=()=>roomOpen&&!demo&&snapshot?.state.phase==='lobby'?snapshot.code:null;
