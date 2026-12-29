@@ -468,3 +468,39 @@ body :is(.mobile-nav,.filters,.mode-buttons) button,#modalBody :is(.rules75,.adj
 #modalBody #members75 .room-code{-webkit-text-stroke:0;white-space:nowrap;font-size:clamp(26px,8.5vw,40px)}
 #modalBody .tabs75{position:relative;top:auto;z-index:auto}
 #modalBody #poll94{scroll-margin-block:65px}
+
+/* 97 — nomes longos na sala */
+#modal #modalBody #members75 .member60{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#modal #modalBody #members75 .member60 .player-name{flex:1 1 max-content;max-width:100%;min-width:0}
+#modal #modalBody #members75 .member60 .player-name>span:last-child{min-width:0;overflow-wrap:anywhere}
+#modal #modalBody #members75 .member60 .player-name b{display:block;line-height:1.12;font-size:clamp(16px,4.6vw,19px)}
+#modal #modalBody #members75 .member60 .mini60{flex:none;margin-left:auto;max-width:100%}
+
+/* A ação acompanha a faixa roxa do anfitrião e ocupa a linha quando quebra. */
+#modal #modalBody #members75 .member60{padding:8px 9px 11px;gap:8px}
+#modal #modalBody #members75 .member60 .player-name{flex-grow:100}
+#modal #modalBody #members75 .member60 button[data-host60]{
+ display:inline-flex;align-items:center;justify-content:center;gap:5px;
+ flex:1 0 auto;width:auto;min-height:44px;padding:4px 9px 6px;
+ border:3px solid #090a30;border-radius:11px;
+ background:linear-gradient(168deg,#af82ff 0%,#8d51ff 49%,#7333df 50%,#5623bd 100%);
+ box-shadow:inset 0 3px #e2c3ff,inset 0 -4px #431590,0 3px #080a30;
+ color:white;font:400 clamp(15px,4.2vw,17px)/1.1 var(--face);text-transform:uppercase;
+ -webkit-text-stroke:3px #160a39;paint-order:stroke fill;text-shadow:0 2px #130935;
+ transition:translate .1s ease
+}
+#modal #modalBody #members75 button[data-host60]::before{
+ content:"";display:block;width:25px;height:25px;flex:none;
+ background:url(assets/icones/assets-ui-crown.webp) center/contain no-repeat;
+ transform:rotate(-10deg);filter:drop-shadow(0 2px #210c55);pointer-events:none
+}
+#modal #modalBody #members75 .member60 button[data-host60]:active:not(:disabled){
+ translate:0 2px;box-shadow:inset 0 2px #ceacff,inset 0 -2px #431590,0 1px #080a30
+}
+@media(prefers-reduced-motion:reduce){#modal #modalBody #members75 .member60 button[data-host60]{transition:none;translate:none}}
+#modal #modalBody #members75 .member60 .player-name b{text-wrap:balance}
+@media(max-width:360px){
+ #modal #modalBody #members75 .member60 .player-name{gap:5px}
+ #modal #modalBody #members75 .member60 button[data-host60]{padding-inline:5px;gap:3px;letter-spacing:0;text-transform:none}
+ #modal #modalBody #members75 button[data-host60]::before{width:22px;height:22px}
+}
