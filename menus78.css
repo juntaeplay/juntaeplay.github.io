@@ -479,6 +479,7 @@ body :is(.mobile-nav,.filters,.mode-buttons) button,#modalBody :is(.rules75,.adj
 /* A ação acompanha a faixa roxa do anfitrião e ocupa a linha quando quebra. */
 #modal #modalBody #members75 .member60{padding:8px 9px 11px;gap:8px}
 #modal #modalBody #members75 .member60 .player-name{flex-grow:100}
+#modal #modalBody #add60 button.mini60,
 #modal #modalBody #members75 .member60 button[data-host60]{
  display:inline-flex;align-items:center;justify-content:center;gap:5px;
  flex:1 0 auto;width:auto;min-height:44px;padding:4px 9px 6px;
@@ -494,6 +495,7 @@ body :is(.mobile-nav,.filters,.mode-buttons) button,#modalBody :is(.rules75,.adj
  background:url(assets/icones/assets-ui-crown.webp) center/contain no-repeat;
  transform:rotate(-10deg);filter:drop-shadow(0 2px #210c55);pointer-events:none
 }
+#modal #modalBody #add60 button.mini60:active:not(:disabled),
 #modal #modalBody #members75 .member60 button[data-host60]:active:not(:disabled){
  translate:0 2px;box-shadow:inset 0 2px #ceacff,inset 0 -2px #431590,0 1px #080a30
 }
@@ -504,3 +506,14 @@ body :is(.mobile-nav,.filters,.mode-buttons) button,#modalBody :is(.rules75,.adj
  #modal #modalBody #members75 .member60 button[data-host60]{padding-inline:5px;gap:3px;letter-spacing:0;text-transform:none}
  #modal #modalBody #members75 button[data-host60]::before{width:22px;height:22px}
 }
+
+/* 98 — convite de amizade */
+#modal #modalBody #add60 .row60{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+#modal #modalBody #add60 :is(#friend60,button.mini60){width:100%;min-width:0;margin:0}
+#modal #modalBody #add60 button.mini60{font-size:17px;gap:8px;min-height:48px}
+#modal #modalBody #add60 button.mini60::before{
+ content:"";flex:none;width:31px;height:31px;background:url(arena64.webp) 100% 100% / 300% 300% no-repeat;
+ filter:drop-shadow(0 2px #230b53);transform:rotate(-8deg);pointer-events:none
+}
+@media(min-width:500px){#modal #modalBody #add60 .row60{grid-template-columns:minmax(0,1fr) auto}}
+@media(prefers-reduced-motion:reduce){#modal #modalBody #add60 button.mini60{transition:none;translate:none}}
