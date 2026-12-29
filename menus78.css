@@ -275,3 +275,6 @@ body :is(.mobile-nav,.filters,.mode-buttons) button,#modalBody :is(.rules75,.adj
  letter-spacing:.015em;line-height:1.13; -webkit-text-stroke:0
 }
 #modalBody :is(.rules75,.adjust) summary{ text-shadow:var(--stroke81) }
+
+/* 86: apenas os raios laterais, sem alterar a ilustração ou os lápis do Desenho. */
+#modal #modalBody .mark24:not(:has([data-art=draw])) > span{display:none}
