@@ -356,17 +356,18 @@
    else window.prize85?.('Missão cumprida! +'+gain,star87)
   }
  }
+ const stars87=n=>n+(n===1?' estrela':' estrelas');
  function missions80(){
   const a=daily80();
-  return '<summary><span>Missões diárias</span><b aria-label="'+a.stars+' estrelas">'+a.stars+star87+'</b></summary>'+
+  return '<summary><span>Missões diárias</span><b aria-label="'+stars87(a.stars)+'">'+a.stars+star87+'</b></summary>'+
    goals80(a).map(([label,n,m,r])=>{
     const v=Math.min(n,m);
     return '<section class="'+(v===m?'done87':'')+'">'+(v===m?check87:'<em>'+v+'/'+m+'</em>')+
-     '<div>'+label+'<i aria-hidden="true"><u style="width:'+100*v/m+'%"></u></i></div><b aria-label="Recompensa de '+r+' estrelas">+'+r+star87+'</b></section>'
+     '<div>'+label+'<i aria-hidden="true"><u style="width:'+100*v/m+'%"></u></i></div><b aria-label="Recompensa de '+stars87(r)+'">+'+r+star87+'</b></section>'
    }).join('')+
    '<div>'+medals80.map(([name,cost],i)=>{
     const locked=a.stars<cost,active=a.pin===i;
-    return '<button type="button" data-pin80="'+i+'" aria-label="'+name+(locked?' · desbloqueia com '+cost+' estrelas':'')+'" aria-pressed="'+active+'" '+(locked?'disabled':'')+'>'+badge80(i)+
+    return '<button type="button" data-pin80="'+i+'" aria-label="'+name+(locked?' · desbloqueia com '+stars87(cost):'')+'" aria-pressed="'+active+'" '+(locked?'disabled':'')+'>'+badge80(i)+
      (active?check87:locked?lock87:'')+'<strong>'+name+'</strong>'+(locked?'<b>'+cost+star87+'</b>':'<small>'+(active?'Em uso':'Usar')+'</small>')+'</button>'
    }).join('')+'</div><p>Toque para usar ou retirar um emblema.<br>Novas missões à meia-noite. As estrelas ficam neste aparelho.</p>'
  }
