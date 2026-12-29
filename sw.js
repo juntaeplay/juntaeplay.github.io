@@ -1,6 +1,6 @@
-const cacheName='juntaeplay-v91-sync';
+const cacheName='juntaeplay-v92-abertura';
 const shell=[
- "missoes89.webp","menus78.js","menus78.css",
+ "abertura92.webp","missoes89.webp","menus78.js","menus78.css",
  "grupo70.webp","bora70.webp",
  "emblemas63.webp","arena64.webp",
  "arena62.css?v=67","arena62.js?v=67",
@@ -146,11 +146,11 @@ self.addEventListener('fetch',event=>{
      }
    })());return
  }
- if(!['/menus78.js','/menus78.css','/grupo70.webp','/bora70.webp','/arena64.webp','/emblemas63.webp','/arena62.css','/arena62.js'].includes(url.pathname)&&!/^\/(assets|css|js)\//.test(url.pathname)&&url.pathname!=='/manifest.webmanifest')return;
+ if(!['/abertura92.webp','/menus78.js','/menus78.css','/grupo70.webp','/bora70.webp','/arena64.webp','/emblemas63.webp','/arena62.css','/arena62.js'].includes(url.pathname)&&!/^\/(assets|css|js)\//.test(url.pathname)&&url.pathname!=='/manifest.webmanifest')return;
  event.respondWith((async()=>{
    const cache=await caches.open(cacheName);
    const saved=await cache.match(req);
-   if(saved&&(url.pathname.startsWith('/assets/')||url.searchParams.has('v')||['/menus78.js','/menus78.css','/grupo70.webp','/bora70.webp'].includes(url.pathname)))return saved;
+   if(saved&&(url.pathname.startsWith('/assets/')||url.searchParams.has('v')||['/abertura92.webp','/menus78.js','/menus78.css','/grupo70.webp','/bora70.webp'].includes(url.pathname)))return saved;
    try{
      const response=await fetch(req);
      if(response.ok&&!response.redirected&&url.pathname.startsWith('/assets/')&&!url.search)await cache.put(req,response.clone()).catch(()=>{});

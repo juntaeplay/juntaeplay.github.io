@@ -15,6 +15,7 @@
 <meta name="twitter:title" content="Juntaê — Jogos com amigos">
 <meta name="twitter:image" content="https://juntaeplay.github.io/juntae-social29.jpg">
 <link rel="preload" as="image" href="assets/icones/logo28.webp">
+<link rel="preload" as="image" href="abertura92.webp">
 <title>Juntaê</title>
 <link rel="manifest" href="manifest.webmanifest?v=28"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Juntaê"><link rel="apple-touch-icon" href="assets/icones/app28-192.png"><link rel="icon" href="assets/icones/app28-192.png"><link rel="stylesheet" href="css/principal.css">
 <script defer src="js/configuracoes/config.js"></script><script defer src="js/minigames/data.js?v=24"></script><script defer src="js/vendor/vendor-qr.js"></script><script defer src="js/minigames/rounds34.js?v=40"></script><script defer src="js/minigames/draw37.js?v=73"></script><script defer src="js/online/extra.js?v=44"></script><script defer src="js/minigames/party.js?v=40"></script><script defer src="js/app.js?v=75"></script><script defer src="js/minigames/fun.js?v=46"></script><script defer src="js/online/online.js?v=75"></script>
@@ -223,6 +224,61 @@ html.economy60 .game-card,html.economy60 .card-art,html.economy60 .art,html.econ
 <link rel="stylesheet" href="menus78.css"><script defer src="menus78.js"></script>
 </head>
 <body>
+<style>
+#start92{position:fixed;inset:0;z-index:2147483646;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;isolation:isolate;overflow:hidden;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 45%,#69eeff,#128bea 43%,#1048b5 72%,#081b67);color:white;font:clamp(16px,4.8vw,24px)/1.2 Lilita,system-ui,sans-serif;text-shadow:0 3px #091541;transition:opacity .19s ease-out}
+#start92:before,#start92:after{content:'';position:absolute;inset:0;z-index:-1;background:repeating-conic-gradient(from 4deg at 50% 45%,#fff2 0deg 10deg,transparent 10deg 23deg)}
+#start92:after{background:radial-gradient(#00125f40 1.3px,transparent 1.6px) 0 0/9px 9px;mask-image:radial-gradient(ellipse,transparent 35%,black)}
+#start92 img{display:block;max-width:100%;object-fit:contain;min-height:0}
+#start92 .brand92{width:min(70vw,41vh,390px);height:15%;animation:enter92 .26s ease-out}
+#start92 .fox92{width:min(100%,59vh,560px);height:min(98vw,53vh,560px);animation:float92 2.2s ease-in-out infinite;filter:drop-shadow(0 7px 0 #06266355)}
+#start92 .track92{position:relative;width:min(79vw,420px);height:clamp(25px,4vh,36px);background:#0b1950;border:3px solid #060925;border-radius:12px;box-shadow:0 4px #06103b,inset 0 3px #050934,0 -2px #6deaff;overflow:hidden;margin:2vh 0}
+#start92 .track92 i{display:block;height:100%;background:linear-gradient(#fff586,#ffdc15 46%,#ffb300 48%,#ff8e00);box-shadow:inset 0 3px #fff9,inset 0 -3px #ed6600;transform-origin:left;transform:scaleX(0)}
+#start92 .track92 b{position:absolute;inset:0;display:grid;place-items:center;font:clamp(15px,2.6vh,21px)/1 Lilita,sans-serif;-webkit-text-stroke:3px #080c34;paint-order:stroke fill;text-shadow:0 2px #080c34}
+@keyframes enter92{from{transform:scale(.86) rotate(-5deg)}}
+@keyframes float92{50%{transform:translateY(-1vh)}}
+@media(prefers-reduced-motion:reduce){#start92,#start92 .brand92,#start92 .fox92{animation:none!important;transition:none}}
+</style>
+<section id="start92" aria-label="Carregando Juntaê">
+ <img class="brand92" src="assets/icones/logo28.webp" alt="Juntaê" fetchpriority="high">
+ <img class="fox92" src="abertura92.webp" alt="" fetchpriority="high">
+ <div class="track92" role="progressbar" aria-label="Preparação do jogo" aria-valuenow="0"><i></i><b>0%</b></div>
+ <div role="status">Preparando a resenha...</div>
+</section>
+<script>
+(()=>{
+ const screen=document.getElementById('start92'),track=screen.querySelector('.track92'),msg=screen.lastElementChild;
+ const phrases=['Embaralhando as cartas...','Escolhendo o impostor...','Afiando os lápis...','Chamando a galera...'];
+ let done=false,count=0;
+ const rotate=setInterval(()=>{msg.textContent=phrases[0];phrases.push(phrases.shift())},1550);
+ function close92(){
+  if(done)return;
+  done=true;clearInterval(rotate);clearTimeout(limit);
+  screen.style.opacity='0';screen.style.pointerEvents='none';
+  setTimeout(()=>screen.remove(),210)
+ }
+ const limit=setTimeout(close92,6500);
+ const ready=new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}));
+ const capped=(task,ms)=>Promise.race([task,new Promise(resolve=>setTimeout(resolve,ms))]);
+ function art(src){
+  const img=new Image();img.src=src;return img.decode()
+ }
+ const tasks=[
+  ...Array.from(screen.querySelectorAll('img'),img=>img.decode()),
+  ...['bora70.webp','assets/icones/icons28.webp','assets/icones/game28-0.webp','assets/icones/game28-1.webp','assets/mascotes/fox28.webp'].map(art),
+  document.fonts.load('20px Lilita'),ready,
+  ready.then(()=>capped(window.authStart,1200)),
+  ...['sfx-click28','assets-sfx-win'].map(name=>capped(fetch('assets/sons/'+name+'.mp3',{cache:'force-cache'}).then(r=>r.arrayBuffer()),900))
+ ];
+ function progress(){
+  if(done)return;
+  const n=Math.floor(100*++count/(tasks.length+1));
+  track.setAttribute('aria-valuenow',n);track.firstElementChild.style.transform='scaleX('+n/100+')';track.lastElementChild.textContent=n+'%';
+  if(count===tasks.length){clearInterval(rotate);msg.textContent='Quase tudo pronto!'}
+ }
+ Promise.all(tasks.map(t=>t.then(progress,progress))).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{progress();close92()})));
+})();
+</script>
+
 <a class="skip60" href="#main">Pular para os jogos</a>
 <header class="topbar">
 <button class="brand" id="brand" aria-label="Juntaê · Início"><img src="assets/icones/logo28.webp" alt="Juntaê" decoding="async" fetchpriority="high"></button>
