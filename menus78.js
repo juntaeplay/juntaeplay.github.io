@@ -157,7 +157,13 @@
   const rows=[glyphs];
   const widths=rows.map(row=>row.at(-1).x+row.at(-1).w-row[0].x);
   const width=Math.max(...widths);
-  svg.setAttribute('viewBox','-25 -38 '+(width+55)+' '+(185+rows.length*137-137));
+  // Encoste as duas linhas pelo desenho, independentemente da largura da frase.
+  const banner=el.closest('.cover75')?.parentElement===pane;
+  const upper=mode==='ice';
+  const accent=glyphs.some(g=>g.m&&g.m!=='̧');
+  const start=banner&&!upper?(accent?-21:1):-38;
+  const end=banner&&upper?112:147;
+  svg.setAttribute('viewBox','-25 '+start+' '+(width+55)+' '+(end-start));
   const layers=[[17,13,ink],[14,6,'#71128c'],[7,5,'#a823b5'],[0,10,ink],[0,0,null]];
   for(const [dy,stroke,color] of layers){
    const layer=tag('g',{transform:'translate(0 '+dy+')','stroke-linejoin':'round','stroke-width':stroke,stroke:color||'none','fill-rule':'evenodd'},svg);
@@ -204,12 +210,12 @@
  }
  #modal #modalBody>.cover75:first-child>div{
   position:absolute;inset:49px 2% 7px 43%;width:auto;height:auto;display:grid;
-  grid-template-rows:46% 54%;grid-template-columns:100%;gap:0;align-self:stretch;
+  grid-template-rows:48% 52%;grid-template-columns:100%;gap:0;align-self:stretch;
   padding:0;transform:rotate(-3deg);justify-items:center;align-items:center
  }
  #modal #modalBody>.cover75:first-child>div>.boraLetter{width:100%;height:100%;margin:0;padding:0}
  #modal #modalBody>.cover75:first-child>div>span.boraLetter{width:94%}
- #modal #modalBody>.cover75:first-child>div>strong.boraLetter{margin-top:-13px}
+ #modal #modalBody>.cover75:first-child>div>strong.boraLetter{margin-top:0}
  #modal #modalBody>.cover75:first-child>div>small{
   position:absolute;top:-36px;left:calc(50% - 24px);margin:0;transform:translateX(-50%) rotate(3deg);padding:4px 8px;
   font-size:clamp(12px,3.65vw,15px);color:#fff;border-radius:8px;background:#10103e;
