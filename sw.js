@@ -1,4 +1,4 @@
-const cacheName='juntaeplay-v101-maos';
+const cacheName='juntaeplay-v102-cliques';
 const shell=[
  "final94.webp","abertura92.webp","missoes89.webp","menus78.js","menus78.css",
  "grupo70.webp","bora70.webp",
