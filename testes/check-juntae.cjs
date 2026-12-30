@@ -110,7 +110,7 @@ function snapshot23(){
    if(g.id==='blind'){for(let j=0;j<4;j++){cb.startBlind();assert(html.includes('covered'));cb.endBlind();assert(!html.includes('data-elapsed'));cb.nextBlind()}assert.equal(html.split('data-replay').length,5)}
    if(g.id==='truth'){cb.truth();let old=html;cb.redrawTruth();assert.notEqual(html,old)}
    if(g.id==='draw'){cb.seeWord();assert(html.includes('topic2'));cb.topic0();cb.revealIt();cb.correct1();cb.confirm37();assert.equal(score.lu,125);assert.equal(score.you,20)}
-   if(g.id==='emoji'){assert(html.includes('pick3'));cb.answerKey();cb.correct1();assert.equal(score.lu,127);cb.correct1();assert.equal(score.lu,127);const old=chooseUnique;chooseUnique=x=>x[0];couchGame();const k=[...html.matchAll(/id="pick(\\d)">([^<]+)/g)].find(m=>m[2]!=='O Rei Leão');assert(k);cb['pick'+k[1]]();assert(html.includes('Ninguém pontuou'));const oldHTML=html;cb.pick0();cb.answerKey();assert.equal(html,oldHTML);chooseUnique=old}
+   if(g.id==='emoji'){assert(html.includes('emojiReady101'));cb.emojiReady101();assert(html.includes('pick3'));cb.answerKey();cb.correct1();assert.equal(score.lu,127);cb.correct1();assert.equal(score.lu,127);const old=chooseUnique;chooseUnique=x=>x[0];couchGame();cb.emojiReady101();const k=[...html.matchAll(/id="pick(\\d)">([^<]+)/g)].find(m=>m[2]!=='O Rei Leão');assert(k);cb['pick'+k[1]]();assert(html.includes('Ninguém pontuou'));const oldHTML=html;cb.pick0();cb.answerKey();assert.equal(html,oldHTML);chooseUnique=old}
    console.log('local',g.id)
  }
 }
@@ -356,6 +356,7 @@ for(const g of D.games)for(const mode of ['near','remote'])for(const admin of ['
  if(g.id==='lightning'){for(let i=0;i<20&&s.phase==='play';i++)act(s.turn,'giveup')}
  if(g.id==='five')for(let i=0;i<4;i++){act(fiveLeader(s),'ready',fiveStart(s));s.deadline=1;timeouts(s,secs)}
  for(let i=0;i<8&&s.review&&s.phase==='play';i++)act(referee(s).id,'judge',{number:s.review.number,term:s.term,marks:s.review.batch.map(()=>true)});
+ if(['cards','bomb'].includes(g.id)){assert.equal(s.loser101,s.turn);assert.deepEqual(s.scores,s.beforeScores)}
  if(['truth','who','mime','memory','cards','bomb','lightning','five'].includes(g.id))assert.equal(s.phase,'result',g.id+mode+admin)
 }
 console.log('32 finais extras OK')
