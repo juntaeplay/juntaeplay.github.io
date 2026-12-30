@@ -99,6 +99,7 @@ function playCue(id,rate){
   const src=audioCtx.createBufferSource(),amp=audioCtx.createGain();
   src.buffer=b;src.playbackRate.value=factor*(rate||speed*(['pull','snap','paint','pass'].includes(id)?.965+Math.random()*.07:1));
   amp.gain.value=natural||tactile26[id]||watch||name==='wood29'?gain:gain*.72;
+  if(['tap','choose','open','close','send','stop'].includes(id))amp.gain.value*=.5;
   src.connect(amp);
   if(!watch&&!tactile26[id]){
     const filter=audioCtx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=mode===2?4200:5300;filter.Q.value=.6;
