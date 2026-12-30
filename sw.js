@@ -1,4 +1,4 @@
-const cacheName='juntaeplay-v100-reacoes';
+const cacheName='juntaeplay-v101-maos';
 const shell=[
  "final94.webp","abertura92.webp","missoes89.webp","menus78.js","menus78.css",
  "grupo70.webp","bora70.webp",
@@ -37,6 +37,14 @@ const shell=[
  "assets/fontes/assets-lilita.ttf"
 ];
 const art=[
+ "assets/sons/sfx-baralho101.mp3",
+ "assets/sons/sfx-carta101.mp3",
+ "assets/sons/sfx-estouro101.mp3",
+ "assets/sons/sfx-lapis101.mp3",
+ "assets/sons/sfx-pavio101.mp3",
+ "assets/sons/sfx-relogio101.mp3",
+ "assets/sons/sfx-toque101.mp3",
+
  "assets/sons/assets-sfx-tap.mp3",
  "assets/sons/assets-sfx-time.mp3",
  "assets/sons/assets-sfx-win.mp3",
