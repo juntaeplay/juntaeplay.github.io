@@ -99,14 +99,21 @@ function playCue(id,rate){
   const src=audioCtx.createBufferSource(),amp=audioCtx.createGain();
   src.buffer=b;src.playbackRate.value=factor*(rate||speed*(['pull','snap','paint','pass'].includes(id)?.965+Math.random()*.07:1));
   amp.gain.value=natural||tactile26[id]||watch||name==='wood29'?gain:gain*.72;
-  if(['tap','choose','open','close','send','stop'].includes(id))amp.gain.value*=.5;
+  const uiClick=['tap','choose','open','close','send','stop'].includes(id);
+  if(uiClick)amp.gain.value*=.15;
   src.connect(amp);
-  if(!watch&&!tactile26[id]){
-    const filter=audioCtx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=mode===2?4200:5300;filter.Q.value=.6;
+  if(uiClick||(!watch&&!tactile26[id])){
+    const filter=audioCtx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=uiClick?1700:mode===2?4200:5300;filter.Q.value=.6;
     amp.connect(filter).connect(fxBus)
   }else amp.connect(fxBus);
   const delay=id==='blast'?.31:id==='snap'?Math.max(.035,.18-last('pull')/1000):0;
-  src.start(audioCtx.currentTime+delay);
+  const at=audioCtx.currentTime+delay;
+  if(uiClick){
+   const level=amp.gain.value;
+   amp.gain.setValueAtTime(0,at);
+   amp.gain.linearRampToValueAtTime(level,at+.012)
+  }
+  src.start(at);
   if(['paint','erase','fuse'].includes(id)){
    const end=audioCtx.currentTime+(natural?(id==='fuse'?1.32:.36):(id==='fuse'?.28:.13));
    amp.gain.setTargetAtTime(0,end,.045);src.stop(end+.23)
