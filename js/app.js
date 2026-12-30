@@ -143,7 +143,7 @@ on('resetScore',()=>{showModal('Zerar placar','🏆','<p>Deseja zerar todos os p
   })
  }
 }
-const shared74=new Set(['truth','who','impostor','five','mime','bomb','cards','blind','lightning','memory','emoji']);
+const shared74=new Set(['truth','who','impostor','five','mime','bomb','cards','blind','lightning','memory']);
 function visibleGames74(){
  return D.games.filter(g=>(page==='home'||shared74.has(g.id))&&(filter==='all'||(filter==='quick'?g.fast:g.kind===filter)))
 }
@@ -154,7 +154,7 @@ function cover75(g){
  const copy={
  truth:['Vai encarar','ou passar?'],who:['Quem está','na testa?'],impostor:['Descubra o','infiltrado!'],five:['Três itens','em 5 segundos!'],mime:['Mostre','sem falar!'],bomb:['Passe antes','que exploda!'],cards:['Fuja da','carta bomba!'],blind:['Pare na','hora certa!'],lightning:['Responda','sem repetir!'],friends:['De quem é','o segredo?'],draw:['Desenhe e','adivinhe!'],emoji:['Decifre os','emojis!'],stop:['Uma letra,','mil ideias!'],memory:['Repita a','sequência!']
  }[g.id];
- const rules=activeGame===g&&g.id==='memory'?'Repita a sequência e passe o celular. A próxima pessoa toca em Estou pronto para ver a sequência com mais uma cor. Quem errar perde a rodada.':activeGame===g&&g.id==='emoji'?'Passe o celular para quem vai mostrar a tela. Todos podem responder em voz alta. Confiram a resposta e marquem quem acertou primeiro.':g.rules.split(' Em um celular,')[0];
+ const rules=activeGame===g&&g.id==='memory'?'Repita a sequência e passe o celular. A próxima pessoa toca em Estou pronto para ver a sequência com mais uma cor. Quem errar perde a rodada.':g.rules.split(' Em um celular,')[0];
  return '<div class="cover75" style="--tone75:'+g.color+';--shade75:'+g.dark+'"><i class="art" data-art="'+g.id+'"></i><div>'+copy[0]+'<strong>'+copy[1]+'</strong><small>'+g.min+'+ jogadores</small></div></div><details class="rules75"><summary>Como jogar</summary><p>'+esc(rules)+'</p></details>'
 }
 function roster75(g){
@@ -162,7 +162,7 @@ function roster75(g){
  playerManager('groupSetup',()=>setupGame(g.id,true))
 }
 function setupGame(id,local101=false){const g=D.games.find(x=>x.id===id);if(!g)return;
-if(!shared74.has(id)||(!local101&&page==='home'&&['memory','emoji'].includes(id)))return window.multiplayer74(g);
+if(!shared74.has(id)||(!local101&&page==='home'&&id==='memory'))return window.multiplayer74(g);
 activeGame=g;gameState=null;
 if(group.length<g.min)return roster75(g);
 let opts='';if(id==='truth')opts=select('level','Nível',[['leve','Leve'],['medio','Médio'],['intenso','Intenso']], 'leve');

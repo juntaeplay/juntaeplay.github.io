@@ -53,9 +53,6 @@ with sync_playwright() as w:
    click('[data-pad="'+str((int(k)+1)%4)+'"]')
    assert before==p.evaluate('JSON.stringify(score)')
    click('#againGame');name(2)
-  if g=='emoji':
-   for i in range(2):
-    name(i);click('#emojiReady101');click('#answerKey');click('#correct0');click('#againGame')
   if g=='bomb':
    p.evaluate('gameState.settings.duration=1.8;window.savedRandom=Math.random;Math.random=()=>.95');click('#armBomb');p.evaluate('Math.random=savedRandom')
    for i in range(5):name(i);p.evaluate("document.querySelector('#passBomb').click()")
@@ -78,7 +75,7 @@ with sync_playwright() as w:
    click('#startLightning')
    for i in range(4):
     name(i);assert not p.locator('#wordForm').count();click('#readyWord101');click('#giveUp')
- for g in 'cards bomb lightning emoji memory truth who mime impostor blind five'.split():
+ for g in 'cards bomb lightning memory truth who mime impostor blind five'.split():
   assert p.evaluate('id=>shared74.has(id)',g)
   test(g)
   print('OK',g,flush=True)
