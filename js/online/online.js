@@ -54,14 +54,17 @@ function cleanup(){clearTimeout(end91);clear85();session61++;memoryShown="";poll
 // Sinais temporários da interface. Não participam da autorização ou do placar.
 let live85=false,lastType85=0,beat85=0,lastHello85=0;
 const ready85=new Map(),typing85=new Map();
-const reactions99=new Map(),icons99=['👏','😂','🔥','❤️'];
+const reactions99=new Map(),icons99=[2,0,38,4],labels100=['Aplausos','Risada','Fogo','Coração'];
 let countTimer99=0,series99=[],seriesRoom99='';
 function reaction99(id,n){
- if(!Number.isInteger(n)||!icons99[n]||Date.now()-(reactions99.get(id)||0)<1500)return false;
+ if(!Number.isInteger(n)||icons99[n]===undefined||Date.now()-(reactions99.get(id)||0)<1500)return false;
  reactions99.set(id,Date.now());
  const box=$('#emoji99');if(!box)return false;
  const line=box.querySelector('output');
- line.textContent=name(id)+' '+icons99[n];
+ const art=document.createElement('span');
+ art.className='cheer100';art.setAttribute('role','img');art.setAttribute('aria-label',labels100[n]);
+ art.innerHTML=pin24(icons99[n]);
+ line.replaceChildren(document.createTextNode(name(id)+' '),art);
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.documentElement.matches('.calm,.economy60'))line.animate?.([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],{duration:200});
  clearTimeout(line.timer99);line.timer99=setTimeout(()=>line.textContent='',2600);return true
 }
@@ -83,7 +86,7 @@ function countdown99(s){
 }
 function tools99(s){
  const reactions=document.createElement('div');reactions.id='emoji99';
- reactions.innerHTML='<output aria-live="polite"></output>'+icons99.map((x,i)=>'<button type="button" data-cheer="'+i+'" aria-label="'+['Aplausos','Risada','Fogo','Coração'][i]+'">'+x+'</button>').join('');
+ reactions.innerHTML='<output aria-live="polite"></output>'+icons99.map((x,i)=>'<button type="button" data-cheer="'+i+'" aria-label="'+labels100[i]+'"><span class="cheer100">'+pin24(x)+'</span></button>').join('');
  reactions.onclick=e=>{const b=e.target.closest('[data-cheer]');if(!b)return;
  if(!live85)return toast('Aguarde a conexão.');
  const i=Number(b.dataset.cheer);if(reaction99(me(),i))emit85('cheer99',i)};
@@ -126,7 +129,7 @@ function refresh85(){
   }
   const pressed=ready85.has(me());
   const label=!live85?'Pronto indisponível · reconectando':(pressed?'✓ Pronto':'Estou pronto')+' · '+ready85.size+'/'+members.length;
-  button.disabled=!live85;
+  if(button.disabled===live85)button.disabled=!live85;
   const tab=$('#people75');
   if(tab){const t='Sala · '+(ready85.size?ready85.size+'/':'')+members.length;if(tab.textContent!==t)tab.textContent=t}
   if(button.textContent!==label)button.textContent=label;
@@ -1230,6 +1233,9 @@ if(!demo){
  if(s.phase!=='play'||localRound!==s.round)typing85.clear();
  queueMicrotask(refresh85)
 }
+if(!snapshot.closed&&s.phase==='play'&&(body.dataset.match!=='yes'||body.dataset.scene!==s.game||localRound!==s.round)&&!document.hidden&&!document.documentElement.matches('.calm,.economy60')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ body.animate?.([{opacity:.65},{opacity:1}],{duration:185,easing:'ease-out'})
+}
 body.style.setProperty('--scene94',D.games.find(g=>g.id===s.game)?.color||'#127df3');body.dataset.scene=s.game||'';body.dataset.match=!snapshot.closed&&s.phase!=='lobby'?'yes':'no';
 reactionRoom(body.dataset.match==='yes'&&!demo?s.round:null);
 if(!demo&&(snapshot.closed||s.phase!=='play'||s.review||!['five','stop'].includes(s.game)||(s.game==='five'&&(s.step!=='answer'||s.turn!==me()))||s.submitted?.includes(me())))resetTimed47();
@@ -1491,7 +1497,9 @@ interval=setInterval(()=>{
  tick85();
  if(Date.now()<backoff60||navigator.onLine===false||Date.now()-lastHeartbeat61<400)return;
  // Keep a heartbeat while backgrounded. Active rounds still need host timers.
- if((document.hidden&&!host()||snapshot?.state?.phase==='lobby')&&!reconnecting&&Date.now()-lastHeartbeat61<(document.hidden?4500:1800))return;
+ const idle=snapshot?.state?.phase==='lobby'&&!snapshot.state.go99;
+ const wait=idle&&live85?2700:1800;
+ if((document.hidden&&!host()||idle)&&!reconnecting&&Date.now()-lastHeartbeat61<(document.hidden?4500:wait))return;
  poll()
 },900);await poll()}
 // Uma sala lembrada pode ter sido encerrada ou transferida.
