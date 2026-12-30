@@ -20,7 +20,11 @@ function deckSize(value) {
 }
 function deckView(n, seen, online, locked, bomb=-1) {
   const last=seen.at(-1), size=12, pages=Math.ceil(n/size);
-  const active=Math.floor((last??0)/size);
+  let active=Math.floor((last??0)/size);
+  if(!locked&&seen.length<n){
+    const available=Array.from({length:n},(_,i)=>i).filter(i=>!seen.includes(i));
+    if(!available.some(i=>Math.floor(i/size)===active))active=Math.floor(available[0]/size)
+  }
   let html='<section class="roulette' + (!seen.length?' deal34':'') + '"><div class="deck-status"><strong>'+ (n-seen.length)+' de '+n+' fechadas</strong><span>'+(bomb>=0?'BOOM!':seen.length?'Carta '+(last+1)+' segura':'1 bomba')+'</span></div>';
   for(let p=0;p<pages;p++){
     const start=p*size, count=Math.min(n-start,size);
@@ -34,7 +38,7 @@ function deckView(n, seen, online, locked, bomb=-1) {
     html+='<nav class="deck-tabs" aria-label="Páginas do baralho">';
     for(let p=0;p<pages;p++){
       const left=Math.min(size,n-p*size)-seen.filter(i=>Math.floor(i/size)===p).length;
-      html+='<button type="button" aria-label="Página '+(p+1)+', '+left+' fechadas" aria-pressed="'+(p===active)+'" '+(!left?'class="spent"':'')+'>'+(p+1)+'</button>';
+      html+='<button type="button" aria-label="Página '+(p+1)+', '+left+' fechadas" aria-pressed="'+(p===active)+'" '+(!left?'class="spent" disabled':'')+'>'+(p+1)+'</button>';
     }
     html+='</nav>';
   }
@@ -161,15 +165,20 @@ function localLightning(){
        },[],category);return;
      }
      const p=players[index];
+     setBody(turn(p,(index+1)+' de '+players.length)+round('PASSE O CELULAR PARA',p.name,'<p>O tempo começa quando você estiver pronto.</p>',true)+controls(btn('readyWord101','Estou pronto')));
+     on('readyWord101',()=>{
+     if(s!==gameState||p!==players[index])return;
+     let answered=false;
      setBody(turn(p,'❤️'.repeat(lives.get(p.id)))+round('CATEGORIA',category)+timerHTML+'<form id="wordForm"><input class="textinput" id="wordInput" maxlength="60" autocomplete="off" placeholder="Digite a palavra" required>'+controls('<button class="primary">Enviar</button>','<button id="giveUp" type="button" class="danger">Travei!</button>')+'</form><p>Já usadas: '+esc([...used,...rows.map(r=>r.key)].filter(Boolean).join(', ')||'nenhuma')+'</p>');
      const submit=text=>{
-       cleanTimers();
+       if(answered||s!==gameState)return;answered=true;cleanTimers();
        const key=text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ');
        const invalid=!key||used.has(key)||rows.some(r=>r.key===key);
        rows.push({id:p.id,text,key,...(invalid?{ok:false}:{})});index++;take();
      };
      $('#wordForm').onsubmit=e=>{e.preventDefault();const w=val('wordInput').trim();if(w)submit(w)};
      on('giveUp',()=>submit(''));countdown(s.settings.duration,()=>submit(''));$('#wordInput').focus();
+     });
    }
    take();
  }
@@ -213,8 +222,8 @@ function localTimed(mime){
  });
 }
 function localBomb(){
- const s=gameState,rows=[];s.i=0;checkpoint();
- setBody(turn(current(),'Preparem-se')+round('BOMBA RELÓGIO','Passe rápido!','<p>A conferência só começa depois da explosão.</p>',true)+controls(btn('armBomb','Armar bomba','danger')));
+ const s=gameState,rows=[];checkpoint();
+ setBody(turn(current(),'Preparem-se')+round('BOMBA RELÓGIO','Passe rápido!','<p>Passe ao responder. Quem ficar com a bomba perde.</p>',true)+controls(btn('armBomb','Armar bomba','danger')));
  on('armBomb',()=>{
    cleanTimers();const ms=s.settings.duration*(400+Math.random()*600),fuse={ms,end:performance.now()+ms};
    function draw(){
@@ -224,11 +233,8 @@ function localBomb(){
    }
    draw();later(()=>{
      playCue('boom');const loser=current();
-     localSheet(rows,()=>{
-       const winners=s.players.filter(p=>p.id!==loser.id&&!rows.some(r=>r.id===p.id&&!r.ok));
-       winners.forEach(p=>points(p,1));recordRound();
-       finish('💥 BOOM!',loser.name+' ficou com a bomba. '+(winners.length?'Ganharam 1 ponto: '+winners.map(p=>p.name).join(', ')+'.':'Ninguém pontuou.'),localBomb);
-     },[],loser.name+' ficou com a bomba. Quem teve resposta recusada não pontua.');
+     recordRound();
+     finish('💥 BOOM!',loser.name+' perdeu. Ficou com a bomba!',()=>{nextPlayer();localBomb()});
    },Math.max(0,fuse.end-performance.now()));
  });
 }

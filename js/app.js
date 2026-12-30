@@ -21,6 +21,7 @@ function setBody(html){
  const s=gameState;
  const active=s?.admin && !/id="(againGame|againStop|nextMime)"/.test(html);
  body.innerHTML=(active?'<section class="admin-tools" id="localAdmin"></section>':'')+html+(active?controls(btn('voidLocal','Anular rodada','admin-cancel')):'');
+ if(s&&activeGame){body.scrollTop=0;modal.scrollTop=0}
  if(active){
   localAdminControls(s);
   on('voidLocal',()=>{cleanTimers();if(s.before){score={...s.before.scores};s.teamScores=s.before.teams;s.i=s.before.i;persist()}finish('Rodada anulada','Nenhum ponto nesta rodada.',()=>runGame(activeGame.id))});
@@ -142,26 +143,26 @@ on('resetScore',()=>{showModal('Zerar placar','🏆','<p>Deseja zerar todos os p
   })
  }
 }
-const shared74=new Set(['truth','who','impostor','five','mime','bomb','cards','blind','lightning']);
+const shared74=new Set(['truth','who','impostor','five','mime','bomb','cards','blind','lightning','memory','emoji']);
 function visibleGames74(){
  return D.games.filter(g=>(page==='home'||shared74.has(g.id))&&(filter==='all'||(filter==='quick'?g.fast:g.kind===filter)))
 }
 function renderGames(){const list=visibleGames74();$('#gameGrid').innerHTML=list.map(g=>{return '<button class="game-card" data-game="'+g.id+'" style="--card:'+g.color+';--carddark:'+g.dark+'"><div class="card-art"><span class="player-badge"><i class="glyph users"></i>'+g.min+'+</span><i class="art" data-art="'+g.id+'"></i></div><div class="card-body"><h3>'+esc(g.name)+'</h3><i class="start-icon"></i></div></button>'}).join('');$$('[data-game]').forEach(b=>b.onclick=()=>setupGame(b.dataset.game));$$('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter))}
-function navigate(p){page=p;$$('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===p));let gamePages=['home','games','party','quick'].includes(p);$('#homeTop').classList.toggle('hidden',p!=='home');$('#gameSection').classList.toggle('hidden',!gamePages);$('#otherPage').classList.toggle('hidden',gamePages);$('#categoryHeader').classList.toggle('hidden',p==='home');if(gamePages){filter=p==='party'?'party':p==='quick'?'quick':'all';$('#categoryTitle').textContent=({games:'9 jogos em um celular',party:'Jogos para beber',quick:'Rodadas rápidas'})[p]||'';renderGames()}else if(p==='players')playerManager();else if(p==='scores')scoreboard();$('.shell').scrollTo({top:0,behavior:'auto'})}
+function navigate(p){page=p;$$('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===p));let gamePages=['home','games','party','quick'].includes(p);$('#homeTop').classList.toggle('hidden',p!=='home');$('#gameSection').classList.toggle('hidden',!gamePages);$('#otherPage').classList.toggle('hidden',gamePages);$('#categoryHeader').classList.toggle('hidden',p==='home');if(gamePages){filter=p==='party'?'party':p==='quick'?'quick':'all';$('#categoryTitle').textContent=({games:shared74.size+' jogos em um celular',party:'Jogos para beber',quick:'Rodadas rápidas'})[p]||'';renderGames()}else if(p==='players')playerManager();else if(p==='scores')scoreboard();$('.shell').scrollTo({top:0,behavior:'auto'})}
 $$('[data-page]').forEach(b=>b.onclick=()=>navigate(b.dataset.page));$('#showAll').onclick=()=>setupGame(rand(visibleGames74()).id);$('#brand').onclick=()=>navigate('home');$('#playerBtn').onclick=()=>navigate('players');$('#randomBtn').onclick=()=>navigate('games');$$('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;renderGames()});
 function cover75(g){
  const copy={
  truth:['Vai encarar','ou passar?'],who:['Quem está','na testa?'],impostor:['Descubra o','infiltrado!'],five:['Três itens','em 5 segundos!'],mime:['Mostre','sem falar!'],bomb:['Passe antes','que exploda!'],cards:['Fuja da','carta bomba!'],blind:['Pare na','hora certa!'],lightning:['Responda','sem repetir!'],friends:['De quem é','o segredo?'],draw:['Desenhe e','adivinhe!'],emoji:['Decifre os','emojis!'],stop:['Uma letra,','mil ideias!'],memory:['Repita a','sequência!']
  }[g.id];
- const rules=g.rules.split(' Em um celular,')[0];
+ const rules=activeGame===g&&g.id==='memory'?'Repita a sequência e passe o celular. A próxima pessoa toca em Estou pronto para ver a sequência com mais uma cor. Quem errar perde a rodada.':activeGame===g&&g.id==='emoji'?'Passe o celular para quem vai mostrar a tela. Todos podem responder em voz alta. Confiram a resposta e marquem quem acertou primeiro.':g.rules.split(' Em um celular,')[0];
  return '<div class="cover75" style="--tone75:'+g.color+';--shade75:'+g.dark+'"><i class="art" data-art="'+g.id+'"></i><div>'+copy[0]+'<strong>'+copy[1]+'</strong><small>'+g.min+'+ jogadores</small></div></div><details class="rules75"><summary>Como jogar</summary><p>'+esc(rules)+'</p></details>'
 }
 function roster75(g){
  showModal(g.name,g.emoji,cover75(g)+'<div id="groupSetup" class="roster75"></div>');
- playerManager('groupSetup',()=>setupGame(g.id))
+ playerManager('groupSetup',()=>setupGame(g.id,true))
 }
-function setupGame(id){const g=D.games.find(x=>x.id===id);if(!g)return;
-if(!shared74.has(id))return window.multiplayer74(g);
+function setupGame(id,local101=false){const g=D.games.find(x=>x.id===id);if(!g)return;
+if(!shared74.has(id)||(!local101&&page==='home'&&['memory','emoji'].includes(id)))return window.multiplayer74(g);
 activeGame=g;gameState=null;
 if(group.length<g.min)return roster75(g);
 let opts='';if(id==='truth')opts=select('level','Nível',[['leve','Leve'],['medio','Médio'],['intenso','Intenso']], 'leve');
@@ -186,10 +187,10 @@ on('editGroup',()=>roster75(g));on('startGame',()=>{const settings=id==='draw'?p
 function word(){const c=gameState.settings.category;return chooseUnique(c==='Todas'||!c?Object.values(D.words).flat():D.words[c])}
 function current(){return gameState.players[gameState.i%gameState.players.length]}
 function nextPlayer(){gameState.i=(gameState.i+1)%gameState.players.length}
-function finish(title,details,again){playCue(/boom|explod/i.test(title)?'boom':/incorreta|errou|anulada|ninguém|fim da vez/i.test(title)?'miss':'win');cleanTimers();setBody(round('RESULTADO',title,'<p>'+esc(details)+'</p>',true)+controls(btn('backGame','Voltar','ghost'),btn('againGame','Jogar novamente')));window.arena62?.localResult();on('backGame',()=>setupGame(activeGame.id));on('againGame',again||(()=>setupGame(activeGame.id)))}
+function finish(title,details,again,nextLabel='Jogar novamente'){playCue(/boom|explod/i.test(title)?'boom':/incorreta|errou|anulada|ninguém|fim da vez/i.test(title)?'miss':'win');cleanTimers();setBody(round('RESULTADO',title,'<p>'+esc(details)+'</p>',true)+controls(btn('backGame','Voltar','ghost'),btn('againGame',nextLabel)));if(!['bomb','cards','memory'].includes(activeGame?.id))window.arena62?.localResult();on('backGame',()=>setupGame(activeGame.id,true));on('againGame',again||(()=>setupGame(activeGame.id)))}
 function runGame(id){if(id==='friends')return friendshipLocal();if(id==="draw")return local37();if(id==="emoji")return couchGame(id);if(id==="five"||id==="lightning"||gameState.admin&&["who","truth","mime","bomb"].includes(id)){gameState.redrawSheet=null;if(id==="bomb")return localBomb();if(id==="lightning")return localLightning();if(id==="who"||id==="mime")return localTimed(id==="mime");return localLap(id)}({truth:truthGame,who:whoGame,impostor:impostorGame,mime:mimeGame,stop:stopGame,bomb:bombGame,cards:cardsGame,memory:memoryGame,blind:blindGame})[id]()}
 function truthGame(){checkpoint();const p=current();setBody(turn(p,'Rodada de '+gameState.settings.level)+round('Sua vez','Verdade ou Desafio?','<p>Escolha uma opção.</p>')+controls(btn('truth','VERDADE','secondary'),btn('dare','DESAFIO')));function draw(type){const pmt=chooseUnique(D.truth[gameState.settings.level][type]);setBody(turn(p,type==='truth'?'Verdade':'Desafio')+round(type==='truth'?'RESPONDA':'DESAFIO',pmt,'',true)+localJudge(p)+localDecision('skipTruth','doneTruth','Pular','Concluído')+(gameState.admin?controls(btn('passTruth','Pular','ghost')):''));joker(p,()=>draw(type));on('skipTruth',()=>{recordRound();nextPlayer();truthGame()});on('passTruth',()=>$('#skipTruth').click());on('doneTruth',()=>{points(p,1);recordRound();nextPlayer();truthGame()})}on('truth',()=>draw('truth'));on('dare',()=>draw('dare'))}
-function whoGame(){checkpoint();let p=current(),n=0;setBody(turn(p,'Adivinhador')+round('PREPARE-SE','Celular na testa!','<p>Não olhe a tela. Seus amigos devem ver a palavra.</p>',true)+controls(btn('goWho','Iniciar rodada')));on('goWho',()=>{cleanTimers();const end=performance.now()+gameState.settings.duration*1000;const g=generation;function render(){setBody(turn(p,'Acertos: '+n)+round('DÊ DICAS',word())+timerHTML+localJudge(p)+localDecision('skipWho','correctWho','Pular','Acertou'));on('skipWho',render);on('correctWho',()=>{n++;points(p,1);render()});tick()}function done(){recordRound();finish('Tempo esgotado!',p.name+' acertou '+n+' palavra(s).',()=>{nextPlayer();whoGame()})}function tick(){if(g!==generation)return;let rem=Math.max(0,end-performance.now());if($('#time'))$('#time').textContent=Math.ceil(rem/1000);if($('#progress'))$('#progress').style.width=(rem/(gameState.settings.duration*1000)*100)+'%';if(rem<=0)done()}render();clockJobs.push(setInterval(tick,100))})}
+function whoGame(){checkpoint();let p=current(),n=0;setBody(turn(p,'Adivinhador')+round('PREPARE-SE','Celular na testa!','<p>Não olhe a tela. Seus amigos devem ver a palavra.</p>',true)+controls(btn('goWho','Iniciar rodada')));on('goWho',()=>{cleanTimers();const end=performance.now()+gameState.settings.duration*1000;const g=generation;function render(){setBody(turn(p,'Acertos: '+n)+round('DÊ DICAS',word())+timerHTML+localJudge(p)+localDecision('skipWho','correctWho','Pular','Acertou'));on('skipWho',render);on('correctWho',()=>{n++;points(p,1);render()});tick()}function done(){recordRound();finish('Tempo esgotado!',p.name+' acertou '+n+' palavra(s).',()=>{nextPlayer();whoGame()},'Próximo jogador')}function tick(){if(g!==generation)return;let rem=Math.max(0,end-performance.now());if($('#time'))$('#time').textContent=Math.ceil(rem/1000);if($('#progress'))$('#progress').style.width=(rem/(gameState.settings.duration*1000)*100)+'%';if(rem<=0)done()}render();clockJobs.push(setInterval(tick,100))})}
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden)$('#hideRole43')?.click()
 });
@@ -207,25 +208,23 @@ function stopPanel42(letter,cats,duration,running=false){
 }
 function stopGame(){checkpoint();const s=gameState,letter=chooseUnique('ABCDEFGHIJKLMNOPRSTUV'.split('')),cats=chooseStop41(s.settings.topics41);function showStop(running){setBody(stopPanel42(letter,cats,s.settings.duration,running));modal.scrollTop=0}showStop(false);on('startStop',()=>{showStop(true);let ended=false;const tally=()=>{if(ended)return;ended=true;cleanTimers();let idx=0,results=[];function form(){const p=s.players[idx];setBody(turn(p,'Pontuação '+(idx+1)+' / '+s.players.length)+localJudge(p) +'<p>Digite as respostas válidas. Deixe as demais em branco.</p><form id="stopForm">'+cats.map((cat,i)=>'<label class="field">'+esc(cat)+'<input id="ans'+i+'" placeholder="'+letter+'…" maxlength="60"></label>').join('')+controls('<button class="primary">Confirmar</button>')+'</form>');
 $('#stopForm').onsubmit=e=>{e.preventDefault();results.push({player:p,name:p.name,answers:cats.map((_,i)=>val('ans'+i).trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/\s+/g,' '))});idx++;if(idx<s.players.length)form();else{for(const r of results)r.total=r.answers.reduce((n,v,i)=>n+(!v.startsWith(letter)?0:results.some(o=>o!==r&&o.answers[i]===v)?5:10),0);if(results[0]?.player)results.forEach(x=>points(x.player,x.total));recordRound();results.sort((a,b)=>b.total-a.total);setBody(round('RESULTADO',results[0].total+' pts',results[0].total?'<p>Maior pontuação: '+esc(results.filter(x=>x.total===results[0].total).map(x=>x.name).join(', '))+'</p>':'<p>Ninguém pontuou.</p>')+'<div class="score-list">'+results.map(x=>'<div class="score-row"><b>'+esc(x.name)+'</b><span class="score-value">'+x.total+'</span></div>').join('')+'</div>'+controls(btn('againStop','Jogar novamente')));on('againStop',stopGame)}}}form()};countdown(s.settings.duration,tally);on('stopNow',tally)})}
-function bombGame(){checkpoint();const s=gameState;s.i=0;setBody(turn(current(),'Preparem-se')+'<div class="round-card bomb-stage"><div class="bomb-idle">💣</div><div class="prompt">A bomba está armada!</div><p>Responda e passe para a próxima pessoa.</p></div>'+controls(btn('armBomb','ARMAR BOMBA','danger')));on('armBomb',()=>{cleanTimers();const max=s.settings.duration,min=Math.floor(max*.4),time=min+Math.random()*(max-min),fuse={ms:time*1000,end:performance.now()+time*1000};let ended=false;function render(){setBody(turn(current(),'Passe rápido!')+'<div class="round-card bomb-stage">'+fire34()+'<div class="prompt smallPrompt">'+esc(chooseUnique(D.bomb))+'</div>'+fuse40()+'</div>'+localJudge(current())+(s.admin?localDecision('retryBomb','passBomb'):controls(btn('passBomb','RESPONDI! PASSAR','danger'))));burn40(fuse,()=>performance.now());on('retryBomb',()=>toast('Resposta recusada. Tente de novo!'));on('passBomb',()=>{if(ended||performance.now()>=fuse.end)return;nextPlayer();render()})}render();later(()=>{ended=true;playCue('boom');const loser=current();s.players.filter(p=>p.id!==loser.id).forEach(p=>points(p,1));recordRound();finish('💥 BOOM!',loser.name+' ficou com a bomba!',bombGame)},Math.max(0,fuse.end-performance.now()))})}
+function bombGame(){checkpoint();const s=gameState;setBody(turn(current(),'Preparem-se')+'<div class="round-card bomb-stage"><div class="bomb-idle">💣</div><div class="prompt">A bomba está armada!</div><p>Responda e passe para a próxima pessoa.</p></div>'+controls(btn('armBomb','ARMAR BOMBA','danger')));on('armBomb',()=>{cleanTimers();const max=s.settings.duration,min=Math.floor(max*.4),time=min+Math.random()*(max-min),fuse={ms:time*1000,end:performance.now()+time*1000};let ended=false;function render(){setBody(turn(current(),'Passe rápido!')+'<div class="round-card bomb-stage">'+fire34()+'<div class="prompt smallPrompt">'+esc(chooseUnique(D.bomb))+'</div>'+fuse40()+'</div>'+localJudge(current())+(s.admin?localDecision('retryBomb','passBomb'):controls(btn('passBomb','RESPONDI! PASSAR','danger'))));burn40(fuse,()=>performance.now());on('retryBomb',()=>toast('Resposta recusada. Tente de novo!'));on('passBomb',()=>{if(ended||performance.now()>=fuse.end)return;nextPlayer();render()})}render();later(()=>{ended=true;playCue('boom');const loser=current();recordRound();finish('💥 BOOM!',loser.name+' perdeu. Ficou com a bomba!',()=>{nextPlayer();bombGame()})},Math.max(0,fuse.end-performance.now()))})}
 function cardsGame(){playCue('shuffle');
   const s=gameState,n=deckSize(s.settings.deckSize),bomb=Math.floor(Math.random()*n),seen=[];
-  s.i=0;
   function draw(){
     const finished=seen.includes(bomb);
     setBody(turn(current(),finished?'Fim da rodada':'Escolha uma carta')+
       deckView(n,seen,false,finished,finished?bomb:-1)+
-      (finished?'<div class="result">'+esc(current().name)+' encontrou a bomba!</div>'+controls(btn('newCards','Novo baralho')):''));
+      (finished?'<div class="result">'+esc(current().name)+' virou a bomba e perdeu!</div>'+controls(btn('newCards','Novo baralho')):''));
     bindDeck(false,i=>{
       if(finished||seen.includes(i))return;
       seen.push(i);
       playCue('snap');if(i===bomb){playCue('blast');
-        s.players.filter(p=>p.id!==current().id).forEach(p=>points(p,1));
         recordRound();
       }else nextPlayer();
       draw();
     });
-    on('newCards',cardsGame);
+    on('newCards',()=>{nextPlayer();cardsGame()});
   }
   draw();
 }
@@ -236,7 +235,7 @@ function memoryGame(){
   cleanTimers();
   function ready(previous){
     const p=current();
-    const message=previous?esc(previous.name)+' acertou e ganhou 1 ponto.':'Observe as cores e repita na ordem.';
+    const message=previous?esc(previous.name)+' acertou. Agora é sua vez!':'Observe as cores e repita na ordem.';
     setBody(turn(p,'Sequência '+(sequence.length+1))+
       round(previous?'PASSE O CELULAR PARA':'VEZ DE',p.name,'<p>'+message+'</p>',true)+
       controls(btn('startMemory',previous?'Estou pronto':'Iniciar sequência')));
@@ -264,8 +263,7 @@ function memoryGame(){
       }
       if(++idx!==sequence.length)return;
       allow=false;
-      points(p,1);
-      $('#memoryStatus').textContent='Acertou! +1 ponto';
+      $('#memoryStatus').textContent='Acertou!';
       later(()=>{nextPlayer();if(solo)newRound();else ready(p)},700);
     });
     sequence.forEach((v,i)=>later(()=>flash(v),500+i*570));

@@ -21,7 +21,7 @@ with sync_playwright() as w:
   p.click('#closeModal')
  p.click('#randomBtn')
  p.locator("#gameGrid [data-game]").first.wait_for()
- assert set(p.locator('#gameGrid [data-game]').evaluate_all('els=>els.map(e=>e.dataset.game)'))==set('truth who impostor five mime bomb cards blind lightning'.split())
+ assert set(p.locator('#gameGrid [data-game]').evaluate_all('els=>els.map(e=>e.dataset.game)'))==set('truth who impostor five mime bomb cards blind lightning memory emoji'.split())
  assert not errors,errors
  # Sala em memória, sem tocar no Supabase nem publicar os auxiliares no jogo.
  from pathlib import Path
