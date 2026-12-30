@@ -53,13 +53,17 @@ const riddles=[
 const guessKey=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/^(o|a|os|as) /,'').replace(/[^a-z0-9]/g,'');
 const correct=(word,x)=>word.split('|').some(w=>guessKey(w)===guessKey(x));
 function couchGame(){
+  setBody(turn(current(),'Mostre a tela ao grupo')+round('PASSE O CELULAR PARA',current().name,'<p>Todos podem responder em voz alta. O tempo começa ao tocar abaixo.</p>',true)+controls(btn('emojiReady101','Mostrar emojis')));
+  on('emojiReady101',startEmoji101)
+}
+function startEmoji101(){
  const s=gameState,item=chooseUnique(riddles),choices=emojiChoices(item);
  let closed=false,scored=false;
  function finishOnce(w){
   if(scored)return;scored=true;
   if(w)points(w,2);
   recordRound();nextPlayer();
-  finish(w?'Acertou!':'Fim da vez',(w?w.name+' ganhou 2 pontos.':'Ninguém pontuou.')+' Resposta: '+item[2].split('|')[0],couchGame)
+  finish(w?'Acertou!':'Fim da vez',(w?w.name+' ganhou 2 pontos.':'Ninguém pontuou.')+' Resposta: '+item[2].split('|')[0],couchGame,'Próximo jogador')
  }
  function reveal(){
   if(closed)return;closed=true;cleanTimers();
@@ -96,10 +100,12 @@ function tvWatch(key,data){
  data=d;offset=d.now-Date.now();const hash=JSON.stringify({...d,now:0});if(prev===hash)return;prev=hash;
  const lobby=d.phase==='lobby',done=d.phase==='result';
  const game=D.games.find(g=>g.id===d.game);
- $('#tvList').innerHTML=[...(d.players||[])].sort((a,b)=>b.points-a.points).map((p,i)=>'<div><b>'+(i+1)+'</b>'+portrait(p.avatar)+'<span>'+esc(p.name)+'</span><strong>'+esc(p.points)+'</strong></div>').join('');
- stage.classList.toggle('celebrate',done);
+ const escape101=['bomb','cards'].includes(d.game);
+ $('#tvList').previousElementSibling.textContent=escape101?'Jogadores':'Ranking';
+ $('#tvList').innerHTML=escape101?(d.players||[]).map(p=>'<div><b></b>'+portrait(p.avatar)+'<span>'+esc(p.name)+'</span></div>').join(''):[...(d.players||[])].sort((a,b)=>b.points-a.points).map((p,i)=>'<div><b>'+(i+1)+'</b>'+portrait(p.avatar)+'<span>'+esc(p.name)+'</span><strong>'+esc(p.points)+'</strong></div>').join('');
+ stage.classList.toggle('celebrate',done&&!escape101);
  stage.innerHTML=lobby?'<h2>Entre pelo celular</h2>'+qr(d.code)+'<h1>'+esc(d.code)+'</h1>':
- '<h2>'+esc(game?.name)+' · Rodada '+esc(d.round)+'</h2>'+(done?'<div class="trophy"><i class="glyph cup"></i></div>':'<h3>'+(['emoji','stop','impostor'].includes(d.game)?'Todos jogam':'Vez de '+esc(d.turn))+'</h3>')+'<h1 id="tvQuestion"></h1>'+(d.deadline?'<b id="tvTime"></b>':'')+(d.lines&&!done?board(false):'')+'<p>'+esc(d.detail||d.categories?.join(' • ')||'')+'</p>';
+ '<h2>'+esc(game?.name)+' · Rodada '+esc(d.round)+'</h2>'+(done?(escape101?'':'<div class="trophy"><i class="glyph cup"></i></div>'):'<h3>'+(['emoji','stop','impostor'].includes(d.game)?'Todos jogam':'Vez de '+esc(d.turn))+'</h3>')+'<h1 id="tvQuestion"></h1>'+(d.deadline?'<b id="tvTime"></b>':'')+(d.lines&&!done?board(false):'')+'<p>'+esc(d.detail||d.categories?.join(' • ')||'')+'</p>';
  tick();if(d.lines&&!done)paint(stage.querySelector('canvas'),d.lines);
  if(done&&seenWin!==d.round){seenWin=d.round;playCue(['bomb','cards'].includes(d.game)?'boom':'win')}
  }
