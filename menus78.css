@@ -517,3 +517,53 @@ body :is(.mobile-nav,.filters,.mode-buttons) button,#modalBody :is(.rules75,.adj
 }
 @media(min-width:500px){#modal #modalBody #add60 .row60{grid-template-columns:minmax(0,1fr) auto}}
 @media(prefers-reduced-motion:reduce){#modal #modalBody #add60 button.mini60{transition:none;translate:none}}
+
+/* 99 — sala e amigos */
+#modal #modalBody :is(.social60,.social62,#requests94,#invite62) button.mini60:not(#add60 button):not([data-act62=star]):not([data-act62=unstar]){
+ --top99:#49c4ff;--base99:#1660ca;
+ background:linear-gradient(168deg,var(--top99),var(--base99) 54%,#0002 55%),var(--base99);
+ border:2px solid #060d36;border-radius:10px;box-shadow:inset 0 3px #fff7,inset 0 -4px #060d3644,0 3px #08082c;
+ color:white;text-shadow:0 2px #0a0928;-webkit-text-stroke:2.5px #100a33;paint-order:stroke fill;min-height:44px;font-size:16px;line-height:1.08;padding:6px 9px
+}
+#modal #modalBody :is(.social60,.social62,#requests94,#invite62) button.mini60:is([data-do60=aceitar],[data-act62=join],[data-act62=match94],[data-act62=invite],[data-act62=ask94]){
+ --top99:#b6ff43!important;--base99:#37b527!important
+}
+#modal #modalBody button.mini60:is([data-do60=remover],[data-act62=remove],[data-act62=block],[data-act62=deny94],[data-act62=dismiss]){
+ --top99:#ff8662!important;--base99:#ce2348!important
+}
+#modalBody .empty99{display:flex;align-items:center;gap:9px;background:#0a2268;border:2px solid #0a0e39;border-radius:12px;padding:7px 10px;text-align:left;font-size:16px}
+#modalBody .empty99 i{position:static;width:42px;height:42px;flex:none;transform:none}
+#modal #modalBody #list64 .profile99{grid-column:1/-1;width:100%;padding:0;border:2px solid #0a0d33;border-radius:11px;background:var(--rays96),linear-gradient(125deg,#51bbff,#2262bd 45%,#5623ab)}
+#modal #list64 .profile99 summary{display:grid;grid-template-columns:46px minmax(0,1fr) 18px;align-items:center;padding:6px;gap:6px;cursor:pointer}
+.profile99 summary::-webkit-details-marker{display:none}
+.profile99 summary:after{content:'+';color:#ffeb64;font-size:24px}
+.profile99[open] summary:after{content:'−'}
+#modal #list64 .profile99 i{width:44px;height:44px}
+#modal #list64 .profile99>div{padding:10px;text-align:center;background:#0d1a58;border-radius:9px;overflow-wrap:anywhere}
+#modal #list64 .profile99>div i{display:block;width:70px;height:70px;margin:0 auto 5px}
+#modalBody #sequence99{background:#101e61;border:2px solid #07092f;border-radius:10px;padding:6px 10px;grid-column:1/-1}
+#sequence99 summary{color:#ffed74;padding:6px 0;font-size:17px;cursor:pointer}
+#modalBody #emoji99{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:7px 0 12px}
+#modalBody #emoji99 button{background:linear-gradient(#43bdff,#1554c7);border:2px solid #080a30;border-radius:12px;box-shadow:inset 0 3px #fff6,0 3px #070830;min-height:44px;font-size:25px;padding:2px}
+#emoji99 output{grid-column:1/-1;text-align:center;color:#ffef88;overflow-wrap:anywhere}
+#emoji99 output:empty{display:none}
+#modalBody .member60 small.waiting99{color:#ffdf65}
+#modalBody #net60[data-quality99=good]{color:#afff99}
+#modalBody #net60[data-quality99=mid]{color:#ffe065}
+#modalBody #net60[data-quality99=low]{color:#ffbba3}
+#modal #go99{position:sticky;top:0;z-index:20;border:3px solid #0e0a32;border-radius:12px;background:linear-gradient(#fffa67,#ffae15);padding:10px;color:#100d32;font-size:25px;text-shadow:none;text-align:center}
+#modalBody #nextSeries99{width:100%;margin:8px auto;white-space:normal}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.calm,.economy60) #modalBody :is(.profile99[open]>div,#invites66 .row62,#requests94 .row62,#sequence99[open] .field,#emoji99 button:active){animation:rise94 .2s ease-out}
+}
+#modal #modalBody #members75 .member60 small.waiting99{color:#ffed88;font-size:14px}
+#modal #modalBody #members75 .member60 small.isReady85{color:#bdff85}
+#modalBody #list64 .profile99 summary strong{color:white}
+#modalBody .profile99 summary span{min-width:0;overflow-wrap:anywhere}
+#modalBody .profile99 small[data-on=false]{color:#e4efff}
+#modalBody .profile99 summary,#modalBody .friend94 summary,#modalBody #sequence99 summary{min-height:44px}
+#modalBody #sequence99[open] summary{border-bottom:2px solid #6894ed}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.calm,.economy60) #modal[open] .modal-shell{animation:enter99 .19s ease-out}
+}
+@keyframes enter99{from{opacity:.25;translate:0 7px}to{opacity:1;translate:0 0}}

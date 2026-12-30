@@ -3,6 +3,7 @@ window.arena62=(()=>{
  const api=async(op='list',nick='',code='')=>{
   const uid=user?.id;
   if(!uid||!supa)throw Error('Entre na sua conta.');
+  if(op==='list'||op==='ping')nick=String(myIcon());
   const {data,error}=await supa.rpc('jt62_social',{op,nick,code});
   if(uid!==user?.id||error||!data?.friends)throw Error(error?.code==='P0001'?error.message:'Não foi possível atualizar os amigos.');
   return data
@@ -25,7 +26,11 @@ window.arena62=(()=>{
   const games=f.history94||[];
   const actions=item(f.status==='Na sala'?'Pedir entrada':games.length?'Revanche':'Convidar',f.status==='Na sala'?'ask94':'match94',f.name);
   const history=games.map(x=>'<div><span>'+esc(D.games.find(g=>g.id===x.game)?.name||x.game)+' · '+new Date(x.played).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+'</span><b>'+Number(x.mine)+' × '+Number(x.theirs)+'</b></div>').join('');
-  return row(f.name,actions+item(f.star?'★ Favorito':'☆ Favoritar',f.star?'unstar':'star',f.name)+'<details class="friend94"><summary>Histórico e opções</summary><section>'+(history?'<small>Pontos · você × '+esc(f.name)+'</small>'+history:'<p>Sem rodadas juntos ainda.</p>')+'</section>'+item('Remover','remove',f.name)+block(f.name)+'</details>',f.status)
+  const face=Number.isInteger(f.avatar99)?portrait(f.avatar99):'<i class="glyph person" aria-hidden="true"></i>';
+  const playing=f.status==='Jogando'&&D.games.find(g=>g.id===f.game99);
+  const status=playing?'Jogando · '+playing.name:f.status;
+  const profile='<details class="profile99"><summary>'+face+'<span><strong>'+esc(f.name)+'</strong><small data-on="'+(status!=='Sem status')+'">'+esc(status)+'</small></span></summary><div>'+face+'<strong>Perfil de '+esc(f.name)+'</strong><small>Rodadas recentes juntos · '+games.length+'</small>'+(games.length?'<small>Último jogo · '+esc(D.games.find(g=>g.id===games[0].game)?.name||games[0].game)+'</small>':'')+'</div></details>';
+  return '<article class="row62">'+profile+actions+item(f.star?'★ Favorito':'☆ Favoritar',f.star?'unstar':'star',f.name)+'<details class="friend94"><summary>Histórico e opções</summary><section>'+(history?'<small>Pontos · você × '+esc(f.name)+'</small>'+history:'<p>Sem rodadas juntos ainda.</p>')+'</section>'+item('Remover','remove',f.name)+block(f.name)+'</details></article>'
  }
  let next94=0,code94='',inbox94=[],pending94=false;
  async function requests94(code){
@@ -76,10 +81,10 @@ window.arena62=(()=>{
    (friends.length?'<div class="filter64"><input type="search" id="search64" class="textinput" aria-label="Buscar amigo" placeholder="Buscar amigo"><button id="stars64" class="mini60" aria-pressed="'+starred+'">★ Favoritos</button></div>'+
    '<div id="list64">'+friends.map(friend94).join('')+'</div>'+
    '<p id="none64" hidden>Nenhum amigo neste filtro.</p><p>Ao aceitar um pedido, o anfitrião envia um convite.</p>':
-   '<p>Envie seu primeiro pedido usando o nome de usuário de um amigo.</p>')+
+   '<p class="empty99"><i class="art" data-art="friends" aria-hidden="true"></i>Chame sua turma! Digite o nome de um amigo acima.</p>')+
    (recent.length?'<h3>Jogaram com você</h3>'+recent.map(n=>row(n,item('Adicionar','add',n)+block(n))).join(''):'')+
    '<details id="privacy64"><summary>Minha presença · '+(d.visible?'Visível':'Oculta')+'</summary>'+
-   '<p>Se ativar, seus amigos verão quando você está online ou jogando. A atualização pode levar até 75 segundos.</p>'+item(d.visible?'Ocultar presença':'Mostrar aos amigos',d.visible?'hide':'show')+'</details>'+
+   '<p>Se ativar, seus amigos verão quando você está online e qual jogo está jogando. A atualização pode levar até 75 segundos.</p>'+item(d.visible?'Ocultar presença':'Mostrar aos amigos',d.visible?'hide':'show')+'</details>'+
    '<details id="blocks64"><summary>Bloqueios ('+d.blocked.length+')</summary><p>Bloquear remove a amizade e impede pedidos e convites. Vocês ainda podem participar de uma mesma sala.</p><form id="block62"><input class="textinput" required minlength="3" maxlength="24" pattern="[a-zA-Z0-9_]{3,24}" placeholder="Nome de usuário" aria-label="Nome para bloquear"><button class="mini60">Bloquear</button></form>'+d.blocked.map(n=>row(n,item('Desbloquear','unblock',n))).join('')+'</details>';
    const inbox=el.querySelector('#invites66');
    inbox.renderInvites=invites=>{
@@ -87,7 +92,7 @@ window.arena62=(()=>{
     if(inbox.dataset.key===key)return;
     inbox.dataset.key=key;
     d.invites=invites;
-    inbox.innerHTML=(d.invites.length?'<h3><i class="art63 ticket63" aria-hidden="true"></i>Convites de sala</h3>'+d.invites.map(i=>row(i.name,item('Entrar','join',i.name)+item('Recusar','dismiss',i.name))).join(''):'');
+    inbox.innerHTML=(d.invites.length?'<h3><i class="art63 ticket63" aria-hidden="true"></i>Convites de sala</h3>'+d.invites.map(i=>row(i.name,item('Entrar','join',i.name)+item('Recusar','dismiss',i.name))).join(''):'<div class="empty99">'+icon64(8)+'Sem convites de sala</div>');
     bind(inbox)
    };
    inbox.renderInvites(d.invites);
@@ -156,7 +161,12 @@ window.arena62=(()=>{
   const b=$('#friends62 b');b.hidden=!d.invites.length;b.textContent=String(d.invites.length);
   $('#friends62').setAttribute('aria-label',b.hidden?'Amigos':'Amigos, '+d.invites.length+(d.invites.length===1?' convite':' convites'));
   const i=d.invites[0],id=i?.sent||'';
-  if(id&&last!==id){toast(i.name+' convidou você! Abra Amigos.');playCue('pin')}
+  if(id&&last!==id){
+   toast(i.name+' convidou você! Abra Amigos.');playCue('pin');
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.documentElement.matches('.calm,.economy60')){
+    for(const el of [b,$('#toast')])el?.animate?.([{opacity:.4,scale:'.84'},{opacity:1,scale:'1.04'},{opacity:1,scale:'1'}],{duration:420})
+   }
+  }
   last=id
  }
  async function ping(){
@@ -165,8 +175,11 @@ window.arena62=(()=>{
   busy=true;
   try{
    const panel=$('#social62'),inbox=panel?.querySelector('#invites66');
-   const d=await api('ping');
+   const full=inbox?.isConnected&&modal.open&&canRefresh(panel);
+   const rev99=socialRevision;
+   const d=await api(full?'list':'ping').catch(e=>{if(!full)throw e;return api('ping').then(x=>({...x,partial99:true}))});
    if(panel?.dataset.busy)return;
+   if(full&&!d.partial99&&rev99===socialRevision&&canRefresh(panel)){badge(d);paint(panel,d);return}
    // O contador não depende da segunda consulta, que pode falhar.
    badge(d);
    if(!inbox?.isConnected||!modal.open)return;

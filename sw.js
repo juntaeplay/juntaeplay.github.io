@@ -1,4 +1,4 @@
-const cacheName='juntaeplay-v98-pedido';
+const cacheName='juntaeplay-v99-turma';
 const shell=[
  "final94.webp","abertura92.webp","missoes89.webp","menus78.js","menus78.css",
  "grupo70.webp","bora70.webp",
@@ -120,8 +120,8 @@ const art=[
 // Somente recursos públicos deste domínio. As consultas de sala e conta nunca passam pelo cache.
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(cacheName);
- await cache.addAll(['./index.html',...shell].map(path=>new Request(new URL(path,self.location.href),{cache:'reload'})));
- const queue=art.slice();
+ await cache.addAll(['./index.html',...shell].map(path=>new Request(new URL(path,self.location.href),{cache:/[.](webp|png|ttf)$/.test(path)?'no-cache':'reload'})));
+ const queue=[...new Set(art)].filter(url=>!shell.includes(url));
  async function load(){while(queue.length){const url=queue.pop();try{await cache.add(url)}catch{}}}
  await Promise.all([load(),load()]);
 })()));
@@ -150,7 +150,7 @@ self.addEventListener('fetch',event=>{
  event.respondWith((async()=>{
    const cache=await caches.open(cacheName);
    const saved=await cache.match(req);
-   if(saved&&(url.pathname.startsWith('/assets/')||url.searchParams.has('v')||['/final94.webp','/abertura92.webp','/menus78.js','/menus78.css','/grupo70.webp','/bora70.webp'].includes(url.pathname)))return saved;
+   if(saved&&(url.pathname.startsWith('/assets/')||url.pathname==='/arena64.webp'||url.searchParams.has('v')||['/final94.webp','/abertura92.webp','/menus78.js','/menus78.css','/grupo70.webp','/bora70.webp'].includes(url.pathname)))return saved;
    try{
      const response=await fetch(req);
      if(response.ok&&!response.redirected&&url.pathname.startsWith('/assets/')&&!url.search)await cache.put(req,response.clone()).catch(()=>{});
