@@ -54,7 +54,51 @@ function cleanup(){clearTimeout(end91);clear85();session61++;memoryShown="";poll
 // Sinais temporários da interface. Não participam da autorização ou do placar.
 let live85=false,lastType85=0,beat85=0,lastHello85=0;
 const ready85=new Map(),typing85=new Map();
+const reactions99=new Map(),icons99=['👏','😂','🔥','❤️'];
+let countTimer99=0,series99=[],seriesRoom99='';
+function reaction99(id,n){
+ if(!Number.isInteger(n)||!icons99[n]||Date.now()-(reactions99.get(id)||0)<1500)return false;
+ reactions99.set(id,Date.now());
+ const box=$('#emoji99');if(!box)return false;
+ const line=box.querySelector('output');
+ line.textContent=name(id)+' '+icons99[n];
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.documentElement.matches('.calm,.economy60'))line.animate?.([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],{duration:200});
+ clearTimeout(line.timer99);line.timer99=setTimeout(()=>line.textContent='',2600);return true
+}
+function countdown99(s){
+ clearTimeout(countTimer99);
+ const remaining=Number(s.go99)-now();
+ if(!(remaining>0&&remaining<=5000))return;
+ const box=document.createElement('div');box.id='go99';box.setAttribute('role','status');
+ body.prepend(box);
+ const start=$('#roomStart');if(start)start.disabled=true;
+ function step(){
+  if(!box.isConnected||!roomOpen)return;
+  const ms=s.go99-now();
+  if(ms<=0){box.remove();if(start)start.disabled=false;return}
+  box.textContent='Prepare-se! '+Math.ceil(ms/1000);
+  countTimer99=setTimeout(step,Math.min(ms,ms%1000+1))
+ }
+ step()
+}
+function tools99(s){
+ const reactions=document.createElement('div');reactions.id='emoji99';
+ reactions.innerHTML='<output aria-live="polite"></output>'+icons99.map((x,i)=>'<button type="button" data-cheer="'+i+'" aria-label="'+['Aplausos','Risada','Fogo','Coração'][i]+'">'+x+'</button>').join('');
+ reactions.onclick=e=>{const b=e.target.closest('[data-cheer]');if(!b)return;
+ if(!live85)return toast('Aguarde a conexão.');
+ const i=Number(b.dataset.cheer);if(reaction99(me(),i))emit85('cheer99',i)};
+ $('#members75')?.prepend(reactions);
+ countdown99(s);
+ if(!host())return;
+ if(seriesRoom99!==roomId){series99=[];seriesRoom99=roomId}
+ const games=[['','Nenhum'],...catalog53(s.mode)];
+ const q=document.createElement('details');q.id='sequence99';
+ q.innerHTML='<summary>Sequência de jogos</summary><p>Escolha até mais dois jogos. Confirme cada partida na sala.</p>'+[0,1].map(i=>select('next99'+i,(i+2)+'º jogo',games,series99[i]||'')).join('');
+ const update=()=>{series99=[val('next990'),val('next991')];q.querySelector('summary').textContent='Sequência de jogos'+(series99.some(Boolean)?' · '+(1+series99.filter(Boolean).length):'')};
+ q.onchange=update;$('#match75').append(q);update()
+}
 function clear85(){
+ reactions99.clear();clearTimeout(countTimer99);series99=[];seriesRoom99='';
  votes94.clear();members94.clear();scope94="";open94=false;
  beat85=0;live85=false;lastType85=lastHello85=0;
  ready85.clear();typing85.clear()
@@ -90,7 +134,9 @@ function refresh85(){
   for(const tag of body.querySelectorAll('[data-seat85]')){
    const ready=ready85.has(tag.dataset.seat85);
    tag.classList.toggle('isReady85',ready);
-   const text=tag.dataset.role85+(ready?' · Pronto':'');
+   const waiting=live85&&!ready&&!members.find(m=>m.id===tag.dataset.seat85)?.away;
+   tag.classList.toggle('waiting99',waiting);
+   const text=tag.dataset.role85==='Na sala'&&(ready||waiting)?(ready?'Pronto':'Aguardando'):tag.dataset.role85+(ready?' · Pronto':waiting?' · Aguardando':'');
    if(tag.textContent!==text)tag.textContent=text
   }
  }
@@ -119,8 +165,9 @@ function refresh94(){
  const message=!live85?'Conectando a votação…':!lead?'Escolha um jogo. Você pode mudar seu voto.':tied?'Empate · o anfitrião decide':D.games.find(g=>g.id===lead).name+' na frente';
  if(label.textContent!==message)label.textContent=message;
  for(const b of box.querySelectorAll('[data-v94]')){
-  b.disabled=!live85;
-  b.setAttribute('aria-pressed',votes94.get(me())?.game===b.dataset.v94);
+  if(b.disabled===live85)b.disabled=!live85;
+  const chosen=String(votes94.get(me())?.game===b.dataset.v94);
+  if(b.getAttribute('aria-pressed')!==chosen)b.setAttribute('aria-pressed',chosen);
   const n=String(tally.get(b.dataset.v94)||0);
   if(b.lastElementChild.textContent!==n)b.lastElementChild.textContent=n
  }
@@ -148,6 +195,7 @@ function lobby94(s){
   votes94.set(me(),{game:b.dataset.v94,at:Date.now()});share94();refresh94()
  };
  refresh94();
+ tools99(s);
  const old=members94;
  members94=new Map(snapshot.members.map(p=>[p.id,p.away]));
  for(const tag of body.querySelectorAll('[data-seat85]')){
@@ -171,6 +219,7 @@ function hear85(ch,p){
  if(s.phase!==p.phase||(s.round||'')!==p.round||!snapshot.members.some(m=>m.id===seat&&!m.away))return;
  const now=Date.now();
  if(s.phase==='lobby'){
+  if(p.kind==='cheer99'){reaction99(seat,p.value);return}
   if(p.kind==='hello'&&now-lastVote94>500)share94();
   if(p.kind==='vote94'&&p.value?.key===scope94&&catalog53(s.mode).some(([id])=>id===p.value.game)){
    votes94.set(seat,{game:p.value.game,at:now});refresh94();return
@@ -190,7 +239,7 @@ function tick85(){
  if(!roomOpen||demo||!snapshot||snapshot.closed||document.hidden)return;
  if(snapshot.state.phase==='lobby'){
   if(Date.now()-lastVote94>12000)share94();
-  refresh94();if(host())window.arena62?.requests94?.(snapshot.code)
+  if(!ready85.size&&!typing85.size&&votes94.size)refresh94();if(host())window.arena62?.requests94?.(snapshot.code)
  }
  if(snapshot.state.phase==='lobby'&&ready85.has(me())&&Date.now()-beat85>=12000){
   emit85('ready',true);beat85=Date.now()
@@ -260,6 +309,7 @@ function presence60(){
  if(tag){
   const label=quality60();
   if(tag.textContent!==label)tag.textContent=label;
+  tag.dataset.quality99=ms60===null?'':ms60<300?'good':ms60<850?'mid':'low';
   tag.dataset.slow=String(reconnecting||ms60>=850||navigator.onLine===false);
  }
  if(away&&snapshot){
@@ -756,13 +806,32 @@ if(judgedGames.includes(s.game)&&ids.includes(options.admin)){
 }
 return {s,secs}}
 async function hostStart(replay=false,recover=false){
+ if(!demo&&snapshot.state.go99>now()&&snapshot.state.go99-now()<5000)return;
  const prev=snapshot.state;
  if(replay&&Object.values(prev.guard58||{}).some(g=>g.n>=3))return;
  if(!host()||sending||prev.phase!==(replay?'result':'lobby'))return;
  if(recover&&(!prev.handoff||!prev.recover60))return;
  const game=D.games.find(g=>g.id===(recover?prev.lastGame:replay?prev.game:val('roomGame')));if(!game||!available53(prev.mode,game.id)){toast('Escolha outro jogo para jogar à distância.');return}if(snapshot.members.some(p=>p.away)){toast('Aguarde a reconexão dos ausentes ou retire-os da sala.');return}if(snapshot.members.length<game.min){toast('São necessários '+game.min+' jogadores.');return}
-const options=recover?{...prev.recover60,mode:prev.mode,admin:snapshot.members.some(x=>x.id===prev.lastAdmin)?prev.lastAdmin:''}:replay?{...prev.options,mode:prev.mode,admin:prev.admin||''}:{fair58:val('guardChoice58')==='on',topic79:val('topic79')||'',topics41:game.id==='stop'?readStop41():[],mode:snapshot.state.mode,admin:val('fixedAdmin')||'',deckSize:deckSize(val('roomDeckSize')),level:val('roomLevel')||'leve',duration:Number(val('roomDuration'))||60,target:readGoal38(),...(game.id==='draw'?prefs37():{})};const {s,secs}=buildRound(game,options);sending=true;try{await updateState(s,secs)}catch(e){toast(e.message)}finally{sending=false}}
-async function lobby(){if(!host()||sending)return;sending=true;try{await updateState({phase:'lobby',played46:snapshot.state.played46||{},gallery:snapshot.state.gallery||[],mode:snapshot.state.mode||'remote',jokers:snapshot.state.game==='truth'?snapshot.state.jokers:[],lastAdmin:snapshot.state.admin||'',lastGame:roomChoice57(snapshot.state.mode,snapshot.state.game),scores:snapshot.state.scores||{},roundNumber:snapshot.state.roundNumber||0,lastAction:snapshot.state.lastAction||0},{});}catch(e){toast(e.message)}finally{sending=false}}
+const options=recover?{...prev.recover60,mode:prev.mode,admin:snapshot.members.some(x=>x.id===prev.lastAdmin)?prev.lastAdmin:''}:replay?{...prev.options,mode:prev.mode,admin:prev.admin||''}:{fair58:val('guardChoice58')==='on',topic79:val('topic79')||'',topics41:game.id==='stop'?readStop41():[],mode:snapshot.state.mode,admin:val('fixedAdmin')||'',deckSize:deckSize(val('roomDeckSize')),level:val('roomLevel')||'leve',duration:Number(val('roomDuration'))||60,target:readGoal38(),...(game.id==='draw'?prefs37():{})};
+ if(!demo&&!recover&&!replay&&series99.some(Boolean))options.series99=series99.filter(id=>id&&available53(prev.mode,id));
+ const session=replay?null:session61,target=replay?null:roomId;
+ sending=true;
+ try{
+  if(!demo&&!replay&&!recover){
+   const go99=Math.round(now()+3000),ids=snapshot.members.map(m=>m.id).sort().join(',');
+   await updateState({...prev,go99});
+   await new Promise(resolve=>setTimeout(resolve,Math.max(0,go99-now())));
+   if(session!==session61||target!==roomId||!roomOpen||!host()||snapshot.closed||snapshot.state.phase!=='lobby'||snapshot.state.go99!==go99)return;
+   if(reconnecting||!navigator.onLine||document.hidden||now()-go99>1500||snapshot.members.some(m=>m.away)||ids!==snapshot.members.map(m=>m.id).sort().join(','))return toast('A sala mudou. Confira os jogadores e inicie novamente.')
+  }
+  const {s,secs}=buildRound(game,options);
+  await updateState(s,secs)
+ }catch(e){toast(e.message)}finally{if(replay||session===session61)sending=false}
+}
+async function lobby(next99=false){if(!host()||sending)return;
+ const queue=snapshot.state.options?.series99;
+ const follow=next99===true&&Array.isArray(queue)&&available53(snapshot.state.mode,queue[0]);
+ series99=follow?queue.slice(1,2):[];seriesRoom99=roomId;sending=true;try{await updateState({phase:'lobby',played46:snapshot.state.played46||{},gallery:snapshot.state.gallery||[],mode:snapshot.state.mode||'remote',jokers:snapshot.state.game==='truth'?snapshot.state.jokers:[],lastAdmin:snapshot.state.admin||'',lastGame:roomChoice57(snapshot.state.mode,follow?queue[0]:snapshot.state.game),scores:snapshot.state.scores||{},roundNumber:snapshot.state.roundNumber||0,lastAction:snapshot.state.lastAction||0},{});}catch(e){toast(e.message)}finally{sending=false}}
 function lobbyUI(){
  const savedOptions = new Map();
  const people75=!!$('#people75')?.classList.contains('selected75');
@@ -1188,6 +1257,10 @@ if(s.phase==='lobby'){lobbyUI();if(!demo)lobby94(s)}else if(s.phase==='play')ren
  if(card&&['VITÓRIA','DERROTA','EMPATE'].includes(out)){
   card.dataset.outcome94=out;
   if(out==='EMPATE'&&card.querySelector('.overline'))card.querySelector('.overline').textContent=out
+ }
+ if(!demo&&host()&&!snapshot.closed&&Array.isArray(s.options?.series99)){
+  const game=D.games.find(g=>g.id===s.options.series99[0]);
+  if(game&&$('#returnLobby')){$('#returnLobby').parentElement.before(Object.assign(document.createElement('button'),{id:'nextSeries99',className:'primary',textContent:'Próximo · '+game.name,onclick:()=>lobby(true)}))}
  }
  if(s.admin)bindElection(s);on('returnLobby',demo?practiceLobby:lobby);
  if(demo)on('practiceAgain',()=>{
