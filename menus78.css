@@ -567,3 +567,14 @@ body :is(.mobile-nav,.filters,.mode-buttons) button,#modalBody :is(.rules75,.adj
  html:not(.calm,.economy60) #modal[open] .modal-shell{animation:enter99 .19s ease-out}
 }
 @keyframes enter99{from{opacity:.25;translate:0 7px}to{opacity:1;translate:0 0}}
+
+/* Juntaê 100 */
+#modalBody #emoji99 button{display:grid;place-items:center;min-width:0;min-height:48px;border:3px solid #090d33;background:linear-gradient(168deg,#50d6ff,#2584ea 50%,#1963cf 51%,#1748ac);box-shadow:inset 0 3px #fff7,inset 0 -4px #10175855,0 3px #08092b}
+#emoji99 .cheer100{display:inline-grid;place-items:center;width:34px;height:34px;vertical-align:middle;pointer-events:none}
+#emoji99 output:not(:empty){padding:3px 8px;background:#07154d99;border-radius:12px;color:white}
+#modalBody[data-match=yes] .round-card:not([data-outcome94]){
+ background-image:radial-gradient(circle,#fff1 1px,transparent 1.5px),linear-gradient(155deg,#08123c33,#0c1659db 80%),repeating-conic-gradient(from 12deg at 50% 38%,#fff1 0deg 12deg,transparent 12deg 24deg),radial-gradient(ellipse at 50% 38%,var(--scene94,#127df3),#154397 88%);
+ background-size:13px 13px,cover,cover,cover}
+#modalBody :is(#ready85,#nextSeries99,#roomStart,#refresh60,.member60 button,.row62 button,#sequence99 select){min-height:44px;max-width:100%;white-space:normal;line-height:1.12;overflow-wrap:anywhere;border-radius:12px;border:3px solid #090d33;box-shadow:inset 0 3px #fff5,inset 0 -4px #09092b33,0 3px #08092b}
+#modalBody :is(#emoji99 button,#ready85,#nextSeries99,#roomStart,#refresh60,.member60 button,.row62 button):enabled:active{translate:0 2px;box-shadow:inset 0 3px #08133655,0 1px #08092b}
+#modalBody :is(.member60,.row62,.round-card) :is(strong,.prompt,.overline){min-width:0;overflow-wrap:anywhere}
